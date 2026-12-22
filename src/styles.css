@@ -79,7 +79,7 @@ button { cursor: pointer; }
 
 .login-page {
   align-items: center;
-  background: #eaf5ff url('/images/login-background-desktop.png') center / 100% 100% no-repeat;
+  background: #eaf5ff url('./assets/login/login-background-desktop.webp') center / 100% 100% no-repeat;
   display: flex;
   justify-content: flex-end;
   min-height: 100svh;
@@ -324,6 +324,9 @@ button { cursor: pointer; }
 
 .session-loading { color: #3126c9; font-weight: 600; }
 
+/* The /login session check shares the login background so only one image per device is downloaded. */
+.session-loading.login-loading { background-image: url('./assets/login/login-background-desktop.webp'); }
+
 .session-message {
   background: #fff7ed;
   border: 1px solid #fed7aa;
@@ -382,10 +385,17 @@ button { cursor: pointer; }
 
   .login-page {
     align-items: flex-start;
-    background-image: url('/images/login-background-mobile.png');
+    background-image: url('./assets/login/login-background-mobile.webp');
     background-position: center top;
     background-size: 100% 100%;
     padding: max(27svh, 13rem) .75rem 2rem;
+  }
+
+  /* The fade hides the part of the mobile artwork that is designed to sit behind the login card. */
+  .session-loading.login-loading {
+    background-image: linear-gradient(transparent 27%, #eef6ff 33%), url('./assets/login/login-background-mobile.webp');
+    background-position: center top;
+    background-size: 100% 100%;
   }
 
   .login-card {

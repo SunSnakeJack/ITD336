@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react'
 
+import facultyLogo from '../../../assets/login/faculty-logo-placeholder.webp'
+import universityLogo from '../../../assets/login/nbu-logo-white.webp'
 import { setSessionPersistence } from '../../../lib/supabase/client'
 import { signInWithGoogle, signInWithPassword } from '../auth.service'
 import { LoginBrand } from './LoginBrand'
@@ -81,10 +83,10 @@ export function LoginForm({ embedded=false, onClose, onSuccess, returnTo }: { em
             rel="noopener noreferrer"
             target="_blank"
           >
-            <img className="nbu-footer-logo" src="/images/nbu-logo-white.png" alt="มหาวิทยาลัยนอร์ทกรุงเทพ" />
+            <img className="nbu-footer-logo" src={universityLogo} alt="มหาวิทยาลัยนอร์ทกรุงเทพ" />
           </a>
           <span aria-hidden="true" className="footer-separator" />
-          <img className="faculty-footer-logo" src="/images/faculty-logo-placeholder.png" alt="โลโก้ชั่วคราวคณะเทคโนโลยีสารสนเทศและนวัตกรรมดิจิทัล" />
+          <img className="faculty-footer-logo" src={facultyLogo} alt="โลโก้ชั่วคราวคณะเทคโนโลยีสารสนเทศและนวัตกรรมดิจิทัล" />
         </footer>
       </section>
   return embedded?<div className="login-modal-backdrop" onMouseDown={(event)=>{if(event.target===event.currentTarget)onClose?.()}}>{card}</div>:<main className="login-page">{card}</main>

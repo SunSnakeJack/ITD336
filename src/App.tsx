@@ -101,7 +101,7 @@ function LoginRoute({
   const access = useViewerPermissions(identity);
   if (loading || (identity && access.isPending))
     return (
-      <main className="session-loading">
+      <main className="session-loading login-loading">
         <LoadingSpinner label="กำลังตรวจสอบบัญชี…" />
       </main>
     );
