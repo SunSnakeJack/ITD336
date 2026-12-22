@@ -12,6 +12,10 @@
   ],
   "rewrites": [
     {
+      "source": "/assets/(.*)",
+      "destination": "/api/asset-not-found"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
