@@ -53,6 +53,10 @@ The key catalog has a global display setting under `/staff/display-settings`. Ad
 
 Notifications are stored with IN_APP and EMAIL delivery queue rows. No provider is wired in this phase. A trusted Edge Function/server can later claim EMAIL rows. Supabase Storage is ready for later use but no bucket is created because no confirmed document workflow exists.
 
+## Static assets and routing
+
+Vercel serves content-hashed build files under `/assets/` with a one-year immutable cache. A request for a missing asset is rewritten to the `api/asset-not-found.ts` function, which returns 404 with `Cache-Control: no-store`. All other unmatched paths serve the SPA's `index.html`. The function has no access to Supabase. See `performance.md` for the rules, verification record, and rollback steps.
+
 ## Known technical boundaries
 
 - Academic schedules use explicit weekday, local start/end time, and effective date ranges. They also retain `starts_at`/`ends_at` and `recurrence_rule` for compatibility with existing availability code. Migration `0008` introduces conflict checks for recurring academic schedules against schedules, approved/in-use bookings, and room blocks.
