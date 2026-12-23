@@ -87,3 +87,19 @@
   border: 0;
   color: #fff;
 }
+
+/* Redesign (Figma P01/P02). */
+.public-main > main:has(> .account-profile) { background: var(--color-bg); }
+.key-account-page.account-profile { background: transparent; max-width: 560px; }
+.public-main > main > .key-account-page.account-profile { margin-inline: auto; }
+.account-profile-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; display: grid; gap: .75rem; overflow: visible; }
+.account-profile-hero, .account-profile-details { background: var(--color-surface); border-radius: var(--radius-card); }
+.account-profile-avatar { background: var(--color-navy); border: 0; box-shadow: none; color: #fff; }
+.account-profile-role { background: var(--color-amber-bg); color: var(--color-amber-text); }
+.account-profile-details { padding-block: 0; }
+.account-profile-details > div:first-child { border-top: 0; }
+.account-profile .profile-logout-action {
+  background: var(--color-surface);
+  border: 1px solid var(--color-red);
+  color: var(--color-red-text);
+}

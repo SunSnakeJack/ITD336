@@ -151,3 +151,27 @@
   .account-request-card-actions { gap: .35rem; }
   .account-request-action { padding-inline: .45rem; }
 }
+
+/* Redesign (Figma 06): segmented tabs, flat cards, yellow return and outlined cancel. */
+.account-requests .inner-tabs { background: var(--color-surface); border-radius: var(--radius-control); gap: 4px; padding: 4px; }
+.account-requests .inner-tabs button { background: transparent; border: 0; color: var(--color-navy); flex: 1; }
+.account-requests .inner-tabs button.active { background: var(--color-yellow); color: var(--color-navy); }
+.account-requests .account-request-card { border: 0; box-shadow: none; color: var(--color-text); }
+.account-requests .account-request-card-status > span { border-radius: 999px; }
+.account-requests .account-request-card-footer { border-top-color: var(--color-border); }
+.account-requests .account-request-action { border-radius: var(--radius-control); }
+.account-requests .account-request-action-return { background: var(--color-yellow); color: var(--color-navy); }
+.account-requests .account-request-action-cancel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-red);
+  color: var(--color-red-text);
+}
+
+@media (min-width: 1280px) {
+  .account-requests { max-width: 900px; }
+}
+
+.confirm-dialog { border-radius: var(--radius-card); }
+.confirm-dialog footer button { border-color: var(--color-navy); border-radius: var(--radius-control); color: var(--color-navy); min-height: 44px; }
+.confirm-dialog footer button:last-child { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-navy); font-weight: 700; }
+.confirm-dialog footer button.danger { background: var(--color-red); border-color: var(--color-red); color: #fff; }
