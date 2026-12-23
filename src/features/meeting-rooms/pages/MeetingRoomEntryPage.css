@@ -39,3 +39,34 @@
 .meeting-room-tile svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .meeting-room-tile span { font-size: .8rem; }
 .meeting-room-tile.is-unavailable span { white-space: nowrap; }
+
+/* Redesign (Figma J01): photo cards with a clear action. */
+.meeting-room-picker,
+.meeting-room-picker:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.meeting-room-picker .meeting-room-tile,
+.meeting-room-picker .meeting-room-tile.is-unavailable {
+  align-items: stretch;
+  aspect-ratio: auto;
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--color-navy);
+  justify-content: flex-start;
+  padding: .75rem;
+  text-align: left;
+}
+.meeting-room-tile img { aspect-ratio: 16 / 9; border-radius: var(--radius-control); object-fit: cover; width: 100%; }
+.meeting-room-tile small { color: var(--color-text-muted); }
+.meeting-room-picker .meeting-room-tile span {
+  background: var(--color-yellow);
+  border-radius: var(--radius-control);
+  font-size: .9rem;
+  font-weight: 700;
+  margin-top: auto;
+  padding: .65rem;
+  text-align: center;
+  white-space: normal;
+}
+.meeting-room-picker .meeting-room-tile.is-unavailable span { background: var(--color-gray-bg); color: var(--color-text-muted); }

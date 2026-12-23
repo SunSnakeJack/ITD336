@@ -6,6 +6,7 @@ import { hasViewerPermission, useViewerPermissions } from '../../auth/viewer-per
 import type { AuthIdentity } from '../../auth/auth.types'
 import type { PublicLayoutContext } from '../../public/components/PublicLayout'
 import { publicRoomsQuery } from '../../schedules/schedule.queries'
+import defaultRoomImage from '../../../assets/default-room.jpg'
 import './MeetingRoomEntryPage.css'
 
 export function MeetingRoomEntryPage({ identity, authLoading }: { identity: AuthIdentity | null; authLoading: boolean }) {
@@ -33,8 +34,9 @@ export function MeetingRoomPicker({ identity, authLoading, fromCatalog = false }
       : <ul className="meeting-room-picker">
         {meetingRooms.map(room => {
           const content = <>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4m-4 0h8" /></svg>
+            <img src={room.imageUrl || defaultRoomImage} alt="" loading="lazy" />
             <strong>{room.code}</strong>
+            <small>{[room.capacity > 0 ? `${room.capacity} ที่นั่ง` : '', ...(room.equipment ?? [])].filter(Boolean).join(' · ')}</small>
             <span>{!room.active ? 'ปิดให้บริการ' : !identity ? 'เข้าสู่ระบบ'
               : canBook ? 'ดูรายละเอียด' : 'บัญชีนี้ไม่มีสิทธิ์จองห้องประชุม'}</span>
           </>

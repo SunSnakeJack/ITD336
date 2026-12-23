@@ -88,3 +88,5 @@
   .key-booking-form-page:has(.key-booking-summary) > .key-request-form { grid-column: 1; }
   .key-booking-form-page > .key-booking-summary { align-self: start; grid-column: 2; margin: 0; position: sticky; top: 16px; }
 }
+
+.key-room-detail .key-selected-time { margin-top: 12px; }

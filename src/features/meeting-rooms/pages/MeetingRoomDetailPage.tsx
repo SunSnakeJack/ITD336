@@ -23,6 +23,9 @@ import { scheduleKeys } from '../../schedules/schedule.queries'
 import { canOverrideMeetingEvent } from '../utils/meeting-time-options'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { meetingDetailSelectionKey, type MeetingDetailSelection } from '../utils/meeting-detail-selection'
+import { carryMeetingSelection } from '../utils/meeting-request-draft'
+import { meetingBookingPolicyQuery } from '../meeting-booking-policy'
+import { MeetingDayStrip } from '../components/MeetingDayStrip'
 import { useMergedRoomCatalog } from '../../public/useMergedRoomCatalog'
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())
@@ -35,7 +38,11 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
   const { roomId = '' } = useParams()
   const rooms = useQuery(publicRoomsQuery())
   const room = rooms.data?.find((item) => item.id === roomId)
-  const date = useMemo(today, [])
+  const todayDate = useMemo(today, [])
+  const policy = useQuery({ ...meetingBookingPolicyQuery(), enabled: Boolean(identity) })
+  const [day, updateDay] = useTabDraft<{ date: string | null }>(`meeting-day:${identity?.userId ?? 'guest'}:${roomId}`, { date: null })
+  const openDates = policy.data?.allowed_dates ?? []
+  const date = day.date && openDates.includes(day.date) ? day.date : todayDate
   const access = useViewerPermissions(identity)
   const canBook = hasViewerPermission(access.data, 'MEETING_BOOK')
   const canOverride = canBook && hasViewerPermission(access.data, 'BOOKING_OVERRIDE')
@@ -133,14 +140,15 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       </div>
       <div id={`${scheduleId}-panel`} role="tabpanel" aria-labelledby={`${scheduleId}-${scheduleView}`}>
         {scheduleView === 'weekly' ? <MeetingWeekSchedule key={identity?.userId ?? 'guest'} roomId={room.id}
-          roomName={roomTitle} today={date} viewerId={identity?.userId ?? null} slotMinutes={room.operatingHours?.slotMinutes} /> : <>
+          roomName={roomTitle} today={todayDate} viewerId={identity?.userId ?? null} slotMinutes={room.operatingHours?.slotMinutes} /> : <>
+          {openDates.length > 0 && <MeetingDayStrip dates={[...new Set([todayDate, ...openDates])].sort()} value={date} onChange={next => updateDay({ date: next })} />}
           <div className="key-schedule-heading"><time>{thaiDate(date)}</time><p>เลือกเวลาเริ่มต้นจากตารางหรือดรอปดาวน์ แล้วปรับเวลาสิ้นสุดได้ตามต้องการ</p></div>
           <RoomScheduleGrid times={times} upcomingTimes={times.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingBoundary}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} occupiedLabel="จองแล้ว" />
           <div className="key-selected-time"><div className="key-time-summary"><SelectField label="เวลาเริ่มต้น" value={start ?? ''} placeholder="กรุณาเลือก" options={startOptions} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart}/><SelectField label="เวลาสิ้นสุด" value={selectedEnd ?? ''} placeholder={start ? "กรุณาเลือก" : "เลือกเวลาเริ่มต้นก่อน"} options={endOptions} disabled={!endOptions.length} onChange={setEnd}/></div>{start && <button type="button" className="key-reset-selection" onClick={() => { setStart(null); setEnd(null) }}>เลือกช่วงเวลาใหม่</button>}</div>
         </>}
       </div>
     </article>
-    {scheduleView === 'daily' && (!identity ? <button className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>จองห้องนี้</button> : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>จองห้องนี้</Link>)}
+    {scheduleView === 'daily' && (!identity ? <button className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>จองห้องนี้</button> : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'} onClick={() => { if (canRequest && identity) carryMeetingSelection(identity.userId, roomId, date, start ?? '', selectedEnd ?? '') }}>จองห้องนี้</Link>)}
     {loginOpen && <GoogleSsoModal returnTo={requestPath} onClose={() => setLoginOpen(false)} />}
   </section>
 }
