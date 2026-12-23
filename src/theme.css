@@ -1,0 +1,58 @@
+/* Design tokens from the redesign file (Figma variables). Imported after styles.css. */
+:root {
+  --color-navy: #13124a;
+  --color-yellow: #f5b820;
+  --color-bg: #f3f3f7;
+  --color-surface: #fff;
+  --color-card: #f4f4f8;
+  --color-border: #e4e4ec;
+  --color-text: #14143c;
+  --color-text-muted: #5f5e72;
+  --color-green: #1e8a50;
+  --color-green-text: #14663a;
+  --color-green-bg: #e3f4ea;
+  --color-amber: #e0a100;
+  --color-amber-text: #7a5200;
+  --color-amber-bg: #fff1c7;
+  --color-red: #c92a3a;
+  --color-red-text: #a11d2c;
+  --color-red-bg: #fce3e5;
+  --color-gray: #6e7288;
+  --color-gray-bg: #e9e9f0;
+  --radius-control: 10px;
+  --radius-card: 16px;
+
+  --theme-surface: var(--color-bg);
+  --theme-border: var(--color-border);
+  --theme-yellow-subtle: var(--color-surface);
+  --theme-yellow-soft: var(--color-amber-bg);
+  --theme-yellow-selected: #f9cf66;
+  --theme-yellow-primary: var(--color-yellow);
+
+  color: var(--color-text);
+  font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+}
+
+.room-service-theme {
+  --room-surface: var(--color-bg);
+  --room-ink: var(--color-navy);
+}
+
+.student-shell.public-shell { background: var(--color-bg); }
+
+.primary-action {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--color-yellow);
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.primary-action:disabled,
+.primary-action[aria-disabled="true"] {
+  background: var(--color-gray-bg);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.student-shell :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
