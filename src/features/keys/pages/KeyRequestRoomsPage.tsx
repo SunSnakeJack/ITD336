@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { publicRoomsQuery } from '../../schedules/schedule.queries'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
@@ -11,6 +11,13 @@ import { PublicPageHeading } from '../../../shared/components/PublicPageHeading'
 import { keyServiceDaysQuery } from '../key-service-days.queries'
 import { MeetingRoomPicker } from '../../meeting-rooms/pages/MeetingRoomEntryPage'
 import { useMergedRoomCatalog } from '../../public/useMergedRoomCatalog'
+import { KeyRoomTagCard } from '../components/KeyRoomTagCard'
+import { KeyBoardList } from '../components/KeyBoardList'
+import { KeyBoardStats, matchesFilter, type KeyBoardFilter } from '../components/KeyBoardStats'
+import { useKeyBoard } from '../hooks/useKeyBoard'
+import '../components/KeyBoard.css'
+
+const todayLabel = () => new Intl.DateTimeFormat('th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date())
 
 export function KeyRequestRoomsPage({ identity, authLoading = false }: { identity: AuthIdentity | null; authLoading?: boolean }) {
   const rooms = useQuery(publicRoomsQuery())
@@ -27,6 +34,12 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
   const loading = rooms.isPending || display.isPending
   const returnToSpecial = params.get('tab') === 'special'
   const returnToMeeting = params.get('section') === 'meeting'
+
+  const [filter, setFilter] = useState<KeyBoardFilter>('all')
+  const serviceOf = (roomId: string) => serviceDays.data?.has(roomId) ? 'closed' as const : service
+  const board = useKeyBoard([...laboratories].sort((a, b) =>
+    Number(Boolean(a.requiresSsoForKeyRequest)) - Number(Boolean(b.requiresSsoForKeyRequest))), identity, serviceOf, keyTag)
+  const entries = new Map(board.map(entry => [entry.room.id, entry]))
 
   useEffect(() => {
     if (returnToSpecial && !loading && window.matchMedia?.('(min-width: 720px)').matches) {
@@ -52,8 +65,9 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
   }
 
   return <section className="key-request-entry key-room-catalog-page">
-    <PublicPageHeading title="เลือกกุญแจที่ต้องการเบิก"
-      description={keyTag ? 'แตะป้ายกุญแจเพื่อดูห้องและเลือกเวลาเบิก' : 'เลือกห้องที่ต้องการเบิกกุญแจ'} />
+    <PublicPageHeading title={keyTag ? 'แผงกุญแจ' : 'เลือกกุญแจที่ต้องการเบิก'}
+      description={keyTag ? `${todayLabel()} · แตะป้ายกุญแจเพื่อดูห้องและเลือกเวลาเบิก` : 'เลือกห้องที่ต้องการเบิกกุญแจ'} />
+    {keyTag && !loading && !rooms.error && <KeyBoardStats entries={board} value={filter} onChange={setFilter} />}
     <div className="key-room-tabs" role="tablist" aria-label="ประเภทห้อง" onKeyDown={(event) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
       event.preventDefault()
@@ -69,18 +83,27 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
           onClick={() => selectSection(id)}>{title}</button>
       ))}
     </div>
-    {loading ? <LoadingSpinner label="กำลังโหลดข้อมูลห้อง…" /> : rooms.error ? <div className="key-request-error" role="alert"><strong>ไม่สามารถโหลดข้อมูลห้องได้</strong><button onClick={() => void rooms.refetch()}>ลองใหม่</button></div> : sections.map((section) => (
-      <section className="key-room-group" key={section.id} id={`${section.id}-panel`} aria-labelledby={section.id}
-        data-active={activeSection === section.id}
-        ref={section.id === 'special-rooms' ? specialSection : undefined}>
-        <h2 id={section.id}>{section.title}</h2>
-        <div className={keyTag ? 'key-tag-grid' : 'key-room-list'}>
-          {section.rooms.map((room) => <KeyRoomCatalogCard key={room.id} room={room} identity={identity} keyTag={keyTag}
-            showHistory={showHistory} service={serviceDays.data?.has(room.id) ? 'closed' : service} />)}
-          {section.rooms.length === 0 && <p className="key-room-empty">ไม่พบห้องในหมวดนี้</p>}
-        </div>
-      </section>
-    ))}
+    {loading ? <LoadingSpinner label="กำลังโหลดข้อมูลห้อง…" /> : rooms.error ? <div className="key-request-error" role="alert"><strong>ไม่สามารถโหลดข้อมูลห้องได้</strong><button onClick={() => void rooms.refetch()}>ลองใหม่</button></div> : <div className={keyTag ? 'key-board' : undefined}>
+      <div className={keyTag ? 'key-board-cabinets' : undefined}>{sections.map((section) => (
+        <section className="key-room-group" key={section.id} id={`${section.id}-panel`} aria-labelledby={section.id}
+          data-active={activeSection === section.id}
+          ref={section.id === 'special-rooms' ? specialSection : undefined}>
+          <h2 id={section.id}>{section.title}</h2>
+          <div className={keyTag ? 'key-tag-grid' : 'key-room-list'}>
+            {section.rooms.map((room) => {
+              const entry = entries.get(room.id)
+              return entry ? <KeyRoomTagCard key={room.id} room={room} available={entry.available} schedule={entry.schedule}
+                status={entry.status} dimmed={!matchesFilter(entry.status, filter)}
+                note={entry.own ? (entry.own.canReturn ? 'คุณถืออยู่' : 'คำขอของคุณ') : undefined} />
+                : <KeyRoomCatalogCard key={room.id} room={room} identity={identity}
+                  showHistory={showHistory} service={serviceOf(room.id)} />
+            })}
+            {section.rooms.length === 0 && <p className="key-room-empty">ไม่พบห้องในหมวดนี้</p>}
+          </div>
+        </section>
+      ))}</div>
+      {keyTag && <KeyBoardList entries={board.filter(entry => matchesFilter(entry.status, filter))} />}
+    </div>}
     {mergedCatalog && !loading && !rooms.error && (
       <section className="key-room-group key-room-meeting-group" aria-labelledby="meeting-rooms" ref={meetingSection}>
         <h2 id="meeting-rooms">การจองห้องประชุม</h2>

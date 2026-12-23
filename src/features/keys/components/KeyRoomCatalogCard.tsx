@@ -13,12 +13,11 @@ import externalLinkIcon from '../../../assets/external-link.svg'
 import keyActionArrow from '../../../assets/key-action-arrow.svg'
 import { keyRequestTimingPolicyQuery, publicKeyRequestHistoryQuery } from '../key.queries'
 import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
-import { KeyRoomTagCard } from './KeyRoomTagCard'
 
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 
-export function KeyRoomCatalogCard({room,identity,keyTag=false,showHistory=true,service='open'}:{
-  room:ScheduleRoom;identity:AuthIdentity|null;keyTag?:boolean;showHistory?:boolean;service?:'open'|'closed'|'loading'|'error'
+export function KeyRoomCatalogCard({room,identity,showHistory=true,service='open'}:{
+  room:ScheduleRoom;identity:AuthIdentity|null;showHistory?:boolean;service?:'open'|'closed'|'loading'|'error'
 }){
   const access = useViewerPermissions(identity)
   const permitted = hasViewerPermission(access.data, keyRequestPermission(room.requiresSsoForKeyRequest))
@@ -27,7 +26,7 @@ export function KeyRoomCatalogCard({room,identity,keyTag=false,showHistory=true,
   const needsSignIn = !identity && (room.requiresLoginForKeyRequest || !permitted)
   const date=today()
   const events=useQuery({ ...publicScheduleEventsQuery({roomId:room.id,from:date,to:date}), enabled: service === 'open' && !denied && !checking })
-  const history=useQuery({ ...publicKeyRequestHistoryQuery(room.id), enabled: !denied && !checking && !keyTag && showHistory && room.active && events.isSuccess })
+  const history=useQuery({ ...publicKeyRequestHistoryQuery(room.id), enabled: !denied && !checking && showHistory && room.active && events.isSuccess })
   const otherEvents=events.data?.filter(item => !item.id.startsWith('key-request:')) ?? []
   const timingPolicy=useQuery(keyRequestTimingPolicyQuery())
   const [loginOpen,setLoginOpen]=useState(false)
@@ -41,10 +40,6 @@ export function KeyRoomCatalogCard({room,identity,keyTag=false,showHistory=true,
   const requestPath=`/keys/rooms/${room.id}/request?date=${date}&start=${requestStart}&end=${requestEnd}`
   const hasAvailability = firstSlot >= 0
   const canRequest=room.active&&hasAvailability&&service==='open'
-  if (keyTag) {
-    const schedule = service !== 'open' ? service : denied ? 'denied' : checking ? 'checking' : access.isError ? 'error' : events.isSuccess ? 'ready' : events.isError ? 'error' : 'loading'
-    return <KeyRoomTagCard room={room} available={available} schedule={schedule} />
-  }
   if (service !== 'open' || denied || checking || access.isError) return <article className="key-room-card key-room-catalog-card disabled">
     <header><strong>{room.code}</strong><span className="key-room-badge unavailable">
       {service === 'closed' ? 'งดให้บริการวันนี้' : denied ? 'บัญชีนี้ไม่มีสิทธิ์เบิกกุญแจห้องนี้' : checking ? 'กำลังตรวจสอบสิทธิ์…' : access.isError ? 'ตรวจสอบสิทธิ์ไม่สำเร็จ' : service === 'error' ? 'ตรวจสอบวันให้บริการไม่สำเร็จ' : 'กำลังตรวจสอบวันให้บริการ…'}
