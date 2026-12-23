@@ -1,0 +1,90 @@
+/* Redesign of the borrow/booking flow (Figma 02–05). Shared with the meeting-room pages that reuse these classes. */
+.key-request-entry.key-room-detail > .primary-action {
+  align-content: center;
+  background: var(--color-yellow) !important;
+  border: 0 !important;
+  border-radius: var(--radius-control);
+  color: var(--color-navy) !important;
+  min-height: 48px;
+  opacity: 1;
+  text-align: center;
+}
+.key-request-entry.key-room-detail > button.primary-action:disabled,
+.key-request-entry.key-room-detail > .primary-action[aria-disabled="true"] {
+  background: var(--color-gray-bg) !important;
+  color: var(--color-text-muted) !important;
+  opacity: 1;
+}
+
+.key-room-detail .key-slot-grid.key-schedule-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.key-schedule-grid [data-state="selected"],
+.key-schedule-legend [data-state="selected"] {
+  --slot-bg: var(--color-navy);
+  --slot-border: var(--color-navy);
+  --slot-text: #fff;
+}
+.key-schedule-grid [data-state="free"],
+.key-schedule-legend [data-state="free"] { --slot-bg: var(--color-green-bg); --slot-text: var(--color-green-text); }
+.key-schedule-grid [data-state="occupied"],
+.key-schedule-legend [data-state="occupied"] { --slot-bg: var(--color-red-bg); --slot-text: var(--color-red-text); }
+
+.key-request-review .key-review-card,
+.key-request-success .key-success-card,
+.key-request-success .key-success-next,
+.key-booking-summary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.key-request-review .key-review-actions button {
+  border-radius: var(--radius-control);
+  min-height: 48px;
+}
+.key-request-review .key-review-actions button:not(.primary-action) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-navy);
+  color: var(--color-navy);
+}
+.key-request-success.approved .key-success-card h1 { color: var(--color-green-text); }
+.key-request-success.pending .key-success-card h1 { color: var(--color-amber-text); }
+
+.key-booking-summary { display: grid; gap: 8px; margin-top: 16px; padding: 16px; }
+.key-booking-summary h2 { color: var(--color-navy); font-size: 1rem; margin: 0; }
+.key-booking-summary dl { display: grid; gap: 6px; margin: 0; }
+.key-booking-summary dl > div { display: flex; gap: 12px; justify-content: space-between; }
+.key-booking-summary dt { color: var(--color-text-muted); }
+.key-booking-summary dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+
+@media (min-width: 1100px) {
+  .student-shell .key-request-entry.key-room-detail {
+    align-content: start;
+    column-gap: 20px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    max-width: 1208px;
+    min-width: 0;
+    row-gap: 16px;
+    width: auto;
+  }
+  .student-shell .key-room-detail > * { box-sizing: border-box; align-self: start; grid-column: 1 / -1; margin: 0; min-width: 0; }
+  .student-shell .key-room-detail > .back-link { justify-self: start; }
+  .student-shell .key-room-detail > .key-room-information { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); }
+  .student-shell .key-room-detail > .key-history { grid-column: 1; grid-row: 4 / 7; }
+  .student-shell .key-room-detail > .key-schedule-card { grid-column: 2; grid-row: 3 / 5; }
+  .student-shell .key-room-detail > p[role="status"] { grid-column: 2; grid-row: 6; }
+  .student-shell .key-room-detail > .primary-action { grid-column: 2; grid-row: 5; width: 100%; }
+
+  .student-shell .key-request-entry.key-booking-form-page:has(.key-booking-summary) {
+    align-content: start;
+    column-gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    max-width: 1100px;
+    width: 100%;
+  }
+  .key-booking-form-page:has(.key-booking-summary) > * { grid-column: 1 / -1; }
+  .key-booking-form-page:has(.key-booking-summary) > .key-request-form { grid-column: 1; }
+  .key-booking-form-page > .key-booking-summary { align-self: start; grid-column: 2; margin: 0; position: sticky; top: 16px; }
+}

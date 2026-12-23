@@ -20,6 +20,7 @@ import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { KeyRoomNotFound } from '../components/KeyRoomNotFound'
 import defaultRoomImage from '../../../assets/default-room.jpg'
 import './KeyRequestRoomDetailPage.css'
+import '../components/KeyFlow.css'
 
 const bangkokDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const thaiDate = (date:string) => new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', weekday:'long',year:'numeric',month:'long',day:'numeric' }).format(new Date(`${date}T00:00:00+07:00`))

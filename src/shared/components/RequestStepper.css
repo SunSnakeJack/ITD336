@@ -16,18 +16,18 @@
 
 .request-stepper li:not(:last-child)::after {
   align-self: center;
-  background: #b8b8b8;
+  background: var(--color-border, #e4e4ec);
   content: '';
   flex: 1;
   height: 1px;
 }
 
-.request-stepper li.is-complete::after { background: #10005b; }
+.request-stepper li.is-complete::after { background: var(--color-navy, #13124a); }
 
 .request-stepper li > span:first-child {
   align-items: center;
-  background: #b8b8b8;
-  border: 2px solid transparent;
+  background: var(--color-navy, #13124a);
+  border: 3px solid transparent;
   border-radius: 50%;
   color: #fff;
   display: inline-flex;
@@ -38,5 +38,5 @@
 }
 
 .request-stepper li.is-complete > span:first-child,
-.request-stepper li[aria-current="step"] > span:first-child { background: #10005b; }
-.request-stepper li[aria-current="step"] > span:first-child { border-color: #1954d8; }
+.request-stepper li[aria-current="step"] > span:first-child { background: var(--color-navy, #13124a); }
+.request-stepper li[aria-current="step"] > span:first-child { border-color: var(--color-yellow, #f5b820); }

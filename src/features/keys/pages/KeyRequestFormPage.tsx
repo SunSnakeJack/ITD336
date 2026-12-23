@@ -21,6 +21,8 @@ import { SelectField } from '../../../shared/components/SelectField'
 import { availableEndTimes, timeSelectOptions, DEFAULT_ROOM_SLOT_POLICY, isRoomSlotElapsed, roomSlotTimes, isRoomSlotOccupied } from '../../schedules/request-time-options'
 import { formatThaiDate } from '../utils/format-thai-date'
 import './KeyRequestFormPage.css'
+import '../components/KeyFlow.css'
+import { KeyRequestSummaryCard } from '../components/KeyRequestSummaryCard'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { rememberPublicMenu } from '../../public/public-navigation-memory'
 
@@ -203,5 +205,6 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
       {events.isPending && <p role="status">กำลังตรวจสอบช่วงเวลาว่าง…</p>}
       <div className="key-form-actions"><Link to={`/keys/rooms/${roomId}`}>ย้อนกลับ</Link><button className="primary-action" disabled={events.isPending}>ถัดไป <span aria-hidden="true">→</span></button></div>
     </form>
+    <KeyRequestSummaryCard roomCode={room.code} date={Number.isFinite(Date.parse(date)) ? formatThaiDate(date) : ''} startTime={startTime} endTime={endTime} purpose={purposeType ? effectivePurpose : ''} />
   </section>
 }
