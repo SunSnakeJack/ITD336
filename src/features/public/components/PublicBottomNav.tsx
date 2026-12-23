@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useMergedRoomCatalog } from '../useMergedRoomCatalog'
+import brandLogo from '../../../../public/images/it-keyspace-brand.png'
 
 const items = [
   { href: '/keys', label: 'เลือกห้อง', path: 'M5 20V5h3m9 0h2v15M3 20h5m9 0h4M8 4l9-2v18l-9 2zM14 12h.01' },
@@ -23,6 +24,7 @@ export function PublicBottomNav({ pathname, combined, destination }: { pathname:
   const links = mergedCatalog ? [combinedItems[0], combinedItems[2], combinedItems[3]] : combined ? combinedItems : items
   const layout = mergedCatalog ? ' public-bottom-nav-merged' : combined ? ' public-bottom-nav-combined' : ''
   return <nav className={`public-bottom-nav${layout}`} aria-label="เมนูหลัก">
+    <span className="public-nav-brand" aria-hidden="true"><img src={brandLogo} alt="" /></span>
     {links.map(({ href, label, path }) => <Link key={href} to={mergedCatalog && href === '/keys' ? href : destination(href)} aria-current={href === active ? 'page' : undefined}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
       {mergedCatalog && href === '/keys' ? 'เบิกกุญแจและจองห้อง' : label}

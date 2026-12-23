@@ -1,0 +1,138 @@
+/* Redesigned shell: navy sidebar on desktop, pill bell and round avatar. */
+.public-nav-brand { display: none; }
+
+.student-shell.public-shell { outline: 0; }
+
+.student-shell .public-main > .public-wave-header { background: var(--color-surface); }
+.public-wave-header::after { display: none; }
+
+.public-wave-header .key-avatar-photo,
+.public-wave-header .key-header-account .key-avatar,
+.public-wave-header .key-header-account .key-avatar.guest {
+  background: var(--color-navy);
+  color: #fff;
+}
+
+.public-bottom-nav.public-bottom-nav-combined,
+.public-bottom-nav {
+  border-color: var(--color-border);
+  font-family: inherit;
+}
+
+.student-shell .public-bottom-nav a[aria-current="page"],
+.student-shell .public-bottom-nav.public-bottom-nav-combined a[aria-current="page"] {
+  background: var(--color-yellow);
+  color: var(--color-navy);
+}
+.student-shell .public-bottom-nav a[aria-current="page"] svg { color: var(--color-navy); }
+
+.public-account-logout { color: var(--color-red-text); border-color: var(--color-border); }
+
+@media (min-width: 1280px) {
+  .student-shell.public-shell { --public-layout-scale: 1; }
+
+  .student-shell.public-shell.has-bottom-nav .public-main {
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+  }
+
+  .student-shell.public-shell.has-bottom-nav .public-main > .public-bottom-nav {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    gap: 8px;
+    padding: 24px 16px;
+    background: var(--color-navy);
+    border: 0;
+  }
+
+  .public-shell.has-bottom-nav .public-nav-brand {
+    display: grid;
+    place-items: center;
+    height: 104px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .public-shell.has-bottom-nav .public-nav-brand img { width: 141px; height: 94px; object-fit: contain; }
+
+  .student-shell.public-shell.has-bottom-nav .public-main > .public-bottom-nav a {
+    min-height: 48px;
+    padding-inline: 16px;
+    border-radius: var(--radius-control);
+    color: #fff;
+    font-size: 16px;
+  }
+  .student-shell.public-shell.has-bottom-nav .public-main > .public-bottom-nav a:hover { background: rgb(255 255 255 / 12%); }
+  .student-shell.public-shell.has-bottom-nav .public-main > .public-bottom-nav a[aria-current="page"] {
+    background: var(--color-yellow);
+    color: var(--color-navy);
+  }
+  .student-shell.public-shell.has-bottom-nav .public-bottom-nav svg { display: none; }
+
+  .student-shell.public-shell.has-bottom-nav .public-main > .public-wave-header {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    height: auto;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 24px 32px 0 !important;
+    background: transparent;
+    border: 0;
+  }
+  .public-shell.has-bottom-nav .public-wave-header .key-header-logo { display: none; }
+
+  .student-shell.public-shell.has-bottom-nav .public-main > main {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-width: 0;
+    padding: 24px 16px 48px;
+  }
+  .student-shell.public-shell.has-bottom-nav .public-wave-header + nav + main { padding-top: 24px; }
+
+  .public-shell.has-bottom-nav .key-header-account { display: flex; align-items: center; gap: 12px; }
+  .public-shell.has-bottom-nav .notification-bell > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-width: 56px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background: #fff;
+  }
+  .public-shell.has-bottom-nav .notification-bell > button > svg { width: 20px; height: 20px; }
+  .public-shell.has-bottom-nav .notification-bell > button > .notification-count {
+    position: static;
+    height: 22px;
+    min-width: 28px;
+    font-size: 13px;
+  }
+  .public-shell.has-bottom-nav .key-header-account .key-account-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .public-shell.has-bottom-nav .key-header-account :is(.key-avatar, .key-avatar-photo) {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 44px;
+    max-height: 44px;
+  }
+  .public-shell.has-bottom-nav .key-account-copy strong { max-width: 180px; font-size: 16px; color: var(--color-text); }
+  .public-shell.has-bottom-nav .key-account-copy small { font-size: 13px; color: var(--color-text-muted); }
+}
+
+.student-shell.public-shell.key-mode.key-mode { background: var(--color-bg); }
