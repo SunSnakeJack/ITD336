@@ -38,7 +38,8 @@
 }
 .key-request-review .key-review-actions button {
   border-radius: var(--radius-control);
-  min-height: 48px;
+  min-height: 38px;
+  padding-block: 6px;
 }
 .key-request-review .key-review-actions button:not(.primary-action) {
   background: var(--color-surface);
@@ -90,3 +91,35 @@
 }
 
 .key-room-detail .key-selected-time { margin-top: 12px; }
+
+/* Form and review share one plain heading position, aligned to the same left edge. */
+@media (min-width: 1100px) {
+  .student-shell .key-request-entry.key-booking-form-page > header,
+  .student-shell .key-request-entry.key-request-review > header {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+  .student-shell .key-booking-form-page > header { order: -1; }
+  .student-shell .key-request-entry.key-booking-form-page,
+  .student-shell .key-request-entry.key-request-review {
+    padding: 8px 1rem 48px;
+  }
+  /* Same outer box on every step, so the left edge never moves. */
+  .student-shell .key-request-entry:is(.key-booking-form-page, .key-request-review, .key-request-success) {
+    box-sizing: border-box;
+    margin-block: 0;
+    max-width: 1100px;
+    width: 100%;
+  }
+  .student-shell .key-request-entry:is(.key-booking-form-page, .key-request-review, .key-request-success):not(:has(.key-booking-summary)) > * {
+    max-width: 720px;
+  }
+  .student-shell .key-request-entry > header h1 { margin-top: 0; }
+  /* Review and result screens use the same left gutter as the form. */
+  .public-shell.has-bottom-nav .public-main > main > :is(.key-request-review, .key-request-success) {
+    margin-inline: calc(var(--sidebar-content-gutter) - 1rem) auto;
+  }
+}

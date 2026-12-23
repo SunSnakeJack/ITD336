@@ -33,6 +33,9 @@
   display: inline-flex;
   font-weight: 700;
   height: 1.65rem;
+  line-height: 1;
+  padding-top: 2px;
+  box-sizing: border-box;
   justify-content: center;
   width: 1.65rem;
 }

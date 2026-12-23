@@ -29,6 +29,9 @@
 .public-account-logout { color: var(--color-red-text); border-color: var(--color-border); }
 
 @media (min-width: 1280px) {
+  /* The sidebar stays put; only the content moves, with a light scrollbar track. */
+  html:has(.public-shell.has-bottom-nav) { scrollbar-color: #b9b9cc #fff; scrollbar-gutter: stable; }
+
   .student-shell.public-shell { --public-layout-scale: 1; }
 
   .student-shell.public-shell.has-bottom-nav .public-main {
@@ -40,6 +43,12 @@
   .student-shell.public-shell.has-bottom-nav .public-main > .public-bottom-nav {
     grid-column: 1;
     grid-row: 1 / -1;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow-y: auto;
     gap: 8px;
     padding: 24px 16px;
     background: var(--color-navy);
