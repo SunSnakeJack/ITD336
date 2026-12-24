@@ -123,3 +123,28 @@
     margin-inline: calc(var(--sidebar-content-gutter) - 1rem) auto;
   }
 }
+
+/* Full-width time selects, with the reset action as a visible centred button. */
+.key-request-entry.key-room-detail .key-time-summary {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.key-request-entry.key-room-detail .key-time-summary > .app-select-field { min-width: 0; width: 100%; }
+.key-request-entry.key-room-detail .key-time-summary .app-select-trigger { width: 100%; }
+.key-request-entry.key-room-detail button.key-reset-selection {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  margin: 12px auto 0;
+  min-height: 40px;
+  padding: 0 16px;
+  width: auto;
+}
+.key-request-entry.key-room-detail button.key-reset-selection:hover { border-color: var(--color-navy); color: var(--color-navy); }
+.key-request-entry.key-room-detail .key-selected-time { display: block; grid-column: 1 / -1; justify-self: stretch; width: 100%; }
