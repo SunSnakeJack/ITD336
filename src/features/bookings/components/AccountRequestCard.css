@@ -93,6 +93,7 @@
   resize: vertical;
 }
 
+.account-requests > .public-page-heading { margin-bottom: 12px; }
 .account-requests .inner-tabs { background: var(--color-surface); border-radius: var(--radius-control); gap: 4px; padding: 4px; margin: 0 0 12px; }
 .account-requests .inner-tabs button { flex: 1; min-height: 44px; background: transparent; border: 0; color: var(--color-navy); }
 .account-requests .inner-tabs button.active { background: var(--color-yellow); color: var(--color-navy); }

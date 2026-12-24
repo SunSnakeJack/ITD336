@@ -6,6 +6,7 @@
 .student-shell .flow-page > header { background: none; border: 0; box-shadow: none; margin: 0; padding: 0; text-align: center; }
 .student-shell .flow-page h1 { margin: 0; color: var(--color-navy); font-size: 26px; font-weight: 700; }
 .student-shell .flow-page .request-stepper { margin: 0; }
+.student-shell .flow-page > form.key-request-form { background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0; padding: 0; }
 .flow-page > form, .flow-column { display: grid; gap: 12px; min-width: 0; }
 .flow-card {
   display: grid; gap: 10px; box-sizing: border-box; min-width: 0; margin: 0; padding: 16px;
