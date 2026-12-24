@@ -37,3 +37,7 @@ export function isSlotElapsedForBangkokDate(time: string, date: string, now: Dat
 
   return slotMinutes < roundedCurrentMinute
 }
+
+/** Time choices as the borrow flow words them: "17:00 น.", with the reason when a time is taken. */
+export const clockOptions = <T extends { label: string; disabled?: boolean }>(options: T[]) =>
+  options.map(option => ({ ...option, label: `${option.label} น.${option.disabled ? ' · มีผู้ใช้' : ''}` }))

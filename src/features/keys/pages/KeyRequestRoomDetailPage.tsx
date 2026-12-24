@@ -1,6 +1,6 @@
 import { hasViewerPermission, keyRequestPermission, useViewerPermissions } from '../../auth/viewer-permissions.queries'
 import { keyCatalogPath } from '../utils/key-catalog-path'
-import { thaiRoomType } from '../../rooms/utils/room-type-label'
+import { clockOptions } from '../utils/key-catalog-time'
 import { SelectField } from '../../../shared/components/SelectField'
 import { availableEndTimes, timeSelectOptions, isRoomSlotElapsed, roomSlotBounds, roomSlotTimes } from '../../schedules/request-time-options'
 import { isSaturdayClosed } from '../../schedules/saturday-policy'
@@ -11,16 +11,18 @@ import { Link, useParams } from 'react-router-dom'
 import type { AuthIdentity } from '../../auth/auth.types'
 import { publicRoomsQuery, publicScheduleEventsQuery } from '../../schedules/schedule.queries'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
-import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
 import { RoomScheduleGrid, type RoomScheduleSlot } from '../../schedules/components/RoomScheduleGrid'
 import { keyRequestTimingPolicyQuery, publicKeyRequestHistoryQuery } from '../key.queries'
 import { isSelectableRange, isTimeSelected } from '../utils/key-slot-selection'
 import { GoogleSsoModal } from '../../auth/components/GoogleSsoModal'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { KeyRoomNotFound } from '../components/KeyRoomNotFound'
-import defaultRoomImage from '../../../assets/default-room.jpg'
 import './KeyRequestRoomDetailPage.css'
 import '../components/KeyFlow.css'
+import '../components/KeyTimePage.css'
+import { KeyBorrowerHistory } from '../components/KeyBorrowerHistory'
+import { KeyRoomInfoCard } from '../components/KeyRoomInfoCard'
+import { KeySignInGate } from '../components/KeySignInGate'
 
 const bangkokDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const thaiDate = (date:string) => new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', weekday:'long',year:'numeric',month:'long',day:'numeric' }).format(new Date(`${date}T00:00:00+07:00`))
@@ -76,8 +78,8 @@ export function KeyRequestRoomDetailPage({ identity }: { identity: AuthIdentity 
 
     if (closed) return { state: 'closed', label: 'ปิดให้บริการ', disabled }
     if (!disabled && isTimeSelected(time, start, selectedEnd)) {
-      const label = time === start ? 'เลือก - เริ่ม' : time === selectedEnd ? 'เลือก - จบ' : 'เลือก'
-      return { state: 'selected', label, disabled }
+      if (time === start) return { state: 'selected', label: 'เริ่ม', disabled }
+      return time === selectedEnd ? { state: 'selected', label: 'คืน', disabled } : { state: 'range', label: 'ในช่วง', disabled }
     }
     if (event?.eventType === 'BLOCK') return { state: 'closed', label: 'ปิดให้บริการ', disabled }
     if (event || returned) {
@@ -104,15 +106,47 @@ export function KeyRequestRoomDetailPage({ identity }: { identity: AuthIdentity 
   const needsSignIn = !identity && (room.requiresLoginForKeyRequest || !permitted)
   const canRequest = access.isSuccess && !closed && room.active && Boolean(start && selectedEnd) && (!identity || permitted)
   const clearSelection = () => changeStart(null)
+  const backPath = keyCatalogPath(room.requiresSsoForKeyRequest)
+  const gated = needsSignIn && (access.isSuccess || Boolean(room.requiresLoginForKeyRequest))
+  const firstFree = slots.slice(0, -1).findIndex(time => !isUnavailable(time))
+  const busyAfter = firstFree < 0 ? -1 : slots.findIndex((time, index) => index > firstFree && isUnavailable(time))
+  const freeUntil = !events.isSuccess || firstFree < 0 ? null : busyAfter < 0 ? closingTime : slots[busyAfter]
+  const range = start && selectedEnd ? `${start}–${selectedEnd}` : null
 
-  return <section className="key-request-entry key-room-detail">
-    <Link className="back-link" to={keyCatalogPath(room.requiresSsoForKeyRequest)}>← กลับ</Link>
-    <header className="key-detail-heading"><h1>ห้อง {room.code}</h1><p>{room.description||'ยังไม่มีคำอธิบายห้อง'}</p><div className="key-detail-metadata"><span>{room.active?'เปิดใช้งาน':'ไม่พร้อมใช้'}</span><span>{room.requiresLoginForKeyRequest?'ต้องเข้าสู่ระบบ':'ไม่ต้องเข้าสู่ระบบ'}</span><span>{room.requiresSsoForKeyRequest?'รออนุมัติ':'ไม่ต้องรออนุมัติ'}</span></div></header>
-    <article className="key-detail-card key-room-information"><div className="key-room-photo"><img src={room.imageUrl||defaultRoomImage} alt={`ภาพห้อง ${room.code}`} className="key-room-photo-image" loading="lazy" /></div><div className="key-room-facts"><h2>ข้อมูลห้อง</h2><p><small>ประเภทห้อง</small><strong>{thaiRoomType(room.roomTypeName)}</strong></p><p><small>ความจุ</small><strong>{room.capacity>0?`${room.capacity} ที่นั่ง`:'ยังไม่มีข้อมูล'}</strong></p></div><footer><strong>อุปกรณ์เพิ่มเติม</strong><span>{room.equipment?.length?room.equipment.join(' · '):'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span></footer></article>
-    <article className="key-detail-card key-history"><h2>รายการผู้เบิกกุญแจ</h2>{history.isPending?<p className="key-detail-empty">กำลังโหลดรายการ…</p>:history.isError?<p className="key-detail-empty">ไม่สามารถโหลดรายการได้</p>:history.data?.length ? <RoomUsageHistory items={history.data.map(item => ({ ...item, title: item.requesterName }))} label="รายการผู้เบิกกุญแจทั้งหมด" heading="รายการเบิก" compact />:<p className="key-detail-empty">— ยังไม่มีรายการ —</p>}</article>
-    <article className="key-detail-card key-schedule-card"><div className="key-schedule-heading" data-testid="key-schedule-heading"><h2>ตารางเวลาการเบิกกุญแจ</h2><time dateTime={date}>{thaiDate(date)}<span className="sr-only"> ({date})</span></time><p>เลือกเวลาเริ่มต้นจากตารางหรือดรอปดาวน์ แล้วปรับเวลาสิ้นสุดได้ตามต้องการ</p></div><RoomScheduleGrid times={slots} upcomingTimes={slots.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingTime}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active && !closed ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} />{selectionNotice&&<p className="key-selection-notice" role="alert">{selectionNotice}</p>}<div className="key-selected-time"><div className="key-time-summary"><SelectField label="เวลาเริ่มต้น" value={start ?? ''} placeholder="กรุณาเลือก" options={startOptions} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart}/><SelectField label="เวลาสิ้นสุด" value={selectedEnd ?? ''} placeholder={start ? "กรุณาเลือก" : "เลือกเวลาเริ่มต้นก่อน"} options={endOptions} disabled={!endOptions.length} onChange={changeEnd}/></div>{start && <button type="button" className="key-reset-selection" onClick={clearSelection}>เลือกช่วงเวลาใหม่</button>}</div></article>
-    {identity && access.isSuccess && !permitted && <p role="status">บัญชีนี้ไม่มีสิทธิ์เบิกกุญแจห้องนี้</p>}
-    {needsSignIn ? <button className="primary-action" disabled={!canRequest} onClick={() => setShowLogin(true)}>เบิกกุญแจห้องนี้</button> : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>เบิกกุญแจห้องนี้</Link>}
-    {showLogin && <GoogleSsoModal returnTo={requestPath} onClose={() => setShowLogin(false)} />}
+  return <section className={`key-request-entry key-room-detail key-time-page${gated ? '' : ' has-room-card'}`}>
+    <h1>ห้อง {room.code}</h1>
+    {gated ? <KeySignInGate needsApproval={Boolean(room.requiresSsoForKeyRequest)} backTo={backPath} roomInfo={<KeyRoomInfoCard room={room} />}
+      signIn={<button type="button" className="primary-action" onClick={() => setShowLogin(true)}>เข้าสู่ระบบ</button>} />
+    : <div className="key-time-columns">
+      <div className="key-time-column">
+        <KeyRoomInfoCard room={room} />
+        <KeyBorrowerHistory items={history.data ?? []} pending={history.isPending} failed={history.isError} />
+      </div>
+      <div className="key-time-column">
+        <article className="key-time-card key-time-schedule key-schedule-card">
+          <div data-testid="key-schedule-heading">
+            <h2>เลือกเวลาวันนี้{freeUntil ? ` · ว่างถึง ${freeUntil} น.` : ''}</h2>
+            <time className="sr-only" dateTime={date}>{thaiDate(date)} ({date})</time>
+            <p className="key-time-hint">แตะเวลาเริ่ม แล้วแตะเวลาคืน{range ? ` · เลือกแล้ว ${range}` : ''}</p>
+          </div>
+          <RoomScheduleGrid times={slots} upcomingTimes={slots.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingTime}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active && !closed ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} />
+          {selectionNotice && <p className="key-selection-notice" role="alert">{selectionNotice}</p>}
+          <p className="key-time-hint is-edit">หรือแตะช่องด้านล่างเพื่อแก้เวลา</p>
+          <div className="key-selected-time">
+            <div className="key-time-summary">
+              <SelectField label="เวลาเบิก" value={start ?? ''} placeholder="กรุณาเลือก" options={clockOptions(startOptions)} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart} />
+              <SelectField label="เวลาคืน" value={selectedEnd ?? ''} placeholder={start ? 'กรุณาเลือก' : 'เลือกเวลาเบิกก่อน'} options={clockOptions(endOptions)} disabled={!endOptions.length} onChange={changeEnd} />
+            </div>
+            {start && <button type="button" className="key-reset-selection" onClick={clearSelection}>เลือกช่วงเวลาใหม่</button>}
+          </div>
+        </article>
+        {identity && access.isSuccess && !permitted && <p role="status">บัญชีนี้ไม่มีสิทธิ์เบิกกุญแจห้องนี้</p>}
+        <div className="key-pair-actions">
+          <Link to={backPath}>ย้อนกลับ</Link>
+          <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>ต่อไป{range && <span className="key-pair-time"> · {range} น.</span>}</Link>
+        </div>
+      </div>
+    </div>}
+    {showLogin && <GoogleSsoModal returnTo={gated ? `/keys/rooms/${room.id}` : requestPath} onClose={() => setShowLogin(false)} />}
   </section>
 }

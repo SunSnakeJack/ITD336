@@ -1,5 +1,6 @@
 import { hasViewerPermission, keyRequestPermission, useViewerPermissions } from '../../auth/viewer-permissions.queries'
 import { keyCatalogPath } from '../utils/key-catalog-path'
+import { KeySignInGate } from '../components/KeySignInGate'
 import { RequestStepper } from '../../../shared/components/RequestStepper'
 import { saturdayPolicyQuery } from '../../schedules/saturday-policy.queries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -20,6 +21,7 @@ import { LecturerCombobox } from '../components/LecturerCombobox'
 import { SelectField } from '../../../shared/components/SelectField'
 import { availableEndTimes, timeSelectOptions, DEFAULT_ROOM_SLOT_POLICY, isRoomSlotElapsed, roomSlotTimes, isRoomSlotOccupied } from '../../schedules/request-time-options'
 import { formatThaiDate } from '../utils/format-thai-date'
+import { clockOptions } from '../utils/key-catalog-time'
 import './KeyRequestFormPage.css'
 import '../components/KeyFlow.css'
 import { KeyRequestSummaryCard } from '../components/KeyRequestSummaryCard'
@@ -111,7 +113,11 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
   if (!room) return <KeyRoomNotFound />
   if (access.isPending) return <LoadingSpinner label="กำลังตรวจสอบสิทธิ์…" />
   if (access.isError) return <p role="alert">ไม่สามารถตรวจสอบสิทธิ์เบิกกุญแจได้ <button onClick={() => void access.refetch()}>ลองใหม่</button></p>
-  if (!identity && (room.requiresLoginForKeyRequest || !permitted)) return <section className="key-request-entry key-auth-required"><h1>ห้องนี้ต้องเข้าสู่ระบบ</h1><p>กรุณายืนยันตัวตนด้วยบัญชีมหาวิทยาลัยก่อนส่งคำขอ</p><Link className="primary-action" to={`/login?returnTo=${encodeURIComponent(`/keys/rooms/${roomId}/request${searchParams.size ? `?${searchParams.toString()}` : ''}`)}`}>เข้าสู่ระบบมหาวิทยาลัย</Link><Link to={`/keys/rooms/${roomId}`}>กลับไปดูรายละเอียดห้อง</Link></section>
+  if (!identity && (room.requiresLoginForKeyRequest || !permitted)) return <section className="key-request-entry key-room-detail key-time-page key-auth-required">
+    <h1>ห้อง {room.code}</h1>
+    <KeySignInGate needsApproval={Boolean(room.requiresSsoForKeyRequest)} backTo={`/keys/rooms/${roomId}`}
+      signIn={<Link className="primary-action" to={`/login?returnTo=${encodeURIComponent(`/keys/rooms/${roomId}/request${searchParams.size ? `?${searchParams.toString()}` : ''}`)}`}>เข้าสู่ระบบ</Link>} />
+  </section>
   if (!permitted) return <p role="alert">บัญชีนี้ไม่มีสิทธิ์เบิกกุญแจห้องนี้</p>
   const requesterName = (room.requiresSsoForKeyRequest ? undefined : draft?.name) ?? identity?.fullName ?? ''
   const requesterEmail = (room.requiresSsoForKeyRequest ? undefined : draft?.email) ?? identity?.email ?? ''
@@ -198,7 +204,7 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
       <section className="key-form-section key-date-time-section" aria-labelledby="date-time-heading"><h2 className="key-section-heading" id="date-time-heading"><svg className="key-section-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>เวลาที่เบิกกุญแจ</span></h2>
       <label>วันที่เบิก<input readOnly value={Number.isFinite(Date.parse(date)) ? formatThaiDate(date) : ''}/></label>
       {date < bangkokDate() && <button type="button" onClick={resetToToday}>เลือกเวลาของวันนี้</button>}
-      <div className="key-time-fields key-time-row"><SelectField label="เวลาเริ่มต้น" value={startTime} placeholder="เลือกเวลาเริ่มต้น" options={startOptions} onChange={setStartTime} placement="top"/><SelectField label="เวลาสิ้นสุด" value={endTime} placeholder="เลือกเวลาสิ้นสุด" options={endOptions} disabled={!startTime} onChange={setEndTime} placement="top"/></div></section>
+      <div className="key-time-fields key-time-row"><SelectField label="เวลาเบิก" value={startTime} placeholder="เลือกเวลาเบิก" options={clockOptions(startOptions)} onChange={setStartTime} placement="top"/><SelectField label="เวลาคืน" value={endTime} placeholder="เลือกเวลาคืน" options={clockOptions(endOptions)} disabled={!startTime} onChange={setEndTime} placement="top"/></div></section>
       {(errors.date || errors.time || save.error) && <p className="panel-error" role="alert">{errors.date ?? errors.time ?? save.error?.message}</p>}
       {selectionUnavailable && !errors.date && !errors.time && !save.error && <p className="panel-error" role="alert">ช่วงเวลาที่เลือกใช้ไม่ได้แล้ว กรุณาเลือกเวลาใหม่</p>}
       {noTimesToday && <p role="status">วันนี้ไม่มีช่วงเวลาว่าง <Link to={keyCatalogPath(room.requiresSsoForKeyRequest)}>กลับไปเลือกห้อง</Link></p>}

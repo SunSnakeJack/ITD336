@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { showElapsedRoomSlotsQuery } from '../schedule-display.queries'
 import './RoomScheduleGrid.css'
 
-type SlotState = 'free' | 'elapsed' | 'occupied' | 'closed' | 'selected'
+type SlotState = 'free' | 'elapsed' | 'occupied' | 'closed' | 'selected' | 'range'
 export type RoomScheduleSlot = { state: SlotState; label: string; disabled: boolean }
 
 export function RoomScheduleGrid({ times, upcomingTimes, serviceEnded, hasSelectableStart, getSlot, onSelect, occupiedLabel = 'มีผู้ใช้' }: {
@@ -24,7 +24,7 @@ export function RoomScheduleGrid({ times, upcomingTimes, serviceEnded, hasSelect
       {visibleTimes.map(time => {
         const { state, label, disabled } = getSlot(time)
         return <button key={time} type="button" aria-label={`${time} ${label}`} aria-disabled={disabled}
-          className={disabled ? 'unavailable' : state === 'selected' ? 'selected' : undefined}
+          className={disabled ? 'unavailable' : state === 'selected' || state === 'range' ? 'selected' : undefined}
           data-state={state} onClick={() => onSelect(time)}>
           <strong>{time}</strong><small>{label}</small>
         </button>

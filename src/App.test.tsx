@@ -409,7 +409,7 @@ describe('Authentication entry point', () => {
     renderPath('/meeting-room/meeting-1')
 
     expect(await screen.findByRole('heading', { name: 'ห้องประชุมคณะ IT' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: '← กลับ' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'ย้อนกลับ' })).not.toBeInTheDocument()
     expect(screen.getByText('ห้องประชุม')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'IT KeySpace' }).closest('a')).toHaveAttribute('href', '/meeting-room')
     expect(screen.queryByRole('link', { name: 'ภาพรวม' })).not.toBeInTheDocument()
@@ -759,7 +759,7 @@ describe('Authentication entry point', () => {
     }) as never)
     renderPath('/keys')
     fireEvent.click(await screen.findByRole('link', { name: 'ดูรายละเอียด STUDIO' }))
-    const back = await screen.findByRole('link', { name: '← กลับ' })
+    const back = await screen.findByRole('link', { name: 'ย้อนกลับ' })
     expect(back).toHaveAttribute('href', '/keys?tab=special')
     fireEvent.click(back)
     expect(await screen.findByRole('region', { name: 'ห้องปฏิบัติการพิเศษ' })).toHaveTextContent('STUDIO')
@@ -795,16 +795,16 @@ describe('Authentication entry point', () => {
     renderPath('/keys/rooms/room-1')
     expect(await screen.findByRole('heading', { name: 'ห้อง S2407' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'รายการผู้เบิกกุญแจ' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาเริ่มต้นก่อน' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาเบิกก่อน' })).toBeDisabled()
     fireEvent.click(await screen.findByRole('button', { name: /08:00.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาเริ่มต้น 08:00' }))
-    fireEvent.click(screen.getByRole('option', { name: '08:30' }))
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('aria-disabled', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาสิ้นสุด กรุณาเลือก' }))
-    fireEvent.click(screen.getByRole('option', { name: '09:00' }))
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('href', expect.stringContaining('/request'))
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาเบิก 08:00 น.' }))
+    fireEvent.click(screen.getByRole('option', { name: '08:30 น.' }))
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาคืน กรุณาเลือก' }))
+    fireEvent.click(screen.getByRole('option', { name: '09:00 น.' }))
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('href', expect.stringContaining('/request'))
     fireEvent.click(screen.getByRole('button', { name: 'เลือกช่วงเวลาใหม่' }))
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาเริ่มต้นก่อน' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาเบิกก่อน' })).toBeDisabled()
   })
 
   it('shows honest fallbacks when room media and equipment data are unavailable', async () => {
@@ -838,9 +838,9 @@ describe('Authentication entry point', () => {
     expect(screen.getByRole('button', { name: '14:30 นศ. Sufeeyan Taleh' })).toHaveAttribute('data-state', bookedState)
     expect(screen.getByRole('button', { name: /16:30.*ว่าง/ })).toHaveAttribute('aria-disabled', 'false')
     expect(screen.getByRole('button', { name: /16:00/ })).toHaveAttribute('data-state', slotState)
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาเริ่มต้น กรุณาเลือก' }))
-    expect(screen.queryByRole('option', { name: '08:00' })).not.toBeInTheDocument()
-    expect(screen.getByRole('option', { name: '16:30' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาเบิก กรุณาเลือก' }))
+    expect(screen.queryByRole('option', { name: '08:00 น.' })).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '16:30 น.' })).toBeInTheDocument()
   })
 
   it('keeps ten key-request history rows in a three-row scroll area', async () => {
@@ -878,8 +878,8 @@ describe('Authentication entry point', () => {
     expect(screen.getByRole('button', { name: 'ถัดไป' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ย้อนกลับ' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'เข้าสู่ระบบ' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'เวลาเริ่มต้น เลือกเวลาเริ่มต้น' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาสิ้นสุด' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'เวลาเบิก เลือกเวลาเบิก' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาคืน' })).toBeDisabled()
     expect(screen.queryByText('ช่วงเวลาที่เลือกใช้ไม่ได้แล้ว กรุณาเลือกเวลาใหม่')).not.toBeInTheDocument()
   })
 
@@ -917,10 +917,10 @@ describe('Authentication entry point', () => {
     fireEvent.click(screen.getByRole('link', { name: 'เบิกกุญแจ' }))
     expect(await screen.findByLabelText('ระบุวัตถุประสงค์')).toHaveValue('ทำโครงงาน')
     expect(screen.getByLabelText('ชื่อ–นามสกุล')).toHaveValue('ผู้เบิกทดสอบ')
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาเริ่มต้น เลือกเวลาเริ่มต้น' }))
-    fireEvent.click(screen.getByRole('option', { name: '08:00' }))
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาสิ้นสุด' }))
-    fireEvent.click(screen.getByRole('option', { name: '09:00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาเบิก เลือกเวลาเบิก' }))
+    fireEvent.click(screen.getByRole('option', { name: '08:00 น.' }))
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาคืน' }))
+    fireEvent.click(screen.getByRole('option', { name: '09:00 น.' }))
     fireEvent.click(screen.getByRole('button', { name: 'ถัดไป' }))
     await screen.findByRole('heading', { name: 'ตรวจสอบข้อมูล' })
     vi.setSystemTime(new Date('2026-11-08T08:15:00+07:00'))
@@ -977,10 +977,10 @@ describe('Authentication entry point', () => {
     vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: [{ id: 'room-1', code: 'S2407', name: 'ห้อง S2407', room_type_name: 'Computer Room', active: true, usage_scope: 'LABORATORY', requires_sso_for_key_request: false }], error: null } as never)
     renderPath('/keys/rooms/room-1/request?start=14:30&end=15:00')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'เวลาเริ่มต้น 14:30' }))
-    expect(screen.getByRole('listbox', { name: 'ตัวเลือกเวลาเริ่มต้น' })).toHaveClass('placement-top')
-    fireEvent.click(screen.getByRole('option', { name: '15:00' }))
-    expect(screen.getByRole('button', { name: 'เวลาเริ่มต้น 15:00' })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(await screen.findByRole('button', { name: 'เวลาเบิก 14:30 น.' }))
+    expect(screen.getByRole('listbox', { name: 'ตัวเลือกเวลาเบิก' })).toHaveClass('placement-top')
+    fireEvent.click(screen.getByRole('option', { name: '15:00 น.' }))
+    expect(screen.getByRole('button', { name: 'เวลาเบิก 15:00 น.' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('hides elapsed key-request starts and disables the next booked half-hour', async () => {
@@ -992,14 +992,14 @@ describe('Authentication entry point', () => {
       return { data: [], error: null }
     }) as never)
     renderPath('/keys/rooms/room-1/request?start=11:30&end=12:00')
-    fireEvent.click(await screen.findByRole('button', { name: 'เวลาเริ่มต้น 11:30' }))
-    expect(screen.queryByRole('option', { name: '09:00' })).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('option', { name: '12:00' })).toBeDisabled())
-    expect(screen.getByRole('option', { name: '12:30' })).toBeEnabled()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'เวลาเริ่มต้น 11:30' }), { key: 'Escape' })
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาสิ้นสุด 12:00' }))
-    expect(screen.getByRole('option', { name: '12:00' })).toBeEnabled()
-    expect(screen.queryByRole('option', { name: '12:30' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'เวลาเบิก 11:30 น.' }))
+    expect(screen.queryByRole('option', { name: '09:00 น.' })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('option', { name: '12:00 น. · มีผู้ใช้' })).toBeDisabled())
+    expect(screen.getByRole('option', { name: '12:30 น.' })).toBeEnabled()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'เวลาเบิก 11:30 น.' }), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาคืน 12:00 น.' }))
+    expect(screen.getByRole('option', { name: '12:00 น.' })).toBeEnabled()
+    expect(screen.queryByRole('option', { name: '12:30 น.' })).not.toBeInTheDocument()
   })
 
   it('requires a mapped course for a teacher teaching request', async () => {
@@ -1143,7 +1143,7 @@ describe('Authentication entry point', () => {
   it('keeps the special-room deep link when sending a guest to login', async () => {
     vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: [{ id: 'room-special', code: 'STUDIO', layout_key: 'STUDIO', name: 'ห้อง Studio', room_type_name: 'ห้องพิเศษ', building: 'อาคาร 2', floor: '4', capacity: 10, active: true, academic_schedule_confirmed: true, usage_scope: 'LABORATORY', requires_sso_for_key_request: true }], error: null } as never)
     renderPath('/keys/rooms/room-special/request')
-    expect(await screen.findByRole('link', { name: 'เข้าสู่ระบบมหาวิทยาลัย' })).toHaveAttribute('href', '/login?returnTo=%2Fkeys%2Frooms%2Froom-special%2Frequest')
+    expect(await screen.findByRole('link', { name: 'เข้าสู่ระบบ' })).toHaveAttribute('href', '/login?returnTo=%2Fkeys%2Frooms%2Froom-special%2Frequest')
   })
 
   it('collects every database-required teaching field', async () => {
@@ -1242,16 +1242,13 @@ describe('Authentication entry point', () => {
         : name === 'get_public_key_login_required_rooms' ? ['room-1'] : [], error: null,
     })) as never)
     renderPath('/keys/rooms/room-1')
-    fireEvent.click(await screen.findByRole('button', { name: /17:30.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('button', { name: /18:00.*ว่าง/ }))
-    fireEvent.click(screen.getByText('เบิกกุญแจห้องนี้'))
+    expect(await screen.findByRole('heading', { name: 'ห้องนี้ต้องเข้าสู่ระบบ' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /17:30.*ว่าง/ })).not.toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('article')).getByRole('button', { name: 'เข้าสู่ระบบ' }))
     expect(screen.getByRole('dialog', { name: 'กรุณาเข้าสู่ระบบ' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'ยกเลิก' }))
-    expect(screen.getByRole('button', { name: 'เวลาเริ่มต้น 17:30' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'เบิกกุญแจห้องนี้' }))
     fireEvent.click(screen.getByRole('button', { name: /เข้าสู่ระบบด้วย Google/ }))
     expect(supabase.auth.signInWithOAuth).toHaveBeenCalledWith(expect.objectContaining({ options: expect.objectContaining({
-      redirectTo: expect.stringContaining(encodeURIComponent('/keys/rooms/room-1/request?date=2026-11-08&start=17:30&end=18:00')),
+      redirectTo: expect.stringContaining(encodeURIComponent('/keys/rooms/room-1')),
     }) }))
   })
 
@@ -1268,19 +1265,19 @@ describe('Authentication entry point', () => {
     fireEvent.click(screen.getByRole('link', { name: 'ย้อนกลับ' }))
     fireEvent.click(await screen.findByRole('button', { name: /17:30.*ว่าง/ }))
     fireEvent.click(screen.getByRole('button', { name: /18:00.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' }))
-    expect(await screen.findByRole('button', { name: 'เวลาเริ่มต้น 17:30' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด 18:00' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: /^ต่อไป/ }))
+    expect(await screen.findByRole('button', { name: 'เวลาเบิก 17:30 น.' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'เวลาคืน 18:00 น.' })).toBeInTheDocument()
     expect(screen.getByLabelText('ระบุวัตถุประสงค์')).toHaveValue('ทำโครงงาน')
     fireEvent.click(screen.getByRole('button', { name: 'ถัดไป' }))
     expect(await screen.findByText('17:30', { exact: true })).toBeInTheDocument()
     expect(screen.getByText('18:00', { exact: true })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'ย้อนกลับ' }))
-    fireEvent.click(screen.getByRole('button', { name: 'เวลาเริ่มต้น 17:30' }))
-    fireEvent.click(screen.getByRole('option', { name: '17:00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'เวลาเบิก 17:30 น.' }))
+    fireEvent.click(screen.getByRole('option', { name: '17:00 น.' }))
     fireEvent.click(screen.getByRole('link', { name: 'จองห้อง' }))
     fireEvent.click(screen.getByRole('link', { name: 'เบิกกุญแจ' }))
-    expect(await screen.findByRole('button', { name: 'เวลาเริ่มต้น 17:00' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'เวลาเบิก 17:00 น.' })).toBeInTheDocument()
   })
 
   it.each<[RoleCode, string]>([
@@ -1316,9 +1313,9 @@ describe('Authentication entry point', () => {
     expect(screen.queryByRole('button', { name: /17:10.*ว่าง/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /17:30.*ว่าง/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /17:00.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' }))
-    expect(await screen.findByRole('button', { name: 'เวลาเริ่มต้น 07:00' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด 17:00' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: /^ต่อไป/ }))
+    expect(await screen.findByRole('button', { name: 'เวลาเบิก 07:00 น.' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'เวลาคืน 17:00 น.' })).toBeInTheDocument()
   })
 
   it('returns to time selection when closing hours change before confirmation', async () => {
@@ -1348,11 +1345,11 @@ describe('Authentication entry point', () => {
     renderPath('/keys/rooms/room-1')
     const slot = await screen.findByRole('button', { name: /11:30.*ว่าง/ })
     fireEvent.click(slot)
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('aria-disabled', 'true')
     fireEvent.click(screen.getByRole('button', { name: /12:00.*ว่าง/ }))
-    expect(screen.getByRole('button', { name: /12:00.*เลือก/ })).toHaveClass('selected')
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('href', expect.stringMatching(/start=11%3A30|start=11:30/))
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('href', expect.stringMatching(/end=12%3A00|end=12:00/))
+    expect(screen.getByRole('button', { name: /12:00.*คืน/ })).toHaveClass('selected')
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('href', expect.stringMatching(/start=11%3A30|start=11:30/))
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('href', expect.stringMatching(/end=12%3A00|end=12:00/))
   })
 
   it('labels range boundaries and clears the selection from the reset action', async () => {
@@ -1363,11 +1360,11 @@ describe('Authentication entry point', () => {
     fireEvent.click(await screen.findByRole('button', { name: /11:30.*ว่าง/ }))
     fireEvent.click(screen.getByRole('button', { name: /12:30.*ว่าง/ }))
 
-    expect(screen.getByRole('button', { name: /11:30.*เลือก - เริ่ม/ })).toHaveClass('selected')
-    expect(screen.getByRole('button', { name: /12:30.*เลือก - จบ/ })).toHaveClass('selected')
+    expect(screen.getByRole('button', { name: /11:30.*เริ่ม/ })).toHaveClass('selected')
+    expect(screen.getByRole('button', { name: /12:30.*คืน/ })).toHaveClass('selected')
     fireEvent.click(screen.getByRole('button', { name: 'เลือกช่วงเวลาใหม่' }))
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาเริ่มต้นก่อน' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาเบิกก่อน' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('allows the final 17:30–18:00 operating-hours range', async () => {
@@ -1376,8 +1373,8 @@ describe('Authentication entry point', () => {
     renderPath('/keys/rooms/room-1')
     fireEvent.click(await screen.findByRole('button', { name: /17:30.*ว่าง/ }))
     fireEvent.click(screen.getByRole('button', { name: /18:00.*ว่าง/ }))
-    expect(screen.getByRole('button', { name: /18:00.*เลือก/ })).toHaveClass('selected')
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('href', expect.stringMatching(/end=18%3A00|end=18:00/))
+    expect(screen.getByRole('button', { name: /18:00.*คืน/ })).toHaveClass('selected')
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('href', expect.stringMatching(/end=18%3A00|end=18:00/))
   })
 
   it('marks 18:00 unavailable when the final half-hour is occupied', async () => {
@@ -1395,7 +1392,7 @@ describe('Authentication entry point', () => {
     vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: [{ id: 'room-1', code: 'S2407', name: 'ห้อง S2407', room_type_name: 'Computer Room', active: true, usage_scope: 'LABORATORY', requires_sso_for_key_request: false }], error: null } as never)
     renderPath('/keys/rooms/room-1')
     const heading = await screen.findByTestId('key-schedule-heading')
-    expect(heading).toHaveTextContent('ตารางเวลาการเบิกกุญแจ')
+    expect(heading).toHaveTextContent('เลือกเวลาวันนี้')
     expect(heading).toHaveTextContent('2026-11-08')
   })
 
@@ -1410,8 +1407,8 @@ describe('Authentication entry point', () => {
     fireEvent.click(await screen.findByRole('button', { name: /10:00.*ว่าง/ }))
     fireEvent.click(screen.getByRole('button', { name: /11:30.*ว่าง/ }))
     expect(screen.getByRole('button', { name: /11:30.*ว่าง/ })).not.toHaveClass('selected')
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด กรุณาเลือก' })).toBeEnabled()
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'เวลาคืน กรุณาเลือก' })).toBeEnabled()
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent('ไม่สามารถเลือกช่วงเวลานี้ได้ เนื่องจากมีรายการใช้งานห้องคั่นอยู่')
   })
 
@@ -1439,11 +1436,11 @@ describe('Authentication entry point', () => {
     fireEvent.click(startSlot)
     fireEvent.click(screen.getByRole('button', { name: /14:00.*ว่าง/ }))
     expect(screen.getByRole('alert')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /11:30.*เลือก/ }))
-    expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาเริ่มต้นก่อน' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /11:30.*เริ่ม/ }))
+    expect(screen.getByRole('button', { name: 'เวลาคืน เลือกเวลาเบิกก่อน' })).toBeDisabled()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /11:30.*ว่าง/ })).not.toHaveClass('selected')
-    expect(screen.getByRole('link', { name: 'เบิกกุญแจห้องนี้' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('uses the shared key header without the retired public sidebar', () => {
