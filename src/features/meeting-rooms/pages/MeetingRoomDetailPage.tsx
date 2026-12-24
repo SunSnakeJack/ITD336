@@ -28,6 +28,7 @@ import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { meetingDetailSelectionKey, type MeetingDetailSelection } from '../utils/meeting-detail-selection'
 import { carryMeetingSelection } from '../utils/meeting-request-draft'
 import { meetingBookingPolicyQuery } from '../meeting-booking-policy'
+import { meetingStripDays } from '../utils/meeting-strip-days'
 import { MeetingDayStrip } from '../components/MeetingDayStrip'
 import { useMergedRoomCatalog } from '../../public/useMergedRoomCatalog'
 
@@ -45,7 +46,9 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
   const policy = useQuery({ ...meetingBookingPolicyQuery(), enabled: Boolean(identity) })
   const [day, updateDay] = useTabDraft<{ date: string | null }>(`meeting-day:${identity?.userId ?? 'guest'}:${roomId}`, { date: null })
   const openDates = policy.data?.allowed_dates ?? []
-  const date = day.date && openDates.includes(day.date) ? day.date : todayDate
+  // On a closed Saturday the first open day is preselected instead of today.
+  const fallbackDate = openDates.includes(todayDate) ? todayDate : openDates[0] ?? todayDate
+  const date = day.date && openDates.includes(day.date) ? day.date : fallbackDate
   const access = useViewerPermissions(identity)
   const canBook = hasViewerPermission(access.data, 'MEETING_BOOK')
   const canOverride = canBook && hasViewerPermission(access.data, 'BOOKING_OVERRIDE')
@@ -151,7 +154,7 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       <div id={`${scheduleId}-panel`} role="tabpanel" aria-labelledby={`${scheduleId}-${scheduleView}`}>
         {scheduleView === 'weekly' ? <MeetingWeekSchedule key={identity?.userId ?? 'guest'} roomId={room.id}
           roomName={roomTitle} today={todayDate} viewerId={identity?.userId ?? null} slotMinutes={room.operatingHours?.slotMinutes} /> : <>
-          {openDates.length > 0 && <MeetingDayStrip dates={[...new Set([todayDate, ...openDates])].sort()} value={date} onChange={next => updateDay({ date: next })} />}
+          {openDates.length > 0 && <MeetingDayStrip days={meetingStripDays(todayDate, openDates)} value={date} onChange={next => updateDay({ date: next })} />}
           <div className="key-schedule-heading"><time>{thaiDate(date)}</time><p>เลือกเวลาเริ่มต้นจากตารางหรือดรอปดาวน์ แล้วปรับเวลาสิ้นสุดได้ตามต้องการ</p></div>
           <RoomScheduleGrid times={times} upcomingTimes={times.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingBoundary}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} occupiedLabel="จองแล้ว" />
           <div className="key-selected-time"><div className="key-time-summary"><SelectField label="เวลาเริ่มต้น" value={start ?? ''} placeholder="กรุณาเลือก" options={startOptions} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart}/><SelectField label="เวลาสิ้นสุด" value={selectedEnd ?? ''} placeholder={start ? "กรุณาเลือก" : "เลือกเวลาเริ่มต้นก่อน"} options={endOptions} disabled={!endOptions.length} onChange={setEnd}/></div>{start && <button type="button" className="key-reset-selection" onClick={() => { setStart(null); setEnd(null) }}>เลือกช่วงเวลาใหม่</button>}</div>

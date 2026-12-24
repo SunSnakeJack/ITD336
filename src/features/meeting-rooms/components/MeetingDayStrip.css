@@ -11,3 +11,4 @@
   place-items: center;
 }
 .meeting-day-strip button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
+.meeting-day-strip button:disabled { background: #e8e8ed; color: #54546e; cursor: not-allowed; }

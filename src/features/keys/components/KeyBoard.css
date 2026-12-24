@@ -28,6 +28,7 @@
 }
 .key-board-list li > strong { font-size: 16px; }
 .key-board-detail { grid-column: 1 / -1; grid-row: 2; color: #44446a; font-size: 14px; }
+.key-board-warning, .key-board-sheet p.key-board-warning { color: #a31a21; display: block; font-size: 13px; }
 .key-board-chip { justify-self: end; padding: 3px 8px; border-radius: 8px; background: var(--color-gray-bg); color: #3e3e5c; font-size: 12px; font-weight: 600; }
 [data-status="available"] > .key-board-chip { background: var(--color-green-bg); color: var(--color-green-text); }
 [data-status="booked"] > .key-board-chip,

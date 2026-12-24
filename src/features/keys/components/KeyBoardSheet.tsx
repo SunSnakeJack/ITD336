@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { KeyBoardEntry } from '../hooks/useKeyBoard'
-import { KEY_BOARD_LABELS, keyBoardDetail } from '../utils/key-board'
+import { KEY_BOARD_LABELS, LATE_KEY_WARNING, keyBoardDetail, offersLaterSlot } from '../utils/key-board'
 import { KeyEntryActions, type KeyAction } from './KeyEntryActions'
 import './KeyBoardSheet.css'
 
@@ -32,6 +32,7 @@ export function KeyBoardSheet({ entry, onClose, onAction, onLogin }: {
         <button type="button" className="key-board-sheet-close" aria-label="ปิดรายละเอียด" onClick={close}>×</button>
       </header>
       <p>{keyBoardDetail(entry)}</p>
+      {offersLaterSlot(entry) && <p className="key-board-warning">{LATE_KEY_WARNING}</p>}
       <div className="key-board-actions">
         <KeyEntryActions entry={entry}
           onAction={action => { close(); onAction(action) }}

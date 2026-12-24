@@ -72,3 +72,8 @@ export function keyBoardDetail({ status, detail, schedule, available }: {
   if (schedule !== 'ready' && status !== 'closed') return 'ยังไม่มีข้อมูลตาราง'
   return status === 'available' && available.length ? `ว่างถึง ${available[0].slice(6, 11)} น.` : detail
 }
+
+/** An overdue key that still has a free slot later today can be booked for that slot. */
+export const offersLaterSlot = ({ status, own, requestPath }: { status: KeyBoardStatus; own?: MyKeyRequest; requestPath?: string }) =>
+  status === 'overdue' && !own && Boolean(requestPath)
+export const LATE_KEY_WARNING = 'กุญแจยังไม่ถูกคืน อาจรับไม่ได้ตามเวลา'
