@@ -1,5 +1,8 @@
 import { RequestStepper } from '../../../shared/components/RequestStepper'
 import { formatThaiDate } from '../utils/format-thai-date'
+import '../../../shared/components/FlowPage.css'
+import '../../../shared/components/FlowActions.css'
+import './KeyFlow.css'
 
 interface KeyRequestReviewProps {
   roomCode: string
@@ -18,55 +21,23 @@ interface KeyRequestReviewProps {
   onConfirm: () => void
 }
 
-function ReviewRow({ label, value }: { label: string; value: string }) {
-  return <div><dt>{label}</dt><dd>{value}</dd></div>
-}
-
-export function KeyRequestReview({
-  roomCode,
-  requesterName,
-  requesterEmail,
-  requesterStatus,
-  date,
-  startTime,
-  endTime,
-  purpose,
-  courseCode,
-  lecturerName,
-  submitting,
-  error,
-  onBack,
-  onConfirm,
-}: KeyRequestReviewProps) {
+export function KeyRequestReview(props: KeyRequestReviewProps) {
+  const { submitting, error, onBack, onConfirm } = props
+  const rows = [
+    ['ห้อง', props.roomCode], ['วันที่', formatThaiDate(props.date)],
+    ['เวลาเบิก', `${props.startTime} น.`], ['เวลาคืน', `${props.endTime} น.`],
+    ['ผู้เบิก', props.requesterName], ['สถานะ', props.requesterStatus], ['อีเมล', props.requesterEmail],
+    ['วัตถุประสงค์', props.purpose], ['รหัสวิชา', props.courseCode], ['อาจารย์ผู้สอน', props.lecturerName],
+  ].filter((row): row is [string, string] => Boolean(row[1]))
   return (
-    <section className="key-request-entry key-request-review">
-      <header>
-        <h1>ตรวจสอบข้อมูล</h1>
-        <p>กรุณาตรวจสอบข้อมูลให้เรียบร้อยก่อนกดยืนยัน</p>
-      </header>
+    <section className="key-request-entry key-request-review flow-page">
+      <header><h1>ตรวจสอบข้อมูล</h1></header>
       <RequestStepper step={2} label="ขั้นตอนการเบิกกุญแจ" />
-      <section className="key-review-card">
-        <h2><svg className="key-review-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c0-4 3-7 7-7s7 3 7 7"/></svg>ข้อมูลผู้เบิกกุญแจ</h2>
-        <dl>
-          <ReviewRow label="สถานะผู้เบิก" value={requesterStatus} />
-          <ReviewRow label="ชื่อ – นามสกุล" value={requesterName} />
-          <ReviewRow label="อีเมล" value={requesterEmail} />
-        </dl>
-      </section>
-      <section className="key-review-card">
-        <h2><svg className="key-review-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/><path d="M3 7V5h7l2 2"/></svg>ข้อมูลการเบิก</h2>
-        <dl>
-          <ReviewRow label="ห้องที่เบิก" value={roomCode} />
-          <ReviewRow label="วันที่เบิก" value={formatThaiDate(date)} />
-          <ReviewRow label="เวลาที่เบิกกุญแจ" value={startTime} />
-          <ReviewRow label="เวลาที่คืนกุญแจ" value={endTime} />
-          <ReviewRow label="วัตถุประสงค์" value={purpose} />
-          {courseCode && <ReviewRow label="รหัสวิชา" value={courseCode} />}
-          {lecturerName && <ReviewRow label="อาจารย์ผู้สอน" value={lecturerName} />}
-        </dl>
-      </section>
-      <div className="key-review-actions">
-        <button type="button" disabled={submitting} onClick={onBack}>ย้อนกลับ</button>
+      <dl className="flow-card flow-rows">
+        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <div className="key-review-actions key-pair-actions">
+        <button type="button" disabled={submitting} onClick={onBack}>กลับไปแก้ไข</button>
         <button className="primary-action review-confirm-action" type="button" disabled={submitting} onClick={onConfirm}>
           {submitting ? 'กำลังส่งคำขอ…' : 'ยืนยันการเบิก'}
         </button>
@@ -75,4 +46,3 @@ export function KeyRequestReview({
     </section>
   )
 }
-

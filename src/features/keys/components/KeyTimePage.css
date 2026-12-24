@@ -54,16 +54,6 @@
 }
 .key-time-page .key-time-summary .app-select-options { left: 0; right: 0; width: auto; min-width: 0; }
 
-.key-pair-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.student-shell .key-pair-actions > * {
-  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; gap: 4px;
-  min-height: 48px; margin: 0; padding: 4px 8px; border: 1px solid var(--color-navy); border-radius: var(--radius-control);
-  background: var(--color-surface); color: var(--color-navy); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
-}
-.student-shell .key-pair-actions > .primary-action { border-color: transparent !important; background: var(--color-yellow) !important; color: var(--color-navy) !important; }
-.student-shell .key-pair-actions > .primary-action:is(:disabled, [aria-disabled="true"]) {
-  background: var(--color-gray-bg) !important; color: var(--color-text-muted) !important; cursor: not-allowed;
-}
 .key-pair-time { display: none; }
 
 .key-gate-card { display: grid; gap: 12px; width: 100%; max-width: 608px; justify-self: center; align-self: center; padding: 24px; }

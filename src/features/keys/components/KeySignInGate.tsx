@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import './KeyTimePage.css'
+import '../../../shared/components/FlowActions.css'
 
 /** Shown instead of the time grid while a room that needs sign-in has no signed-in viewer. */
 export function KeySignInGate({ needsApproval, backTo, signIn, roomInfo }: {

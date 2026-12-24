@@ -1,10 +1,11 @@
 import { RequestStepper } from '../../../shared/components/RequestStepper'
-import { RequestResultIcon } from '../../../shared/components/RequestResultIcon'
-import { Link } from 'react-router-dom'
+import { FlowResult } from '../../../shared/components/FlowResult'
 import { formatThaiDate } from '../utils/format-thai-date'
+import { bangkokDateKey } from '../utils/key-catalog-time'
 
 interface KeyRequestSuccessProps {
   catalogPath: string
+  requestCode: string
   status: 'APPROVED' | 'PENDING_APPROVAL'
   roomCode: string
   date: string
@@ -13,25 +14,19 @@ interface KeyRequestSuccessProps {
   purpose: string
 }
 
-export function KeyRequestSuccess({ catalogPath, status, roomCode, date, startTime, endTime, purpose }: KeyRequestSuccessProps) {
+export function KeyRequestSuccess({ catalogPath, requestCode, status, roomCode, date, startTime, endTime, purpose }: KeyRequestSuccessProps) {
   const pending = status === 'PENDING_APPROVAL'
+  const day = date === bangkokDateKey(new Date()) ? '' : `${formatThaiDate(date)} · `
 
-  return <section className={`key-request-entry key-request-success ${pending ? 'pending' : 'approved'}`}>
+  return <section className="key-request-entry key-request-success flow-page">
+    <header><h1>ผลคำขอ</h1></header>
     <RequestStepper step={3} label="ขั้นตอนการเบิกกุญแจ" />
-    <div className="key-success-card">
-      <RequestResultIcon pending={pending} />
-      <h1>{pending ? 'ส่งคำขอเบิกกุญแจเรียบร้อยแล้ว' : 'ส่งคำขอเบิกกุญแจสำเร็จ'}</h1>
-      <p>{pending ? <>ระบบได้รับคำขอของคุณแล้ว<br />กรุณารอเจ้าหน้าที่ตรวจสอบและอนุมัติคำขอ</> : 'ระบบได้รับข้อมูลการเบิกกุญแจของคุณเรียบร้อยแล้ว'}</p>
-      <h2>รายละเอียดการเบิกกุญแจ</h2>
-      <dl>
-        <div><dt>ห้องที่เบิก</dt><dd>{roomCode}</dd></div>
-        <div><dt>วันที่เบิก</dt><dd>{formatThaiDate(date)}</dd></div>
-        <div><dt>เวลาที่เบิกกุญแจ</dt><dd>{startTime} น.</dd></div>
-        <div><dt>เวลาที่คืนกุญแจ</dt><dd>{endTime} น.</dd></div>
-        <div><dt>วัตถุประสงค์</dt><dd>{purpose}</dd></div>
-      </dl>
-    </div>
-    <div className="key-success-next"><b>ⓘ ขั้นตอนถัดไป</b><small>{pending ? 'กรุณารอผลการอนุมัติจากเจ้าหน้าที่ ระบบจะแจ้งสถานะคำขอผ่านอีเมลมหาวิทยาลัย เมื่อได้รับอนุมัติแล้วจึงติดต่อรับกุญแจตามวันและเวลาที่กำหนด' : 'กรุณาติดต่อรับกุญแจจากเจ้าหน้าที่ ณ ห้องสำนักงานคณะเทคโนโลยีสารสนเทศ ชั้น 4 ตามวันและเวลาที่กำหนด และส่งคืนกุญแจภายในระยะเวลาที่กำหนด ระบบจะส่งรายละเอียดและสถานะไปยังอีเมลมหาวิทยาลัย'}</small></div>
-    <Link className="primary-action" to={catalogPath}>กลับสู่หน้าหลัก</Link>
+    <FlowResult pending={pending}
+      title={pending ? 'ส่งคำขอแล้ว รออนุมัติ' : 'เบิกกุญแจสำเร็จ'}
+      subtitle={pending ? 'ระบบจะแจ้งผลทางอีเมลและกระดิ่งแจ้งเตือน' : `รับกุญแจได้ตามเวลา ${startTime} น.`}
+      rows={[['เลขคำขอ', requestCode], ['ห้อง', roomCode], ['เวลา', `${day}${startTime}–${endTime} น.`], ['วัตถุประสงค์', purpose]]}
+      next={pending ? 'กรุณารอเจ้าหน้าที่ตรวจสอบและอนุมัติคำขอ เมื่อได้รับอนุมัติแล้วจึงรับกุญแจตามเวลาที่กำหนด'
+        : 'รับกุญแจที่สำนักงานคณะเทคโนโลยีสารสนเทศ ชั้น 4 และคืนภายในเวลาสิ้นสุด'}
+      back={{ to: catalogPath, label: 'กลับแผงกุญแจ' }} history="/account/requests?tab=keys" />
   </section>
 }

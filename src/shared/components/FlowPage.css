@@ -1,0 +1,93 @@
+/* Borrow and booking flow: form, review and result screens (Figma 03–05). */
+.student-shell .key-request-entry.flow-page {
+  display: flex; flex-direction: column; gap: 12px; box-sizing: border-box;
+  width: 100%; max-width: 640px; margin: 0 auto; padding: 16px;
+}
+.student-shell .flow-page > header { background: none; border: 0; box-shadow: none; margin: 0; padding: 0; text-align: center; }
+.student-shell .flow-page h1 { margin: 0; color: var(--color-navy); font-size: 26px; font-weight: 700; }
+.student-shell .flow-page .request-stepper { margin: 0; }
+.flow-page > form, .flow-column { display: grid; gap: 12px; min-width: 0; }
+.flow-card {
+  display: grid; gap: 10px; box-sizing: border-box; min-width: 0; margin: 0; padding: 16px;
+  border: 0; border-radius: var(--radius-card); background: var(--color-surface);
+}
+.student-shell .flow-page .flow-card h2 {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0;
+  color: var(--color-navy); font-size: 17px; font-weight: 700;
+}
+.flow-card h2 svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.flow-muted { margin: 0; color: var(--color-text-muted); }
+.student-shell .flow-page .flow-field { display: grid; gap: 6px; min-width: 0; color: var(--color-navy); font-size: 14px; font-weight: 600; }
+.student-shell .flow-page :is(.flow-field input, .flow-field textarea, .flow-field .app-select-trigger, .flow-nested input) {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); background: var(--color-surface); box-shadow: none; color: var(--color-text); font: inherit; font-weight: 400;
+}
+.student-shell .flow-page .flow-field input[readonly] { background: var(--color-card); color: var(--color-text-muted); }
+.student-shell .flow-page [aria-invalid="true"] { border-color: var(--color-red); }
+.flow-page [role="alert"], .flow-error-summary { color: var(--color-red-text); font-size: 13px; font-weight: 400; }
+.flow-error-summary {
+  min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; font-family: inherit; font-weight: 700; text-align: left; cursor: pointer;
+}
+
+/* Two boxed time fields with the label inside the box. */
+.flow-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.student-shell .flow-page .flow-times .app-select-field { position: relative; min-width: 0; }
+.student-shell .flow-page .flow-times .app-select-label {
+  position: absolute; z-index: 1; top: 6px; left: 13px; margin: 0; pointer-events: none;
+  color: var(--color-text-muted); font-size: 12px; font-weight: 400;
+}
+.student-shell .flow-page .flow-times .app-select-trigger {
+  width: 100%; min-height: 56px; padding: 22px 12px 6px; border: 1.5px solid #6e6ea0; border-radius: var(--radius-control);
+  background: var(--color-surface); box-shadow: none; color: var(--color-navy); font-size: 16px; font-weight: 700;
+}
+.flow-page .flow-times .app-select-options { left: 0; right: 0; width: auto; min-width: 0; }
+.flow-page .flow-times .app-select-options.placement-top, .flow-page .flow-field .app-select-options.placement-top { top: auto; bottom: calc(100% + 4px); margin: 0; }
+.student-shell .flow-page .app-select-field .key-select-arrow { flex: 0 0 12px; width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; rotate: 0deg; }
+.student-shell .flow-page .key-select-arrow[data-direction="up"] { transform: rotate(180deg); }
+
+/* Purpose: radio rows with their detail fields nested underneath. */
+.student-shell .flow-page fieldset.flow-card { border: 0; }
+.student-shell .flow-page .flow-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-navy); font-size: 15px; font-weight: 400; cursor: pointer;
+}
+.student-shell .flow-page .flow-choice input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: 0 0 20px; accent-color: var(--color-navy); }
+.flow-nested { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-card); }
+.student-shell .flow-page .flow-nested .app-select-field { display: grid; gap: 6px; }
+.student-shell .flow-page .flow-nested :is(label, .app-select-label) { color: var(--color-navy); font-size: 14px; font-weight: 600; }
+.student-shell .flow-page .flow-nested textarea { box-sizing: border-box; width: 100%; padding: 10px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control); font: inherit; resize: vertical; }
+
+/* Label / value rows used by review, result and summary cards. */
+.flow-rows { display: grid; gap: 10px; margin: 0; }
+.flow-rows > div { display: flex; justify-content: space-between; gap: 16px; }
+.flow-rows dt { color: var(--color-text-muted); }
+.flow-rows dd { margin: 0; color: var(--color-navy); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+
+.flow-result-card { justify-items: center; text-align: center; padding-block: 24px; }
+.flow-result-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-green-bg); color: var(--color-green-text); }
+.flow-result-icon.is-pending { background: var(--color-amber-bg); color: var(--color-amber-text); }
+.flow-result-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.student-shell .flow-page .flow-result-card h2 { font-size: 20px; justify-content: center; }
+.flow-next { margin: 0; color: var(--color-navy); font-weight: 600; }
+
+.flow-summary { display: none; }
+
+@media (min-width: 1100px) {
+  .student-shell .key-request-entry.flow-page { max-width: 1100px; margin-inline: 0; }
+  .student-shell .flow-page > header { text-align: left; }
+  .flow-page > :not(header) { max-width: 708px; }
+  .student-shell .key-request-entry.flow-page:has(> .flow-summary) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 20px; align-content: start;
+  }
+  .flow-page:has(> .flow-summary) > * { grid-column: 1; }
+  .flow-page > .flow-summary { display: grid; grid-column: 2; grid-row: 2 / span 4; align-self: start; position: sticky; top: 16px; }
+  .flow-summary p { margin: 0; color: var(--color-navy); }
+  .flow-summary .flow-summary-time { font-size: 22px; font-weight: 700; }
+  .flow-summary dl { display: grid; gap: 4px; margin: 0; }
+  .flow-summary dt { margin-top: 8px; color: var(--color-text-muted); font-size: 13px; }
+  .flow-summary dd { margin: 0; color: var(--color-navy); overflow-wrap: anywhere; }
+}
+
+.lecturer-combobox .app-select-options button[data-highlighted="true"] { background: #eaf1ff; }
+.lecturer-combobox .app-select-options > small { display: block; padding: .65rem; }
+.student-shell .flow-page .flow-field .app-select-field { display: grid; gap: 6px; }
+.student-shell .flow-page .flow-field .app-select-label { color: var(--color-navy); font-size: 14px; font-weight: 600; }

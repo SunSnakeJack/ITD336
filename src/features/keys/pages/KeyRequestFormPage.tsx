@@ -1,4 +1,5 @@
 import { hasViewerPermission, keyRequestPermission, useViewerPermissions } from '../../auth/viewer-permissions.queries'
+import { thaiRoomType } from '../../rooms/utils/room-type-label'
 import { keyCatalogPath } from '../utils/key-catalog-path'
 import { KeySignInGate } from '../components/KeySignInGate'
 import { RequestStepper } from '../../../shared/components/RequestStepper'
@@ -22,7 +23,8 @@ import { SelectField } from '../../../shared/components/SelectField'
 import { availableEndTimes, timeSelectOptions, DEFAULT_ROOM_SLOT_POLICY, isRoomSlotElapsed, roomSlotTimes, isRoomSlotOccupied } from '../../schedules/request-time-options'
 import { formatThaiDate } from '../utils/format-thai-date'
 import { clockOptions } from '../utils/key-catalog-time'
-import './KeyRequestFormPage.css'
+import '../../../shared/components/FlowPage.css'
+import '../../../shared/components/FlowActions.css'
 import '../components/KeyFlow.css'
 import { KeyRequestSummaryCard } from '../components/KeyRequestSummaryCard'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
@@ -142,7 +144,7 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
   const selectionUnavailable = Boolean(events.isSuccess && (
     (selectedStart && !startTime) || (selectedEnd && !endTime)
   ))
-  if (result) return <KeyRequestSuccess catalogPath={keyCatalogPath(room.requiresSsoForKeyRequest)} status={result.status} roomCode={room.code} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} />
+  if (result) return <KeyRequestSuccess catalogPath={keyCatalogPath(room.requiresSsoForKeyRequest)} requestCode={result.request_code} status={result.status} roomCode={room.code} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} />
 
   const requestInput = {
     roomId, requesterName, requesterEmail, purposeType: purposeType ?? 'OTHER', purpose: effectivePurpose,
@@ -192,25 +194,49 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
     setReviewing(true)
   }
 
-  return <section className="key-request-entry key-booking-form-page"><Link className="back-link" to={keyCatalogPath(room.requiresSsoForKeyRequest)}>‹ กลับหน้าหลัก</Link><header><h1>แบบฟอร์มการเบิกกุญแจ</h1><p>กรุณากรอกข้อมูลเพื่อดำเนินการเบิกกุญแจ</p></header><RequestStepper step={1} label="ขั้นตอนการเบิกกุญแจ" />
+  const fieldLabels: Record<string, string> = {
+    date: 'วันที่', time: 'เวลาเบิก/คืน', name: 'ชื่อ–นามสกุล', email: 'อีเมลมหาวิทยาลัย',
+    purposeType: 'วัตถุประสงค์', purpose: 'วัตถุประสงค์', courseCode: 'รหัสวิชา', referenceOptionId: 'อาจารย์ผู้สอน',
+  }
+  const invalid = Object.keys(errors).filter(key => key in fieldLabels)
+  const focusFirstError = () => document.querySelector<HTMLElement>(`[data-field~="${invalid[0]}"] :is(input, textarea, button)`)?.focus()
+  const validDate = Number.isFinite(Date.parse(date))
+  const dateLabel = !validDate ? '' : date === bangkokDate() ? 'วันนี้' : formatThaiDate(date)
+
+  return <section className="key-request-entry key-booking-form-page flow-page">
+    <header><h1>ข้อมูลผู้เบิก</h1></header>
+    <RequestStepper step={1} label="ขั้นตอนการเบิกกุญแจ" />
     <form className="key-request-form" onSubmit={submit} noValidate>
-      <section className="key-form-section" aria-labelledby="requester-heading"><h2 className="key-section-heading" id="requester-heading"><svg className="key-section-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>ข้อมูลผู้เบิกกุญแจ</span></h2><div className="key-identity-row">{identity?.role || accountStatus ? <label>สถานะ<input readOnly value={ROLE_LABELS[displayRole]}/></label> : <RequesterStatusSelect value={requesterType} onChange={setGuestStatus}/>}<label>ชื่อ–นามสกุล<input aria-label="ชื่อ–นามสกุล" required placeholder="กรุณากรอกชื่อ–นามสกุล" value={requesterName} readOnly={Boolean(room.requiresSsoForKeyRequest)} onChange={(event) => setRequesterField('name', event.target.value)} />{errors.name && <small role="alert">{errors.name}</small>}</label></div>
-      <label>อีเมล<input aria-label="อีเมล" type="email" required placeholder="name@northbkk.ac.th" value={requesterEmail} readOnly={Boolean(room.requiresSsoForKeyRequest)} onChange={(event) => setRequesterField('email', event.target.value)} />{errors.email && <small role="alert">{errors.email}</small>}</label></section>
-      <fieldset className="key-purpose-options" aria-labelledby="key-purpose-heading"><h2 id="key-purpose-heading" className="key-section-heading key-purpose-heading"><svg className="key-section-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg><span>วัตถุประสงค์</span></h2><label className="key-purpose-choice"><input type="radio" name="purposeType" checked={purposeType==='TEACHING'} onChange={()=>setPurposeType('TEACHING')}/><span>เพื่อเปิดห้องการเรียนการสอน</span></label>{courseRequired && <div className="key-purpose-fields">
-          <div className="key-purpose-row"><label htmlFor="course-code-input">รหัสวิชา</label><div className="key-purpose-input-wrap"><input id="course-code-input" aria-label="รหัสวิชา" placeholder="กรุณากรอกรหัสวิชา" value={courseCode} onChange={(event) => setCourseCode(event.target.value)} />{errors.courseCode && <small role="alert">{errors.courseCode}</small>}</div></div>
-          {requesterType === 'STUDENT' && <div className="key-purpose-select-row"><LecturerCombobox value={referenceOptionId} options={referenceOptions.data ?? []} onChange={setReferenceOptionId} loading={referenceOptions.isPending} error={referenceOptions.isError ? 'ไม่สามารถโหลดรายชื่ออาจารย์ได้' : errors.referenceOptionId}/></div>}
-        </div>}<label className="key-purpose-choice"><input type="radio" name="purposeType" checked={purposeType==='OTHER'} onChange={()=>setPurposeType('OTHER')}/><span>อื่นๆ</span></label>
-      {purposeType === 'OTHER' && <div className="key-other-purpose-fields"><div className="key-other-purpose-field"><label htmlFor="other-purpose-input">ระบุวัตถุประสงค์ *</label><textarea id="other-purpose-input" aria-label="ระบุวัตถุประสงค์" required rows={2} placeholder="กรุณาระบุ เช่น ประชุมโครงงาน หรือจัดกิจกรรม" value={purpose} onChange={(event) => setPurpose(event.target.value)} />{errors.purpose && <small role="alert">{errors.purpose}</small>}</div></div>}{errors.purposeType&&<small role="alert">{errors.purposeType}</small>}</fieldset>
-      <section className="key-form-section key-date-time-section" aria-labelledby="date-time-heading"><h2 className="key-section-heading" id="date-time-heading"><svg className="key-section-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>เวลาที่เบิกกุญแจ</span></h2>
-      <label>วันที่เบิก<input readOnly value={Number.isFinite(Date.parse(date)) ? formatThaiDate(date) : ''}/></label>
-      {date < bangkokDate() && <button type="button" onClick={resetToToday}>เลือกเวลาของวันนี้</button>}
-      <div className="key-time-fields key-time-row"><SelectField label="เวลาเบิก" value={startTime} placeholder="เลือกเวลาเบิก" options={clockOptions(startOptions)} onChange={setStartTime} placement="top"/><SelectField label="เวลาคืน" value={endTime} placeholder="เลือกเวลาคืน" options={clockOptions(endOptions)} disabled={!startTime} onChange={setEndTime} placement="top"/></div></section>
-      {(errors.date || errors.time || save.error) && <p className="panel-error" role="alert">{errors.date ?? errors.time ?? save.error?.message}</p>}
-      {selectionUnavailable && !errors.date && !errors.time && !save.error && <p className="panel-error" role="alert">ช่วงเวลาที่เลือกใช้ไม่ได้แล้ว กรุณาเลือกเวลาใหม่</p>}
-      {noTimesToday && <p role="status">วันนี้ไม่มีช่วงเวลาว่าง <Link to={keyCatalogPath(room.requiresSsoForKeyRequest)}>กลับไปเลือกห้อง</Link></p>}
-      {events.isPending && <p role="status">กำลังตรวจสอบช่วงเวลาว่าง…</p>}
-      <div className="key-form-actions"><Link to={`/keys/rooms/${roomId}`}>ย้อนกลับ</Link><button className="primary-action" disabled={events.isPending}>ถัดไป <span aria-hidden="true">→</span></button></div>
+      {invalid.length > 0 && <button type="button" className="flow-error-summary" onClick={focusFirstError}>มี {invalid.length} ช่องที่ต้องแก้: {invalid.map(key => fieldLabels[key]).join(', ')} (แตะเพื่อไปที่ช่อง)</button>}
+      <section className="flow-card" data-field="date time" aria-label="เวลาเบิกและคืนกุญแจ">
+        <p className="flow-muted">{room.code} · {dateLabel}</p>
+        {date < bangkokDate() && <button type="button" onClick={resetToToday}>เลือกเวลาของวันนี้</button>}
+        <div className="flow-times"><SelectField label="เวลาเบิก" value={startTime} placeholder="เลือกเวลา" options={clockOptions(startOptions)} onChange={setStartTime}/><SelectField label="เวลาคืน" value={endTime} placeholder="เลือกเวลา" options={clockOptions(endOptions)} disabled={!startTime} onChange={setEndTime}/></div>
+        {(errors.date || errors.time) && <p className="panel-error" role="alert">{errors.date ?? errors.time}</p>}
+        {selectionUnavailable && !errors.date && !errors.time && !save.error && <p className="panel-error" role="alert">ช่วงเวลาที่เลือกใช้ไม่ได้แล้ว กรุณาเลือกเวลาใหม่</p>}
+        {noTimesToday && <p role="status">วันนี้ไม่มีช่วงเวลาว่าง <Link to={keyCatalogPath(room.requiresSsoForKeyRequest)}>กลับไปเลือกห้อง</Link></p>}
+        {events.isPending && <p role="status">กำลังตรวจสอบช่วงเวลาว่าง…</p>}
+      </section>
+      <section className="flow-card" aria-labelledby="requester-heading">
+        <h2 className="key-section-heading" id="requester-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>ข้อมูลผู้เบิกกุญแจ</span></h2>
+        <div className="flow-field">{identity?.role || accountStatus ? <label className="flow-field">สถานะ<input readOnly value={ROLE_LABELS[displayRole]}/></label> : <RequesterStatusSelect value={requesterType} onChange={setGuestStatus}/>}</div>
+        <label className="flow-field" data-field="name">ชื่อ–นามสกุล<input aria-label="ชื่อ–นามสกุล" aria-invalid={Boolean(errors.name)} required placeholder="กรุณากรอกชื่อ–นามสกุล" value={requesterName} readOnly={Boolean(room.requiresSsoForKeyRequest)} onChange={(event) => setRequesterField('name', event.target.value)} />{errors.name && <small role="alert">{errors.name}</small>}</label>
+        <label className="flow-field" data-field="email">อีเมลมหาวิทยาลัย<input aria-label="อีเมลมหาวิทยาลัย" aria-invalid={Boolean(errors.email)} type="email" required placeholder="name@northbkk.ac.th" value={requesterEmail} readOnly={Boolean(room.requiresSsoForKeyRequest)} onChange={(event) => setRequesterField('email', event.target.value)} />{errors.email && <small role="alert">{errors.email}</small>}</label>
+      </section>
+      <fieldset className="flow-card" data-field="purposeType purpose" aria-labelledby="key-purpose-heading">
+        <h2 id="key-purpose-heading" className="key-section-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg><span>วัตถุประสงค์</span></h2>
+        <label className="flow-choice"><input type="radio" name="purposeType" checked={purposeType==='TEACHING'} onChange={()=>setPurposeType('TEACHING')}/><span>เพื่อเปิดห้องการเรียนการสอน</span></label>
+        {courseRequired && <div className="flow-nested">
+          <div className="flow-field" data-field="courseCode"><label htmlFor="course-code-input">รหัสวิชา</label><input id="course-code-input" aria-invalid={Boolean(errors.courseCode)} placeholder="กรอกรหัสวิชา" value={courseCode} onChange={(event) => setCourseCode(event.target.value)} />{errors.courseCode && <small role="alert">{errors.courseCode}</small>}</div>
+          {requesterType === 'STUDENT' && <div data-field="referenceOptionId"><LecturerCombobox value={referenceOptionId} options={referenceOptions.data ?? []} onChange={setReferenceOptionId} loading={referenceOptions.isPending} error={referenceOptions.isError ? 'ไม่สามารถโหลดรายชื่ออาจารย์ได้' : errors.referenceOptionId}/></div>}
+        </div>}
+        <label className="flow-choice"><input type="radio" name="purposeType" checked={purposeType==='OTHER'} onChange={()=>setPurposeType('OTHER')}/><span>อื่นๆ (ระบุรายละเอียด)</span></label>
+        {purposeType === 'OTHER' && <div className="flow-nested"><div className="flow-field"><label htmlFor="other-purpose-input">ระบุวัตถุประสงค์ *</label><textarea id="other-purpose-input" aria-label="ระบุวัตถุประสงค์" aria-invalid={Boolean(errors.purpose)} required rows={2} placeholder="กรุณาระบุ เช่น ประชุมโครงงาน หรือจัดกิจกรรม" value={purpose} onChange={(event) => setPurpose(event.target.value)} />{errors.purpose && <small role="alert">{errors.purpose}</small>}</div></div>}
+        {errors.purposeType && <small role="alert">{errors.purposeType}</small>}
+      </fieldset>
+      {save.error && !errors.time && <p className="panel-error" role="alert">{save.error.message}</p>}
+      <div className="key-pair-actions"><Link to={`/keys/rooms/${roomId}`}>ย้อนกลับ</Link><button className="primary-action" disabled={events.isPending}>ตรวจสอบข้อมูล</button></div>
     </form>
-    <KeyRequestSummaryCard roomCode={room.code} date={Number.isFinite(Date.parse(date)) ? formatThaiDate(date) : ''} startTime={startTime} endTime={endTime} purpose={purposeType ? effectivePurpose : ''} />
+    <KeyRequestSummaryCard roomCode={room.code} capacity={room.capacity} date={validDate ? `${date === bangkokDate() ? 'วันนี้ ' : ''}${formatThaiDate(date)}` : ''} startTime={startTime} endTime={endTime} needsApproval={Boolean(room.requiresSsoForKeyRequest)} roomType={thaiRoomType(room.roomTypeName)} equipment={room.equipment?.join(' · ') ?? ''} requester={[requesterName, ROLE_LABELS[displayRole]].filter(Boolean).join(' · ')} purpose={purposeType ? effectivePurpose : ''} />
   </section>
 }

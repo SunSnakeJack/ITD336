@@ -28,41 +28,18 @@
 .key-schedule-grid [data-state="occupied"],
 .key-schedule-legend [data-state="occupied"] { --slot-bg: var(--color-red-bg); --slot-text: var(--color-red-text); }
 
-.key-request-review .key-review-card,
-.key-request-success .key-success-card,
-.key-request-success .key-success-next,
-.key-booking-summary {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-.key-request-review .key-review-actions button {
+.student-shell .key-request-review .key-review-actions button {
   border-radius: var(--radius-control);
   min-height: 44px;
   padding-block: 6px;
 }
 @media (min-width: 1100px) {
   /* 38px on screen: the public shell is zoomed below 1280px, so divide the zoom back out. */
-  .key-request-review .key-review-actions button {
+  .student-shell .key-request-review .key-review-actions button {
     min-height: calc(38px / var(--public-layout-scale, 1));
     padding-block: 0;
   }
 }
-.key-request-review .key-review-actions button:not(.primary-action) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-navy);
-  color: var(--color-navy);
-}
-.key-request-success.approved .key-success-card h1 { color: var(--color-green-text); }
-.key-request-success.pending .key-success-card h1 { color: var(--color-amber-text); }
-
-.key-booking-summary { display: grid; gap: 8px; margin-top: 16px; padding: 16px; }
-.key-booking-summary h2 { color: var(--color-navy); font-size: 1rem; margin: 0; }
-.key-booking-summary dl { display: grid; gap: 6px; margin: 0; }
-.key-booking-summary dl > div { display: flex; gap: 12px; justify-content: space-between; }
-.key-booking-summary dt { color: var(--color-text-muted); }
-.key-booking-summary dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
-
 @media (min-width: 1100px) {
   .student-shell .key-request-entry.key-room-detail {
     align-content: start;
@@ -83,53 +60,9 @@
   .student-shell .key-room-detail > .key-schedule-card { grid-column: 2; grid-row: 3 / 5; }
   .student-shell .key-room-detail > p[role="status"] { grid-column: 2; grid-row: 6; }
   .student-shell .key-room-detail > .primary-action { grid-column: 2; grid-row: 5; width: 100%; }
-
-  .student-shell .key-request-entry.key-booking-form-page:has(.key-booking-summary) {
-    align-content: start;
-    column-gap: 20px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    max-width: 1100px;
-    width: 100%;
-  }
-  .key-booking-form-page:has(.key-booking-summary) > * { grid-column: 1 / -1; }
-  .key-booking-form-page:has(.key-booking-summary) > .key-request-form { grid-column: 1; }
-  .key-booking-form-page > .key-booking-summary { align-self: start; grid-column: 2; margin: 0; position: sticky; top: 16px; }
 }
 
 .key-room-detail .key-selected-time { margin-top: 12px; }
-
-/* Form and review share one plain heading position, aligned to the same left edge. */
-@media (min-width: 1100px) {
-  .student-shell .key-request-entry.key-booking-form-page > header,
-  .student-shell .key-request-entry.key-request-review > header {
-    background: none;
-    border: 0;
-    box-shadow: none;
-    margin: 0;
-    padding: 0;
-  }
-  .student-shell .key-booking-form-page > header { order: -1; }
-  .student-shell .key-request-entry.key-booking-form-page,
-  .student-shell .key-request-entry.key-request-review {
-    padding: 8px 1rem 48px;
-  }
-  /* Same outer box on every step, so the left edge never moves. */
-  .student-shell .key-request-entry:is(.key-booking-form-page, .key-request-review, .key-request-success) {
-    box-sizing: border-box;
-    margin-block: 0;
-    max-width: 1100px;
-    width: 100%;
-  }
-  .student-shell .key-request-entry:is(.key-booking-form-page, .key-request-review, .key-request-success):not(:has(.key-booking-summary)) > * {
-    max-width: 720px;
-  }
-  .student-shell .key-request-entry > header h1 { margin-top: 0; }
-  /* Review and result screens use the same left gutter as the form. */
-  .public-shell.has-bottom-nav .public-main > main > :is(.key-request-review, .key-request-success) {
-    margin-inline: calc(var(--sidebar-content-gutter) - 1rem) auto;
-  }
-}
 
 /* Full-width time selects, with the reset action as a visible centred button. */
 .key-request-entry.key-room-detail .key-time-summary {

@@ -43,3 +43,6 @@
 .request-stepper li.is-complete > span:first-child,
 .request-stepper li[aria-current="step"] > span:first-child { background: var(--color-navy, #13124a); }
 .request-stepper li[aria-current="step"] > span:first-child { border-color: var(--color-yellow, #f5b820); }
+
+/* Steps not reached yet stay grey. */
+.request-stepper li:not(.is-complete, [aria-current="step"]) > span:first-child { background: #b9b9bf; }
