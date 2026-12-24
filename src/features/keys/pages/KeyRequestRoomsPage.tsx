@@ -15,6 +15,8 @@ import { KeyRoomTagCard } from '../components/KeyRoomTagCard'
 import { KeyBoardList } from '../components/KeyBoardList'
 import { KeyBoardStats, matchesFilter, type KeyBoardFilter } from '../components/KeyBoardStats'
 import { useKeyBoard } from '../hooks/useKeyBoard'
+import { KeyBoardSheet } from '../components/KeyBoardSheet'
+import { useKeyActions } from '../components/useKeyActions'
 import '../components/KeyBoard.css'
 
 const todayLabel = () => new Intl.DateTimeFormat('th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date())
@@ -40,6 +42,9 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
   const board = useKeyBoard([...laboratories].sort((a, b) =>
     Number(Boolean(a.requiresSsoForKeyRequest)) - Number(Boolean(b.requiresSsoForKeyRequest))), identity, serviceOf, keyTag)
   const entries = new Map(board.map(entry => [entry.room.id, entry]))
+  const actions = useKeyActions()
+  const [openRoom, setOpenRoom] = useState<string | null>(null)
+  const openEntry = openRoom ? entries.get(openRoom) : undefined
 
   useEffect(() => {
     if (returnToSpecial && !loading && window.matchMedia?.('(min-width: 720px)').matches) {
@@ -64,10 +69,7 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
     setParams(updated, { replace: true })
   }
 
-  return <section className="key-request-entry key-room-catalog-page">
-    <PublicPageHeading title={keyTag ? 'แผงกุญแจ' : 'เลือกกุญแจที่ต้องการเบิก'}
-      description={keyTag ? `${todayLabel()} · แตะป้ายกุญแจเพื่อดูห้องและเลือกเวลาเบิก` : 'เลือกห้องที่ต้องการเบิกกุญแจ'} />
-    {keyTag && !loading && !rooms.error && <KeyBoardStats entries={board} value={filter} onChange={setFilter} />}
+  const tabs = (
     <div className="key-room-tabs" role="tablist" aria-label="ประเภทห้อง" onKeyDown={(event) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
       event.preventDefault()
@@ -77,13 +79,23 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
       selectSection(next.id)
       document.getElementById(`${next.id}-tab`)?.focus()
     }}>
-      {sections.map(({ id, title }) => (
+      {sections.map(({ id, title, rooms }) => (
         <button key={id} id={`${id}-tab`} type="button" role="tab" aria-controls={`${id}-panel`}
           aria-selected={activeSection === id} tabIndex={activeSection === id ? 0 : -1}
-          onClick={() => selectSection(id)}>{title}</button>
+          onClick={() => selectSection(id)}>{keyTag && id === 'special-rooms' ? 'ห้องพิเศษ' : title}
+          {keyTag && <span aria-hidden="true"> ({rooms.length})</span>}</button>
       ))}
     </div>
+  )
+
+  return <section className="key-request-entry key-room-catalog-page">
+    <PublicPageHeading title={keyTag ? 'แผงกุญแจ' : 'เลือกกุญแจที่ต้องการเบิก'}
+      description={keyTag ? todayLabel() : 'เลือกห้องที่ต้องการเบิกกุญแจ'} />
+    {keyTag && !loading && !rooms.error && <KeyBoardStats entries={board} value={filter} onChange={setFilter} />}
+    {(loading || rooms.error) && tabs}
     {loading ? <LoadingSpinner label="กำลังโหลดข้อมูลห้อง…" /> : rooms.error ? <div className="key-request-error" role="alert"><strong>ไม่สามารถโหลดข้อมูลห้องได้</strong><button onClick={() => void rooms.refetch()}>ลองใหม่</button></div> : <div className={keyTag ? 'key-board' : undefined}>
+      {keyTag && <p className="key-board-hint">แตะกุญแจที่อยู่ที่แผงเพื่อเบิก แตะกุญแจอื่นเพื่อดูรายละเอียด</p>}
+      {tabs}
       <div className={keyTag ? 'key-board-cabinets' : undefined}>{sections.map((section) => (
         <section className="key-room-group" key={section.id} id={`${section.id}-panel`} aria-labelledby={section.id}
           data-active={activeSection === section.id}
@@ -94,7 +106,8 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
               const entry = entries.get(room.id)
               return entry ? <KeyRoomTagCard key={room.id} room={room} available={entry.available} schedule={entry.schedule}
                 status={entry.status} dimmed={!matchesFilter(entry.status, filter)}
-                note={entry.own ? (entry.own.canReturn ? 'คุณถืออยู่' : 'คำขอของคุณ') : undefined} />
+                onOpen={() => setOpenRoom(room.id)}
+                note={entry.own ? (entry.own.canReturn ? 'คุณถืออยู่' : entry.status === 'booked' ? 'คุณจองไว้' : 'คำขอของคุณ') : undefined} />
                 : <KeyRoomCatalogCard key={room.id} room={room} identity={identity}
                   showHistory={showHistory} service={serviceOf(room.id)} />
             })}
@@ -104,6 +117,9 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
       ))}</div>
       {keyTag && <KeyBoardList entries={board.filter(entry => matchesFilter(entry.status, filter))} />}
     </div>}
+    {openEntry && <KeyBoardSheet entry={openEntry} onClose={() => setOpenRoom(null)}
+      onAction={actions.open} onLogin={actions.signIn} />}
+    {actions.dialogs}
     {mergedCatalog && !loading && !rooms.error && (
       <section className="key-room-group key-room-meeting-group" aria-labelledby="meeting-rooms" ref={meetingSection}>
         <h2 id="meeting-rooms">การจองห้องประชุม</h2>

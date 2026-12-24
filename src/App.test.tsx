@@ -763,7 +763,7 @@ describe('Authentication entry point', () => {
     expect(back).toHaveAttribute('href', '/keys?tab=special')
     fireEvent.click(back)
     expect(await screen.findByRole('region', { name: 'ห้องปฏิบัติการพิเศษ' })).toHaveTextContent('STUDIO')
-    expect(screen.getByRole('tab', { name: 'ห้องปฏิบัติการพิเศษ' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: mode === 'key-tags' ? 'ห้องพิเศษ' : 'ห้องปฏิบัติการพิเศษ' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByRole('link', { name: 'ดูรายละเอียด STUDIO' })).toBeInTheDocument()
   })
 

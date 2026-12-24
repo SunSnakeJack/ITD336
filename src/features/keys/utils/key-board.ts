@@ -64,3 +64,11 @@ export function keyBoardState({ room, serviceClosed, events, history, mine, now 
   if (next) return { status: 'booked', detail: `มีการจอง ${range(next)}` }
   return { status: 'available', detail: 'ไม่มีรายการจองวันนี้' }
 }
+
+/** Second line of a board row: an idle key also says how long it stays free. */
+export function keyBoardDetail({ status, detail, schedule, available }: {
+  status: KeyBoardStatus; detail: string; schedule: string; available: string[]
+}): string {
+  if (schedule !== 'ready' && status !== 'closed') return 'ยังไม่มีข้อมูลตาราง'
+  return status === 'available' && available.length ? `ว่างถึง ${available[0].slice(6, 11)} น.` : detail
+}

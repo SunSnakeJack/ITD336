@@ -1,0 +1,24 @@
+.key-board-sheet {
+  box-sizing: border-box; width: min(420px, 100%); max-width: 100%; padding: 0; border: 0;
+  border-radius: var(--radius-card); background: #fff; color: var(--color-text);
+}
+.key-board-sheet::backdrop { background: rgb(19 18 74 / 45%); }
+.key-board-sheet-body { display: grid; gap: 12px; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.key-board-sheet header { display: flex; align-items: center; gap: 12px; }
+.key-board-sheet h2 { margin: 0 auto 0 0; font-size: 22px; }
+.key-board-sheet p { margin: 0; color: var(--color-text-muted); }
+.key-board-sheet header .key-board-sheet-close {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: var(--radius-control); background: transparent; color: var(--color-navy); font-size: 28px; cursor: pointer;
+}
+.key-board-sheet .key-board-actions > * { flex: 1; min-height: 48px; font-size: 16px; }
+.key-board-sheet .key-board-actions > button:disabled { background: var(--color-gray-bg); color: var(--color-text-muted); }
+.key-board-sheet .key-board-cancel { border-color: var(--color-red); }
+
+@media (max-width: 719px) {
+  .key-board-sheet { width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  .key-board-sheet-body::before {
+    content: ''; justify-self: center; width: 44px; height: 5px; margin-top: -8px;
+    border-radius: 3px; background: #c9c9d4;
+  }
+}
