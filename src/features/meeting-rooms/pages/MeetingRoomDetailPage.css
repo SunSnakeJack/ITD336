@@ -1,0 +1,5 @@
+/* Meeting screens keep the field label above the box, and the booking list tabs inside the fold. */
+.student-shell .meeting-room-detail .key-time-summary .app-select-label { position: static; margin-bottom: 4px; }
+.student-shell .meeting-room-detail .key-time-summary .app-select-trigger { min-height: 48px; padding-block: 8px; }
+.meeting-room-detail .key-time-history-body { margin-top: 10px; }
+.meeting-room-detail .key-pair-actions > :only-child { grid-column: 1 / -1; }

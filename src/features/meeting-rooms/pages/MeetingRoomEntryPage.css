@@ -70,3 +70,9 @@
   white-space: normal;
 }
 .meeting-room-picker .meeting-room-tile.is-unavailable span { background: var(--color-gray-bg); color: var(--color-text-muted); }
+.meeting-room-tile em {
+  align-self: flex-start; padding: 2px 10px; border-radius: 8px; font-size: .8rem; font-style: normal;
+  background: var(--color-gray-bg); color: var(--color-text-muted);
+}
+.meeting-room-tile em[data-open="true"] { background: var(--color-green-bg); color: var(--color-green-text); }
+.meeting-room-denied { margin: 0 0 12px; padding: 16px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-red-text); }

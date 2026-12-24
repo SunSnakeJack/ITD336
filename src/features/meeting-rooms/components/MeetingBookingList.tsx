@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
 import { scheduleKeys } from '../../schedules/schedule.queries'
 import { getMeetingBookings, type MeetingBookingPeriod } from '../meeting-week.service'
 import { meetingEventCategories } from '../utils/meeting-week'
+import { bangkokClock } from '../../keys/utils/key-catalog-time'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 
+const shortDate = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' })
 const tabs = { upcoming: 'จองล่วงหน้า', history: 'ประวัติการจอง' } as const
 
 export function MeetingBookingList({ roomId, active, viewerId }: { roomId: string; active: boolean; viewerId: string | null }) {
@@ -21,6 +23,8 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
   })
   const upcoming = period === 'upcoming'
   const suffix = upcoming ? 'ล่วงหน้า' : 'ย้อนหลัง'
+  const [open, setOpen] = useState(false)
+  const next = [...(bookings.data ?? [])].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0]
   const items = (bookings.data ?? []).slice(0, 5).map((item, index) => ({
     id: `${item.starts_at}-${index}`,
     title: [
@@ -34,8 +38,18 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
     endsAt: item.ends_at,
   }))
 
-  return <article className="key-detail-card key-history">
-    <h2>รายการจองห้องประชุม</h2>
+  return <article className="key-time-card key-time-history key-history" data-open={open}>
+    <header>
+      <div>
+        <h2>รายการจองห้องประชุม</h2>
+        {upcoming && next && !open && <small>ล่วงหน้า: {shortDate.format(new Date(next.starts_at))} {bangkokClock(next.starts_at)}–{bangkokClock(next.ends_at)} น.</small>}
+      </div>
+      <button type="button" aria-expanded={open} aria-controls={`${id}-body`}
+        aria-label={open ? 'ซ่อนรายการจองห้องประชุม' : 'แสดงรายการจองห้องประชุม'} onClick={() => setOpen(value => !value)}>
+        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" /></svg>
+      </button>
+    </header>
+    <div className="key-time-history-body" id={`${id}-body`}>
     <div role="tablist" className="meeting-schedule-tabs" aria-label="ช่วงเวลาของรายการจอง"
       onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -55,6 +69,7 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
           heading="รายการจอง" compact order={upcoming ? 'earliest' : 'latest'}
           scrollKey={`meeting-list:${viewerId ?? 'guest'}:${roomId}:${period}`} />
         : <p className="key-detail-empty">— ยังไม่มีรายการจอง{suffix} —</p>}
+    </div>
     </div>
   </article>
 }

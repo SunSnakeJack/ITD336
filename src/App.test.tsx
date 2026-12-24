@@ -138,7 +138,7 @@ describe('Authentication entry point', () => {
     renderPath('/keys', 'both')
     fireEvent.click(screen.getByRole('link', { name: 'จองห้อง' }))
     expect(screen.getByRole('link', { name: 'จองห้อง' })).toHaveAttribute('aria-current', 'page')
-    expect(await screen.findByRole('heading', { name: 'เลือกห้องที่ต้องการจอง' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'จองห้องประชุม' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /MEETING-ROOM.*เข้าสู่ระบบ/ })).toBeInTheDocument()
   })
 
@@ -157,7 +157,7 @@ describe('Authentication entry point', () => {
     if (role === 'TEACHER') {
       expect(await screen.findByRole('link', { name: /MEETING-ROOM.*ดูรายละเอียด/ })).toHaveAttribute('href', '/meeting-room/meeting-1')
     } else {
-      expect(await screen.findByText('บัญชีนี้ไม่มีสิทธิ์จองห้องประชุม')).toBeInTheDocument()
+      expect(await screen.findByText(/บัญชีนี้ไม่มีสิทธิ์จองห้องประชุม/)).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: /MEETING-ROOM/ })).not.toBeInTheDocument()
     }
   })
@@ -409,17 +409,17 @@ describe('Authentication entry point', () => {
     renderPath('/meeting-room/meeting-1')
 
     expect(await screen.findByRole('heading', { name: 'ห้องประชุมคณะ IT' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'ย้อนกลับ' })).not.toBeInTheDocument()
-    expect(screen.getByText('ห้องประชุม')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ย้อนกลับ' })).toHaveAttribute('href', '/meeting-room')
+    expect(screen.getByText(/^ห้องประชุม · /)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'IT KeySpace' }).closest('a')).toHaveAttribute('href', '/meeting-room')
     expect(screen.queryByRole('link', { name: 'ภาพรวม' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'รายการจองห้องประชุม' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'เวลาสิ้นสุด เลือกเวลาเริ่มต้นก่อน' })).toBeDisabled()
     fireEvent.click(await screen.findByRole('button', { name: /08:00.*ว่าง/ }))
-    expect(screen.getByRole('button', { name: 'จองห้องนี้' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'ต่อไป' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'เวลาสิ้นสุด กรุณาเลือก' }))
     fireEvent.click(screen.getByRole('option', { name: '08:30' }))
-    fireEvent.click(screen.getByRole('button', { name: 'จองห้องนี้' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ต่อไป' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('กรุณาเข้าสู่ระบบ')
   })
 
@@ -512,7 +512,7 @@ describe('Authentication entry point', () => {
     fireEvent.click(booking)
     fireEvent.click(screen.getByRole('button', { name: 'ปิดรายละเอียด' }))
     expect(screen.queryByRole('dialog', { name: 'รายละเอียดการจอง' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'จองห้องนี้' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'ต่อไป' })).not.toBeInTheDocument()
     expect(supabase.rpc).toHaveBeenCalledWith('get_public_meeting_room_week', { p_room_id: 'meeting-1', p_week_start: '2026-11-15' })
 
     const back = screen.getByRole('button', { name: 'สัปดาห์ก่อนหน้า' })
@@ -555,7 +555,7 @@ describe('Authentication entry point', () => {
     }) as never)
     renderPath('/meeting-room/meeting-1/request?date=2026-11-09&start=12:40&end=14:00', 'both')
 
-    expect(await screen.findByRole('heading', { name: 'แบบฟอร์มการจองห้องประชุม' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'แบบฟอร์มจองห้องประชุม' })).toBeInTheDocument()
     expect(screen.getByLabelText('สถานะ')).toHaveAttribute('readonly')
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     const dateSelect = await screen.findByRole('button', { name: 'วันที่จอง 9 พฤศจิกายน 2569' })
@@ -592,7 +592,7 @@ describe('Authentication entry point', () => {
       p_starts_at: '2026-11-09T12:40:00+07:00', p_ends_at: '2026-11-09T14:00:00+07:00',
     }))
     fireEvent.click(screen.getByRole('button', { name: 'ตกลง' }))
-    fireEvent.click(screen.getByRole('button', { name: 'ย้อนกลับ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'กลับไปแก้ไข' }))
     expect(screen.getByRole('list', { name: 'ขั้นตอนการจองห้องประชุม' }).querySelector('[aria-current="step"]')).toHaveTextContent(/^1$/)
     fireEvent.click(screen.getByRole('button', { name: /ถัดไป/ }))
     bookingAccepted = true

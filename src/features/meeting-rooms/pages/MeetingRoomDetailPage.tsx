@@ -14,6 +14,9 @@ import { isSelectableRange, isTimeSelected } from '../../keys/utils/key-slot-sel
 import defaultRoomImage from '../../../assets/default-room.jpg'
 import '../../keys/pages/KeyRequestRoomDetailPage.css'
 import '../../keys/components/KeyFlow.css'
+import '../../keys/components/KeyTimePage.css'
+import '../../../shared/components/FlowActions.css'
+import './MeetingRoomDetailPage.css'
 import { meetingRoomDisplayName } from '../utils/meeting-room-display'
 import { MeetingWeekSchedule } from '../components/MeetingWeekSchedule'
 import { MeetingBookingList } from '../components/MeetingBookingList'
@@ -100,7 +103,8 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       return { state: 'elapsed', label: event ? bookingLabel : 'ผ่านแล้ว', disabled: true }
     }
     if (isTimeSelected(time, start, selectedEnd)) {
-      return { state: 'selected', label: time === start ? 'เลือก - เริ่ม' : time === selectedEnd ? 'เลือก - จบ' : 'เลือก', disabled: false }
+      if (time === start) return { state: 'selected', label: 'เริ่ม', disabled: false }
+      return time === selectedEnd ? { state: 'selected', label: 'สิ้นสุด', disabled: false } : { state: 'range', label: 'ในช่วง', disabled: false }
     }
     if (event) return {
       state: 'occupied', label: bookingLabel,
@@ -118,12 +122,23 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
   const canRequest = (!identity || canBook) && room.active && Boolean(start && selectedEnd)
   const roomTitle = meetingRoomDisplayName(room)
 
-  return <section className="key-request-entry key-room-detail meeting-room-detail">
-    <Link className="back-link" to={catalogBack}><span aria-hidden="true">&lt;</span>{' '}กลับไปเลือกห้อง</Link>
-    <header className="key-detail-heading"><h1>{roomTitle}</h1><p>{room.description||'ยังไม่มีคำอธิบายห้อง'}</p><div className="key-detail-metadata"><span>{room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'}</span><span>ต้องเข้าสู่ระบบ</span></div></header>
-    <article className="key-detail-card key-room-information"><div className="key-room-photo"><img src={room.imageUrl||defaultRoomImage} alt={`ภาพห้อง ${room.code}`} className="key-room-photo-image" /></div><div className="key-room-facts"><h2>ข้อมูลห้อง</h2><p><small>ประเภทห้อง</small><strong>{thaiRoomType(room.roomTypeName)}</strong></p><p><small>ความจุ</small><strong>{room.capacity > 0 ? `${room.capacity} ที่นั่ง` : 'ยังไม่มีข้อมูล'}</strong></p></div><footer><strong>อุปกรณ์เพิ่มเติม</strong><span>{room.equipment?.length?room.equipment.join(' · '):'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span></footer></article>
+  return <section className="key-request-entry key-room-detail key-time-page has-room-card meeting-room-detail">
+    <h1>{roomTitle}</h1>
+    <div className="key-time-columns">
+    <div className="key-time-column">
+    <article className="key-time-card key-time-room">
+      <img src={room.imageUrl || defaultRoomImage} alt={`ภาพห้อง ${room.code}`} />
+      <div>
+        <strong>{thaiRoomType(room.roomTypeName)}{room.capacity > 0 ? ` · ${room.capacity} ที่นั่ง` : ''}</strong>
+        <span>{room.equipment?.length ? room.equipment.join(' · ') : 'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span>
+        {room.description && <span>{room.description}</span>}
+        <em>{room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'} · ต้องเข้าสู่ระบบ</em>
+      </div>
+    </article>
     <MeetingBookingList key={room.id} roomId={room.id} active={room.active} viewerId={identity?.userId ?? null} />
-    <article className="key-detail-card key-schedule-card">
+    </div>
+    <div className="key-time-column">
+    <article className="key-time-card key-time-schedule key-schedule-card">
       <div className="key-schedule-heading"><h2>ตารางเวลาการใช้ห้อง</h2></div>
       <div role="tablist" className="meeting-schedule-tabs" aria-label="มุมมองตารางเวลา"
         onKeyDown={event => {
@@ -148,7 +163,14 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
         </>}
       </div>
     </article>
-    {scheduleView === 'daily' && (!identity ? <button className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>จองห้องนี้</button> : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'} onClick={() => { if (canRequest && identity) carryMeetingSelection(identity.userId, roomId, date, start ?? '', selectedEnd ?? '') }}>จองห้องนี้</Link>)}
+    <div className="key-pair-actions">
+      <Link to={catalogBack}>ย้อนกลับ</Link>
+      {scheduleView === 'daily' && (!identity
+        ? <button type="button" className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>ต่อไป</button>
+        : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'} onClick={() => { if (canRequest && identity) carryMeetingSelection(identity.userId, roomId, date, start ?? '', selectedEnd ?? '') }}>ต่อไป</Link>)}
+    </div>
+    </div>
+    </div>
     {loginOpen && <GoogleSsoModal returnTo={requestPath} onClose={() => setLoginOpen(false)} />}
   </section>
 }
