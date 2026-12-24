@@ -45,12 +45,11 @@
 
 .key-board-hint { margin: 0; color: var(--color-text-muted); font-size: 13px; }
 
-@media (max-width: 719px) {
+@media (max-width: 1279.98px) {
   .key-board-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
   .key-board-stats [data-filter="all"] { display: none; }
   .key-board-stats button { padding: 8px 4px; }
-  .key-board-stats strong { font-size: 24px; }
-  .key-board-stats span { font-size: 12px; text-align: center; }
+  .key-board-stats span { text-align: center; }
   .key-board { gap: 12px; }
   .key-board-list { display: none; }
   .key-board-cabinets .key-room-group { padding: 10px; }
@@ -67,6 +66,12 @@
   .student-shell .key-room-catalog-page .key-board .key-room-tabs button[aria-selected="true"] {
     background: var(--color-navy); color: #fff;
   }
+  .key-board .key-room-group[data-active="false"], .key-board .key-room-group > h2 { display: none; }
+  .key-board .key-room-group, .key-board .key-room-group + .key-room-group { margin-block-start: 0; }
+}
+@media (max-width: 719px) {
+  .key-board-stats strong { font-size: 24px; }
+  .key-board-stats span { font-size: 12px; }
   .student-shell .key-room-catalog-page:has(.key-board) > header {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -89,8 +94,8 @@
 }
 .key-board-list h2 { font-weight: 700; }
 
-/* Smaller tabs on phones; the hit area stays 44px. */
-@media (max-width: 719px) {
+/* Smaller tabs below the desktop layout; the hit area stays 44px. */
+@media (max-width: 1279.98px) {
   .student-shell .key-room-catalog-page .key-board .key-room-tabs { padding: 3px; }
   .student-shell .key-room-catalog-page .key-board .key-room-tabs button { position: relative; min-height: 34px; height: 34px; padding-block: 0; }
   .student-shell .key-room-catalog-page .key-board .key-room-tabs button::after { content: ''; position: absolute; inset: -5px 0; }

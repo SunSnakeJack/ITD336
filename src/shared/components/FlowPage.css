@@ -75,7 +75,7 @@
 
 .flow-summary { display: none; }
 
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .student-shell .key-request-entry.flow-page { max-width: 1100px; margin-inline: 0; }
   .student-shell .flow-page > header { text-align: left; }
   .flow-page > :not(header) { max-width: 708px; }
