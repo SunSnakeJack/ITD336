@@ -1,0 +1,42 @@
+.rebook-dialog {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(calc(390px / var(--public-layout-scale, 1)), calc((100vw - 32px) / var(--public-layout-scale, 1)));
+  max-width: none;
+  max-height: calc((100dvh - 32px) / var(--public-layout-scale, 1));
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-card);
+  padding: 16px;
+  color: var(--color-navy);
+  background: #fff;
+}
+.rebook-dialog::backdrop { background: rgb(19 18 74 / 45%); }
+.rebook-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rebook-dialog h2 { margin: 0; font-size: 20px; }
+.rebook-dialog header button { flex: 0 0 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 24px; }
+.rebook-dialog p { margin: 8px 0; font-size: 14px; }
+.rebook-dialog small { display: block; }
+.rebook-nav { display: flex; justify-content: center; gap: 8px; position: relative; }
+.rebook-nav button { min-width: 44px; min-height: 44px; border: 1px solid #d8d8e4; border-radius: var(--radius-control); background: #fff; color: inherit; font: inherit; }
+.rebook-nav input { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rebook-dialog .key-schedule-legend { display: none; }
+.rebook-dialog .key-slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 10px; }
+.rebook-dialog .key-slot-grid button[data-state] {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--slot-border);
+  border-radius: var(--radius-control);
+  background: var(--slot-bg);
+  color: var(--slot-text);
+  font: inherit;
+}
+.rebook-dialog .key-slot-grid [data-state="range"] { --slot-bg: #e4e4f2; --slot-border: #13124a; --slot-text: #13124a; }
+.rebook-dialog .key-slot-grid [data-state="selected"] { --slot-bg: #13124a; --slot-border: #13124a; --slot-text: #fff; }
+.rebook-dialog footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.rebook-dialog footer button { min-height: 44px; border: 1px solid var(--color-navy); border-radius: var(--radius-control); background: #fff; color: var(--color-navy); font: inherit; font-weight: 700; }
+.rebook-dialog footer button.primary-action { border-color: #f5b820 !important; background: #f5b820 !important; color: #13124a !important; }
+.rebook-dialog button:disabled { opacity: .55; cursor: not-allowed; }
+.rebook-dialog .rebook-error { color: #a31a21; }

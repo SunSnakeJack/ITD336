@@ -135,3 +135,9 @@
   .account-request-card:not(.is-editing) .account-request-card-actions { flex: 0 0 auto; flex-wrap: nowrap; }
   .account-request-action { min-height: calc(38px / var(--public-layout-scale, 1)); }
 }
+
+@media (max-width: 1279px) {
+  .account-request-card:not(.is-editing) .account-request-card-footer .account-request-card-actions > .account-request-action-edit:only-child { flex: 1 0 100%; justify-content: center; }
+  .account-request-card-footer:has(.account-request-action-edit:only-child) { display: grid; }
+  .account-request-card-actions:has(> .account-request-action-edit:only-child) { width: 100%; }
+}

@@ -46,7 +46,7 @@ function PurposeText({ label, children }: { label: string; children: ReactNode }
     return () => observer.disconnect()
   }, [children, expanded])
   return <div className="account-request-card-purpose">
-    <p ref={ref} className={expanded ? undefined : 'is-clamped'}>{label}: {children}</p>
+    <p ref={ref} className={expanded ? undefined : 'is-clamped'}>{label && `${label}: `}{children}</p>
     {(clipped || expanded) && <button type="button" aria-expanded={expanded}
       onClick={() => setExpanded(!expanded)}>{expanded ? 'ย่อ' : 'ดูเต็ม'}</button>}
   </div>

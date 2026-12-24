@@ -60,7 +60,7 @@ describe('NotificationBell',()=>{
     expect(screen.getByText('1 รายการที่ยังไม่อ่าน')).toBeInTheDocument()
     expect(screen.getByText('ใหม่').closest('a')).toHaveTextContent('คำขอใหม่')
     expect(screen.getByText('คำขอเดิม').closest('a')).not.toHaveTextContent('ใหม่')
-    expect(screen.getByRole('button', { name: 'อ่านทั้งหมด' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'อ่านแล้วทั้งหมด' })).toBeInTheDocument()
   })
 
   it('caps the visible badge while keeping the actual count in its accessible label', () => {
@@ -83,7 +83,7 @@ describe('NotificationBell',()=>{
     fireEvent.click(screen.getByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 2 รายการ' }))
     fireEvent.click(screen.getByRole('button', { name: /รายการแรก/ }))
     expect(await screen.findByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 1 รายการ' })).toContainElement(screen.getByTestId('notification-count'))
-    fireEvent.click(screen.getByRole('button', { name: 'อ่านทั้งหมด' }))
+    fireEvent.click(screen.getByRole('button', { name: 'อ่านแล้วทั้งหมด' }))
     await screen.findByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 0 รายการ' })
     expect(markAllNotificationsRead).toHaveBeenCalled()
     expect(screen.queryByTestId('notification-count')).not.toBeInTheDocument()

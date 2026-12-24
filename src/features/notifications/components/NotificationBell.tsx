@@ -5,9 +5,10 @@ import { myBookingsQuery } from '../../bookings/booking.queries'
 import { myKeyRequestsQuery } from '../../keys/key.queries'
 import { notificationHistoryPath, notificationRequestMessage } from '../notification-history'
 import { markAllNotificationsRead, markNotificationRead, myNotificationsQuery, notificationKeys, unreadNotificationsQuery } from '../notification.queries'
+import { NotificationIcon } from './NotificationIcon'
 import './NotificationBell.css'
 
-const labels:Record<string,string>={BOOKING_APPROVED:'อนุมัติการจองแล้ว',BOOKING_REJECTED:'ไม่อนุมัติการจอง',BOOKING_SUBMITTED:'ส่งคำขอจองแล้ว',BOOKING_CONFIRMED:'ยืนยันการจองแล้ว',BOOKING_CANCELLED:'ยกเลิกการจองแล้ว',BOOKING_SUPERSEDED:'การจองถูกแทนที่',KEY_REQUEST_SUBMITTED:'ส่งคำขอเบิกกุญแจแล้ว',KEY_REQUEST_APPROVED:'อนุมัติคำขอกุญแจแล้ว',KEY_REQUEST_REJECTED:'ไม่อนุมัติคำขอกุญแจ',KEY_REQUEST_CANCELLED:'ยกเลิกคำขอกุญแจแล้ว',KEY_REQUEST_IN_USE:'เริ่มใช้งานกุญแจแล้ว',KEY_REQUEST_RETURNED:'คืนกุญแจเรียบร้อยแล้ว',KEY_RETURNED:'บันทึกการคืนกุญแจแล้ว',KEY_RETURN_VERIFIED:'ตรวจสอบการคืนกุญแจแล้ว'}
+const labels:Record<string,string>={BOOKING_APPROVED:'อนุมัติการจองแล้ว',BOOKING_REJECTED:'ไม่อนุมัติการจอง',BOOKING_SUBMITTED:'ส่งคำขอจองแล้ว',BOOKING_CONFIRMED:'ยืนยันการจองแล้ว',BOOKING_CANCELLED:'ยกเลิกการจองแล้ว',BOOKING_SUPERSEDED:'การจองถูกแทนที่',KEY_REQUEST_SUBMITTED:'ส่งคำขอเบิกกุญแจแล้ว',KEY_REQUEST_APPROVED:'อนุมัติคำขอกุญแจแล้ว',KEY_REQUEST_REJECTED:'ไม่อนุมัติคำขอกุญแจ',KEY_REQUEST_CANCELLED:'ยกเลิกคำขอกุญแจแล้ว',KEY_REQUEST_IN_USE:'เริ่มใช้งานกุญแจแล้ว',KEY_REQUEST_RETURNED:'คืนกุญแจเรียบร้อยแล้ว',KEY_RETURNED:'บันทึกการคืนกุญแจแล้ว',KEY_RETURN_VERIFIED:'ตรวจสอบการคืนกุญแจแล้ว',KEY_REQUEST_ENDING_SOON:'ใกล้ถึงเวลาคืนกุญแจ',KEY_REQUEST_ENDED:'ถึงเวลาคืนกุญแจแล้ว'}
 const dateTime=new Intl.DateTimeFormat('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'})
 
 export function NotificationBell(){
@@ -52,7 +53,9 @@ export function NotificationBell(){
     </button>
     {open && <div id={panelId} className="notification-menu" role="dialog" aria-label="การแจ้งเตือน">
       <header>
-        <strong>การแจ้งเตือน</strong><small>{count} รายการที่ยังไม่อ่าน</small>
+        {count > 0 && <button type="button" className="notification-read-all" disabled={readAll.isPending} onClick={() => readAll.mutate()}>อ่านแล้วทั้งหมด</button>}
+        <small>{count} รายการที่ยังไม่อ่าน</small>
+        <button type="button" className="notification-close" aria-label="ปิดการแจ้งเตือน" onClick={() => { setOpen(false); trigger.current?.focus() }}>×</button>
       </header>
       <div className="notification-list">
         {notifications.isPending || unread.isPending ? <p>กำลังโหลด…</p>
@@ -66,6 +69,7 @@ export function NotificationBell(){
             const className = item.read_at ? 'is-read' : 'is-unread'
             const markRead = () => { if (!item.read_at) read.mutate(item.id) }
             const content = <>
+              <NotificationIcon type={item.type} />
               <span className="notification-item-title">
                 <strong>{labels[item.type] ?? item.title}</strong>
                 {!item.read_at && <span className="notification-new">ใหม่</span>}
@@ -79,9 +83,6 @@ export function NotificationBell(){
           })}
         {(read.error || readAll.error) && <p className="panel-error">ไม่สามารถบันทึกสถานะว่าอ่านแล้วได้ กรุณาลองใหม่</p>}
       </div>
-      {count > 0 && <footer>
-        <button type="button" disabled={readAll.isPending} onClick={() => readAll.mutate()}>อ่านทั้งหมด</button>
-      </footer>}
     </div>}
   </div>
 }
