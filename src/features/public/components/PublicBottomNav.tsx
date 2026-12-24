@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { useMergedRoomCatalog } from '../useMergedRoomCatalog'
 import brandLogo from '../../../../public/images/it-keyspace-brand.png'
 
 const items = [
@@ -16,18 +15,17 @@ const combinedItems = [
 ]
 
 export function PublicBottomNav({ pathname, combined, destination }: { pathname: string; combined: boolean; destination: (root: string) => string }) {
-  const mergedCatalog = useMergedRoomCatalog()
   const active = pathname.startsWith('/account/profile') ? '/account/profile'
     : pathname.startsWith('/account/') ? '/account/requests'
-    : combined && !mergedCatalog && /^\/meeting-room(?:\/|$)/.test(pathname) ? '/meeting-room'
+    : combined && /^\/meeting-room(?:\/|$)/.test(pathname) ? '/meeting-room'
     : '/keys'
-  const links = mergedCatalog ? [combinedItems[0], combinedItems[2], combinedItems[3]] : combined ? combinedItems : items
-  const layout = mergedCatalog ? ' public-bottom-nav-merged' : combined ? ' public-bottom-nav-combined' : ''
+  const links = combined ? combinedItems : items
+  const layout = combined ? ' public-bottom-nav-combined' : ''
   return <nav className={`public-bottom-nav${layout}`} aria-label="เมนูหลัก">
     <span className="public-nav-brand" aria-hidden="true"><img src={brandLogo} alt="" /></span>
-    {links.map(({ href, label, path }) => <Link key={href} to={mergedCatalog && href === '/keys' ? href : destination(href)} aria-current={href === active ? 'page' : undefined}>
+    {links.map(({ href, label, path }) => <Link key={href} to={destination(href)} aria-current={href === active ? 'page' : undefined}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
-      {mergedCatalog && href === '/keys' ? 'เบิกกุญแจและจองห้อง' : label}
+      {label}
     </Link>)}
   </nav>
 }

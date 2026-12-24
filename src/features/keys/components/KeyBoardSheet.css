@@ -10,8 +10,9 @@
 .key-board-sheet p { margin: 0; color: var(--color-text-muted); }
 .key-board-sheet header .key-board-sheet-close {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
-  border-radius: var(--radius-control); background: transparent; color: var(--color-navy); font-size: 28px; cursor: pointer;
+  border-radius: var(--radius-control); background: transparent; color: var(--color-navy); cursor: pointer;
 }
+.key-board-sheet-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .key-board-sheet .key-board-actions > * { flex: 1; min-height: 48px; font-size: 16px; }
 .key-board-sheet .key-board-actions > button:disabled { background: var(--color-gray-bg); color: var(--color-text-muted); }
 .key-board-sheet .key-board-cancel { border-color: var(--color-red); }

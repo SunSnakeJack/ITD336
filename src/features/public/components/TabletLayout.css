@@ -9,6 +9,16 @@
     margin-inline: auto;
     padding-inline: 0;
   }
+  .student-shell.public-shell .public-main > .public-wave-header { padding-block: calc(10px / var(--public-layout-scale, 1)); }
+  .public-shell.has-bottom-nav .public-wave-header .notification-bell > button,
+  .public-shell.has-bottom-nav .public-wave-header .key-header-account :is(.key-avatar, .key-avatar-photo) {
+    height: calc(44px / var(--public-layout-scale, 1));
+    min-height: 0;
+  }
+  .public-shell.has-bottom-nav .public-wave-header .key-header-account :is(.key-avatar, .key-avatar-photo) {
+    width: calc(44px / var(--public-layout-scale, 1));
+    min-width: 0;
+  }
   .student-shell .public-page-heading,
   .student-shell .flow-page > header { text-align: center; }
   .student-shell .account-profile > :not(.public-page-heading) { max-width: calc(640px / var(--public-layout-scale, 1)); margin-inline: auto; }

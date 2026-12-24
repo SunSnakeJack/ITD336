@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, Navigate } from 'react-router-dom'
 import { publicRoomsQuery } from '../../schedules/schedule.queries'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { KeyRoomCatalogCard } from '../components/KeyRoomCatalogCard'
@@ -9,8 +9,6 @@ import type { AuthIdentity } from '../../auth/auth.types'
 import '../components/KeyRoomCatalog.css'
 import { PublicPageHeading } from '../../../shared/components/PublicPageHeading'
 import { keyServiceDaysQuery } from '../key-service-days.queries'
-import { MeetingRoomPicker } from '../../meeting-rooms/pages/MeetingRoomEntryPage'
-import { useMergedRoomCatalog } from '../../public/useMergedRoomCatalog'
 import { KeyRoomTagCard } from '../components/KeyRoomTagCard'
 import { KeyBoardList } from '../components/KeyBoardList'
 import { KeyBoardStats, matchesFilter, type KeyBoardFilter } from '../components/KeyBoardStats'
@@ -21,7 +19,7 @@ import '../components/KeyBoard.css'
 
 const todayLabel = () => new Intl.DateTimeFormat('th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date())
 
-export function KeyRequestRoomsPage({ identity, authLoading = false }: { identity: AuthIdentity | null; authLoading?: boolean }) {
+export function KeyRequestRoomsPage({ identity }: { identity: AuthIdentity | null }) {
   const rooms = useQuery(publicRoomsQuery())
   const display = useQuery(keyCatalogDisplayQuery())
   const serviceDays = useQuery(keyServiceDaysQuery())
@@ -31,8 +29,6 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
   const laboratories = (rooms.data ?? []).filter((room) => room.usageScope === 'LABORATORY')
   const [params, setParams] = useSearchParams()
   const specialSection = useRef<HTMLElement>(null)
-  const meetingSection = useRef<HTMLElement>(null)
-  const mergedCatalog = useMergedRoomCatalog()
   const loading = rooms.isPending || display.isPending
   const returnToSpecial = params.get('tab') === 'special'
   const returnToMeeting = params.get('section') === 'meeting'
@@ -52,9 +48,8 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
     }
   }, [returnToSpecial, loading])
 
-  useEffect(() => {
-    if (returnToMeeting && mergedCatalog && !loading) meetingSection.current?.scrollIntoView?.()
-  }, [returnToMeeting, mergedCatalog, loading])
+  // Old links to the meeting section now open the meeting page.
+  if (returnToMeeting) return <Navigate to="/meeting-room" replace />
 
   const sections = [
     { id: 'laboratory-rooms', title: 'ห้องปฏิบัติการ', rooms: laboratories.filter((room) => !room.requiresSsoForKeyRequest) },
@@ -121,11 +116,5 @@ export function KeyRequestRoomsPage({ identity, authLoading = false }: { identit
     {openEntry && <KeyBoardSheet entry={openEntry} onClose={() => setOpenRoom(null)}
       onAction={actions.open} onLogin={actions.signIn} />}
     {actions.dialogs}
-    {mergedCatalog && !loading && !rooms.error && (
-      <section className="key-room-group key-room-meeting-group" aria-labelledby="meeting-rooms" ref={meetingSection}>
-        <h2 id="meeting-rooms">การจองห้องประชุม</h2>
-        <MeetingRoomPicker identity={identity} authLoading={authLoading} fromCatalog />
-      </section>
-    )}
   </section>
 }

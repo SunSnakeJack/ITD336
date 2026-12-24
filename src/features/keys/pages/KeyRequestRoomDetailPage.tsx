@@ -112,6 +112,7 @@ export function KeyRequestRoomDetailPage({ identity }: { identity: AuthIdentity 
   const firstFree = slots.slice(0, -1).findIndex(time => !isUnavailable(time))
   const busyAfter = firstFree < 0 ? -1 : slots.findIndex((time, index) => index > firstFree && isUnavailable(time))
   const freeUntil = !events.isSuccess || firstFree < 0 ? null : busyAfter < 0 ? closingTime : slots[busyAfter]
+  const noFreeSlot = events.isSuccess && room.active && !closed && !startOptions.some(option => !option.disabled)
   const range = start && selectedEnd ? `${start}–${selectedEnd}` : null
 
   return <section className={`key-request-entry key-room-detail key-time-page${gated ? '' : ' has-room-card'}`}>
@@ -128,23 +129,25 @@ export function KeyRequestRoomDetailPage({ identity }: { identity: AuthIdentity 
           <div data-testid="key-schedule-heading">
             <h2>เลือกเวลาวันนี้{freeUntil ? ` · ว่างถึง ${freeUntil} น.` : ''}</h2>
             <time className="sr-only" dateTime={date}>{thaiDate(date)} ({date})</time>
-            <p className="key-time-hint">แตะเวลาเริ่ม แล้วแตะเวลาคืน{range ? ` · เลือกแล้ว ${range}` : ''}</p>
+            {!noFreeSlot && <p className="key-time-hint">แตะเวลาเริ่ม แล้วแตะเวลาคืน{range ? ` · เลือกแล้ว ${range}` : ''}</p>}
           </div>
           <RoomScheduleGrid times={slots} upcomingTimes={slots.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingTime}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active && !closed ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} />
           {selectionNotice && <p className="key-selection-notice" role="alert">{selectionNotice}</p>}
-          <p className="key-time-hint is-edit">หรือแตะช่องด้านล่างเพื่อแก้เวลา</p>
-          <div className="key-selected-time">
-            <div className="key-time-summary">
-              <SelectField label="เวลาเบิก" value={start ?? ''} placeholder="กรุณาเลือก" options={clockOptions(startOptions)} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart} />
-              <SelectField label="เวลาคืน" value={selectedEnd ?? ''} placeholder={start ? 'กรุณาเลือก' : 'เลือกเวลาเบิกก่อน'} options={clockOptions(endOptions)} disabled={!endOptions.length} onChange={changeEnd} />
+          {!noFreeSlot && <>
+            <p className="key-time-hint is-edit">หรือแตะช่องด้านล่างเพื่อแก้เวลา</p>
+            <div className="key-selected-time">
+              <div className="key-time-summary">
+                <SelectField label="เวลาเบิก" value={start ?? ''} placeholder="กรุณาเลือก" options={clockOptions(startOptions)} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart} />
+                <SelectField label="เวลาคืน" value={selectedEnd ?? ''} placeholder={start ? 'กรุณาเลือก' : 'เลือกเวลาเบิกก่อน'} options={clockOptions(endOptions)} disabled={!endOptions.length} onChange={changeEnd} />
+              </div>
+              {start && <button type="button" className="key-reset-selection" onClick={clearSelection}>เลือกช่วงเวลาใหม่</button>}
             </div>
-            {start && <button type="button" className="key-reset-selection" onClick={clearSelection}>เลือกช่วงเวลาใหม่</button>}
-          </div>
+          </>}
         </article>
         {identity && access.isSuccess && !permitted && <p role="status">บัญชีนี้ไม่มีสิทธิ์เบิกกุญแจห้องนี้</p>}
         <div className="key-pair-actions">
           <Link to={backPath}>ย้อนกลับ</Link>
-          <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>ต่อไป{range && <span className="key-pair-time"> · {range} น.</span>}</Link>
+          {!noFreeSlot && <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>ต่อไป{range && <span className="key-pair-time"> · {range} น.</span>}</Link>}
         </div>
       </div>
     </div>}

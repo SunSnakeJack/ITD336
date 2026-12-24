@@ -29,7 +29,9 @@ export function KeyBoardSheet({ entry, onClose, onAction, onLogin }: {
       <header data-status={entry.status}>
         <h2 id={titleId}>{entry.room.code}</h2>
         <span className="key-board-chip">{KEY_BOARD_LABELS[entry.status]}</span>
-        <button type="button" className="key-board-sheet-close" aria-label="ปิดรายละเอียด" onClick={close}>×</button>
+        <button type="button" className="key-board-sheet-close" aria-label="ปิดรายละเอียด" onClick={close}>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
       </header>
       <p>{keyBoardDetail(entry)}</p>
       {offersLaterSlot(entry) && <p className="key-board-warning">{LATE_KEY_WARNING}</p>}

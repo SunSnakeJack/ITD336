@@ -16,10 +16,9 @@ export function MeetingRoomEntryPage({ identity, authLoading }: { identity: Auth
   </section>
 }
 
-export function MeetingRoomPicker({ identity, authLoading, fromCatalog = false }: {
+export function MeetingRoomPicker({ identity, authLoading, }: {
   identity: AuthIdentity | null
   authLoading: boolean
-  fromCatalog?: boolean
 }) {
   const { openSignIn } = useOutletContext<PublicLayoutContext>()
   const rooms = useQuery(publicRoomsQuery())
@@ -46,7 +45,7 @@ export function MeetingRoomPicker({ identity, authLoading, fromCatalog = false }
           return <li key={room.id}>
             {!room.active || (identity && !canBook) ? <div className="meeting-room-tile is-unavailable">{content}</div>
               : !identity ? <button type="button" className="meeting-room-tile is-unavailable" onClick={openSignIn}>{content}</button>
-              : <Link className="meeting-room-tile" to={`/meeting-room/${room.id}`} state={fromCatalog ? { fromRoomCatalog: true } : undefined}>{content}</Link>}
+              : <Link className="meeting-room-tile" to={`/meeting-room/${room.id}`}>{content}</Link>}
           </li>
         })}
       </ul>

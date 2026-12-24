@@ -11,7 +11,7 @@ const paths: Record<Tone, string> = {
 
 const tones: Array<[RegExp, Tone]> = [
   [/_(APPROVED|CONFIRMED)$/, 'approved'], [/_(SUBMITTED|CREATED)$/, 'waiting'], [/_REJECTED$/, 'rejected'],
-  [/_CANCELLED$/, 'cancelled'], [/_SUPERSEDED$/, 'superseded'], [/_(ENDING_SOON|ENDED|STARTING_SOON|DUE)$/, 'due'],
+  [/_CANCELLED$/, 'cancelled'], [/_SUPERSEDED$/, 'superseded'], [/_(ENDING_SOON|ENDED|STARTING_SOON|START_TIME|DUE)$/, 'due'],
 ]
 
 /** Types without a designed icon (key in use, returned) get none. */

@@ -4,7 +4,6 @@
 }
 
 .key-room-group + .key-room-group { margin-block-start: 2rem; }
-.key-room-meeting-group .meeting-room-picker { justify-content: start; }
 
 .key-room-group > h2 {
   border-inline-start: .3rem solid var(--theme-yellow-primary);
