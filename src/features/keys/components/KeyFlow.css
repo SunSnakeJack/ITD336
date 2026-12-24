@@ -38,8 +38,15 @@
 }
 .key-request-review .key-review-actions button {
   border-radius: var(--radius-control);
-  min-height: 38px;
+  min-height: 44px;
   padding-block: 6px;
+}
+@media (min-width: 1100px) {
+  /* 38px on screen: the public shell is zoomed below 1280px, so divide the zoom back out. */
+  .key-request-review .key-review-actions button {
+    min-height: calc(38px / var(--public-layout-scale, 1));
+    padding-block: 0;
+  }
 }
 .key-request-review .key-review-actions button:not(.primary-action) {
   background: var(--color-surface);
