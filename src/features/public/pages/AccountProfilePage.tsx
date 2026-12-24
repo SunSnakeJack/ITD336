@@ -10,7 +10,7 @@ import { PublicPageHeading } from '../../../shared/components/PublicPageHeading'
 export function AccountProfilePage({ identity }: { identity: AuthIdentity }) {
   const layout = useOutletContext<PublicLayoutContext | null>()
   return <section className="key-account-page account-profile">
-    <PublicPageHeading title="โปรไฟล์ผู้ใช้" />
+    <PublicPageHeading title="โปรไฟล์ผู้ใช้" hideOnPhone />
     <article className="account-profile-card">
       <header className="account-profile-hero">
         <div className="account-profile-avatar" data-testid="profile-person-icon">

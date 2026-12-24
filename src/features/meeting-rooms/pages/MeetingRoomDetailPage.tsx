@@ -11,7 +11,7 @@ import { publicRoomsQuery, publicScheduleEventsQuery } from '../../schedules/sch
 import { RoomScheduleGrid, type RoomScheduleSlot } from '../../schedules/components/RoomScheduleGrid'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { isSelectableRange, isTimeSelected } from '../../keys/utils/key-slot-selection'
-import defaultRoomImage from '../../../assets/default-room.jpg'
+import { RoomSummaryCard } from '../../keys/components/RoomSummaryCard'
 import '../../keys/pages/KeyRequestRoomDetailPage.css'
 import '../../keys/components/KeyFlow.css'
 import '../../keys/components/KeyTimePage.css'
@@ -126,15 +126,10 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
     <h1>{roomTitle}</h1>
     <div className="key-time-columns">
     <div className="key-time-column">
-    <article className="key-time-card key-time-room">
-      <img src={room.imageUrl || defaultRoomImage} alt={`ภาพห้อง ${room.code}`} />
-      <div>
-        <strong>{thaiRoomType(room.roomTypeName)}{room.capacity > 0 ? ` · ${room.capacity} ที่นั่ง` : ''}</strong>
-        <span>{room.equipment?.length ? room.equipment.join(' · ') : 'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span>
-        {room.description && <span>{room.description}</span>}
-        <em>{room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'} · ต้องเข้าสู่ระบบ</em>
-      </div>
-    </article>
+    <RoomSummaryCard imageUrl={room.imageUrl} alt={`ภาพห้อง ${room.code}`}
+      heading={`${thaiRoomType(room.roomTypeName)}${room.capacity > 0 ? ` · ${room.capacity} ที่นั่ง` : ''}`}
+      conditions={`${room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'} · ต้องเข้าสู่ระบบ`}
+      equipment={room.equipment} description={room.description} />
     <MeetingBookingList key={room.id} roomId={room.id} active={room.active} viewerId={identity?.userId ?? null} />
     </div>
     <div className="key-time-column">

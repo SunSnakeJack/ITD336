@@ -24,7 +24,7 @@ export function FlowResult({ pending, title, subtitle, rows, next, back, history
       {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
     <p className="flow-card flow-next">ขั้นตอนถัดไป: {next}</p>
-    <div className="key-pair-actions">
+    <div className="key-pair-actions flow-result-actions">
       <Link to={back.to}>{back.label}</Link>
       <Link className="primary-action" to={history}>ดูประวัติ</Link>
     </div>

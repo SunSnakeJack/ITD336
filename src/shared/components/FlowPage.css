@@ -5,7 +5,10 @@
 }
 .student-shell .flow-page > header { background: none; border: 0; box-shadow: none; margin: 0; padding: 0; text-align: center; }
 .student-shell .flow-page h1 { margin: 0; color: var(--color-navy); font-size: 26px; font-weight: 700; }
-.student-shell .flow-page .request-stepper { margin: 0; }
+/* The older result rules centre their children, which shrank the stepper and cards to their content. */
+.student-shell .key-request-entry.flow-page { align-items: stretch; }
+.student-shell .flow-page > :is(form, .flow-card, .key-pair-actions, .request-stepper) { align-self: stretch; box-sizing: border-box; width: 100%; }
+.student-shell .flow-page .request-stepper { align-self: stretch; margin: 0; }
 .student-shell .flow-page > form.key-request-form { background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0; padding: 0; }
 .flow-page > form, .flow-column { display: grid; gap: 12px; min-width: 0; }
 .flow-card {
@@ -92,3 +95,12 @@
 .lecturer-combobox .app-select-options > small { display: block; padding: .65rem; }
 .student-shell .flow-page .flow-field .app-select-field { display: grid; gap: 6px; }
 .student-shell .flow-page .flow-field .app-select-label { color: var(--color-navy); font-size: 14px; font-weight: 600; }
+
+/* Result buttons look smaller but keep a 44px hit area (heights are on-screen pixels). */
+.student-shell .flow-page .flow-result-actions > * {
+  position: relative; min-height: calc(36px / var(--public-layout-scale, 1)); font-size: 14px;
+}
+.flow-result-actions > *::after { content: ''; position: absolute; inset: calc(-4px / var(--public-layout-scale, 1) - 1px) 0; }
+@media (min-width: 1280px) {
+  .student-shell .flow-page .flow-result-actions > * { min-height: calc(38px / var(--public-layout-scale, 1)); }
+}

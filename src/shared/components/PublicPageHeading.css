@@ -35,3 +35,8 @@
   line-height: 24px;
   letter-spacing: normal;
 }
+
+/* Hidden on phones but still announced as the page heading. */
+@media (max-width: 719.98px) {
+  .public-page-heading.is-phone-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

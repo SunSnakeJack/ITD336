@@ -11,7 +11,7 @@ import './MeetingRoomEntryPage.css'
 
 export function MeetingRoomEntryPage({ identity, authLoading }: { identity: AuthIdentity | null; authLoading: boolean }) {
   return <section className="key-account-page meeting-room-entry">
-    <PublicPageHeading title="จองห้องประชุม" />
+    <PublicPageHeading title="จองห้องประชุม" hideOnPhone />
     <MeetingRoomPicker identity={identity} authLoading={authLoading} />
   </section>
 }

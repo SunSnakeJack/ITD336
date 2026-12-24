@@ -3,3 +3,8 @@
 .student-shell .meeting-room-detail .key-time-summary .app-select-trigger { min-height: 48px; padding-block: 8px; }
 .meeting-room-detail .key-time-history-body { margin-top: 10px; }
 .meeting-room-detail .key-pair-actions > :only-child { grid-column: 1 / -1; }
+
+/* Tight booking rows (Figma J02C). */
+@media (max-width: 1279.98px) {
+  .meeting-room-detail .key-time-history .key-catalog-history-scroll { --key-history-row-height: 1.75rem; --key-history-row-gap: .2rem; }
+}

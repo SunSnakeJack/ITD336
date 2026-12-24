@@ -45,3 +45,15 @@ button.key-tag-label { font: inherit; cursor: pointer; }
 [data-status="overdue"] .key-tag-chip { background: var(--color-red-bg); color: var(--color-red-text); }
 
 .key-tag-note { color: #44446a; font-size: 12px; }
+
+.key-tag-label > strong { white-space: nowrap; }
+.key-tag-own { display: none; }
+
+/* Below desktop width: smaller key art and a single chip for the viewer's own key. */
+@media (max-width: 1279.98px) {
+  .key-tag-label > strong { font-size: 16px; }
+  .key-tag-icon { width: 52px; height: 89px; }
+  .key-tag-room-own .key-tag-chip:not(.key-tag-own),
+  .key-tag-room-own .key-tag-note { display: none; }
+  .key-tag-own { display: inline; }
+}

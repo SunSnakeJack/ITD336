@@ -75,7 +75,7 @@
 }
 .account-request-action svg { width: 18px; height: 18px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .account-request-action-return { background: #1e8a50; border-color: #1e8a50; color: #fff; }
-.account-request-action-cancel { background: var(--color-red); border-color: var(--color-red); color: #fff; }
+.account-request-action-cancel { border-color: var(--color-red); color: var(--color-red-text); }
 .account-request-action-save { background: var(--color-yellow); border-color: var(--color-yellow); }
 .account-request-action:disabled { opacity: .55; cursor: not-allowed; }
 .account-request-card.is-editing .account-request-card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -114,3 +114,24 @@
 .confirm-dialog textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); font: inherit; resize: vertical; }
 .confirm-dialog.confirm-dialog-simple h2 { color: var(--color-navy); font-weight: 700; }
 .confirm-dialog.confirm-dialog-simple footer button:first-child { border-color: var(--color-navy); color: var(--color-navy); }
+
+/* Compact cards and smaller buttons with a 44px hit area (heights are on-screen pixels). */
+.account-request-action { position: relative; }
+.account-request-action::after { content: ''; position: absolute; inset: calc(-4px / var(--public-layout-scale, 1) - 1px) 0; }
+@media (max-width: 1279.98px) {
+  .account-request-card { gap: 6px; padding: 12px 14px; }
+  .account-request-card-footer { gap: 8px; padding-top: 8px; }
+  .account-request-card-actions { column-gap: 8px; row-gap: calc(8px / var(--public-layout-scale, 1) + 2px); }
+  .account-request-action { min-height: calc(36px / var(--public-layout-scale, 1)); font-size: calc(13.5px / var(--public-layout-scale, 1)); }
+  .account-request-action svg { width: calc(14px / var(--public-layout-scale, 1)); height: calc(14px / var(--public-layout-scale, 1)); }
+  .account-requests .inner-tabs { padding: 3px; }
+  .account-requests .inner-tabs button { position: relative; min-height: calc(34px / var(--public-layout-scale, 1)); }
+  .account-requests .inner-tabs button::after { content: ''; position: absolute; inset: calc(-5px / var(--public-layout-scale, 1) - 1px) 0; }
+}
+/* Desktop: actions share the line with the purpose. */
+@media (min-width: 1280px) {
+  .account-request-card:not(.is-editing) .account-request-card-footer { display: flex; align-items: center; gap: 16px; }
+  .account-request-card:not(.is-editing) .account-request-card-footer > :first-child { flex: 1; min-width: 0; }
+  .account-request-card:not(.is-editing) .account-request-card-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+  .account-request-action { min-height: calc(38px / var(--public-layout-scale, 1)); }
+}

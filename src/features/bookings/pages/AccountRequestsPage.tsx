@@ -49,7 +49,7 @@ export function AccountRequestsPage(){
  const keyActions = (loan: KeyLoanDetail) => <KeyActions loan={loan} pending={status.isPending}
    onStatus={action => status.mutate({ id: loan.id, action })}
    onIssue={action => { status.reset(); setIssue({ id: loan.id, action, description: '' }) }} />
- return <section className="content-page account-requests"><PublicPageHeading title="ประวัติ" />
+ return <section className="content-page account-requests"><PublicPageHeading title="ประวัติ" hideOnPhone />
  <div className="inner-tabs" role="tablist"><button className={tab==='bookings'?'active':''} role="tab" aria-selected={tab==='bookings'} onClick={()=>setTab('bookings')}>การจองห้อง</button><button className={tab==='keys'?'active':''} role="tab" aria-selected={tab==='keys'} onClick={()=>setTab('keys')}>การเบิกกุญแจ</button></div>
  {tab === 'bookings' && (bookings.isPending ? <LoadingSpinner label="กำลังโหลดการจอง…"/> : bookings.error
    ? <p className="panel-error">{bookings.error.message}</p> : <div className="account-request-card-list">

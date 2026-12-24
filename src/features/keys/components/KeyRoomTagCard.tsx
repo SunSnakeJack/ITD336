@@ -16,6 +16,8 @@ interface KeyRoomTagCardProps {
   schedule: KeyTagSchedule
   status?: KeyBoardStatus
   note?: string
+  /** One chip for the viewer's own key, used instead of status + note below desktop width. */
+  ownLabel?: string
   dimmed?: boolean
   /** Opens the sheet for a key that is not on the board; keys on the board link to time selection. */
   onOpen?: () => void
@@ -26,7 +28,7 @@ const art: Record<KeyBoardStatus, string> = {
   taken: takenKey, overdue: overdueKey, closed: lockedKey,
 }
 
-export function KeyRoomTagCard({ room, available, schedule, status, note, dimmed, onOpen }: KeyRoomTagCardProps) {
+export function KeyRoomTagCard({ room, available, schedule, status, note, ownLabel, dimmed, onOpen }: KeyRoomTagCardProps) {
   const disabled = ['closed', 'denied', 'checking'].includes(schedule)
   const boardStatus: KeyBoardStatus = schedule === 'closed' || schedule === 'denied' || !room.active
     ? 'closed' : status ?? 'available'
@@ -43,6 +45,7 @@ export function KeyRoomTagCard({ room, available, schedule, status, note, dimmed
     <strong>{room.code}</strong>
     <img className="key-tag-icon" src={art[boardStatus]} alt="" />
     <small className={full ? 'key-tag-chip key-tag-unavailable' : 'key-tag-chip'}>{message}</small>
+    {ownLabel && <small className="key-tag-chip key-tag-own">{ownLabel}</small>}
     {note && <small className="key-tag-note">{note}</small>}
   </>
   const classes = ['key-tag-room', disabled && 'key-tag-room-closed', dimmed && 'key-tag-room-dimmed',

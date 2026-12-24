@@ -231,7 +231,7 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
           {requesterType === 'STUDENT' && <div data-field="referenceOptionId"><LecturerCombobox value={referenceOptionId} options={referenceOptions.data ?? []} onChange={setReferenceOptionId} loading={referenceOptions.isPending} error={referenceOptions.isError ? 'ไม่สามารถโหลดรายชื่ออาจารย์ได้' : errors.referenceOptionId}/></div>}
         </div>}
         <label className="flow-choice"><input type="radio" name="purposeType" checked={purposeType==='OTHER'} onChange={()=>setPurposeType('OTHER')}/><span>อื่นๆ (ระบุรายละเอียด)</span></label>
-        {purposeType === 'OTHER' && <div className="flow-nested"><div className="flow-field"><label htmlFor="other-purpose-input">ระบุวัตถุประสงค์ *</label><textarea id="other-purpose-input" aria-label="ระบุวัตถุประสงค์" aria-invalid={Boolean(errors.purpose)} required rows={2} placeholder="กรุณาระบุ เช่น ประชุมโครงงาน หรือจัดกิจกรรม" value={purpose} onChange={(event) => setPurpose(event.target.value)} />{errors.purpose && <small role="alert">{errors.purpose}</small>}</div></div>}
+        {purposeType === 'OTHER' && <div className="flow-nested"><div className="flow-field"><label htmlFor="other-purpose-input">ระบุวัตถุประสงค์ *</label><textarea id="other-purpose-input" aria-label="ระบุวัตถุประสงค์" aria-invalid={Boolean(errors.purpose)} required rows={2} placeholder="เช่น ประชุมโครงงาน" value={purpose} onChange={(event) => setPurpose(event.target.value)} />{errors.purpose && <small role="alert">{errors.purpose}</small>}</div></div>}
         {errors.purposeType && <small role="alert">{errors.purposeType}</small>}
       </fieldset>
       {save.error && !errors.time && <p className="panel-error" role="alert">{save.error.message}</p>}

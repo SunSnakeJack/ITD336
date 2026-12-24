@@ -1,0 +1,12 @@
+.key-time-room .room-summary-toggle {
+  position: relative; justify-self: start; padding: 0; border: 0; background: none;
+  color: #1d4ed8; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer;
+}
+.room-summary-toggle::after { content: ''; position: absolute; inset: -12px -4px; }
+.key-time-room .room-summary-details { display: none; }
+.key-time-room .room-summary-details[data-open="true"] { display: grid; margin-top: 6px; }
+
+@media (min-width: 1280px) {
+  .key-time-room .room-summary-toggle { display: none; }
+  .key-time-room .room-summary-details { display: grid; }
+}

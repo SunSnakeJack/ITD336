@@ -23,7 +23,7 @@ export function AccountKeyRequestHistoryPage({ embedded = false, loanCount = 0, 
   const returnRequest = useMutation({ mutationFn: returnMyKeyRequest, onSuccess: () => { refresh(); close() } })
   if (query.isPending) return <LoadingSpinner label="กำลังโหลดประวัติ…"/>
   return <section className={embedded ? "key-history-page embedded-key-history" : "key-account-page key-history-page"}>
-    {!embedded && <PublicPageHeading title="ประวัติ" />}
+    {!embedded && <PublicPageHeading title="ประวัติ" hideOnPhone />}
     <div className="account-request-card-list">{query.data?.map(item => {
       const now = Date.now()
       const canCancel = Boolean(item.canCancel) && Date.parse(item.endsAt) > now && ['PENDING_APPROVAL', 'PENDING_STARTED', 'APPROVED'].includes(item.status)

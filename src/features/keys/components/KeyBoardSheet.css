@@ -1,6 +1,7 @@
 .key-board-sheet {
   box-sizing: border-box; width: min(420px, 100%); max-width: 100%; padding: 0; border: 0;
-  border-radius: var(--radius-card); background: #fff; color: var(--color-text);
+  /* The CSS reset clears the dialog's own auto margin, which is what centres it. */
+  margin: auto; border-radius: var(--radius-card); background: #fff; color: var(--color-text);
 }
 .key-board-sheet::backdrop { background: rgb(19 18 74 / 45%); }
 .key-board-sheet-body { display: grid; gap: 12px; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }

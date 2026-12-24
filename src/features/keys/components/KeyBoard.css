@@ -87,3 +87,10 @@
   box-sizing: border-box; width: 100%; max-width: 1208px; margin-inline: 0; padding-inline: 16px;
 }
 .key-board-list h2 { font-weight: 700; }
+
+/* Smaller tabs on phones; the hit area stays 44px. */
+@media (max-width: 719px) {
+  .student-shell .key-room-catalog-page .key-board .key-room-tabs { padding: 3px; }
+  .student-shell .key-room-catalog-page .key-board .key-room-tabs button { position: relative; min-height: 34px; height: 34px; padding-block: 0; }
+  .student-shell .key-room-catalog-page .key-board .key-room-tabs button::after { content: ''; position: absolute; inset: -5px 0; }
+}
