@@ -51,4 +51,16 @@ https://www.figma.com/design/hV2JcwKTOLuWz2evezLxrj/redesing_ITD336?node-id=103-
 2. การ์ดการจองที่ "ไม่อนุมัติ": แสดงเหตุผลแทนวัตถุประสงค์ และมีปุ่ม "เลือกเวลาใหม่"
    ตอนนี้ `AccountRequestsPage.tsx` ส่งแค่ `booking.purpose` และยังไม่พบว่า query การจองดึงเหตุผลมา
 3. การ์ดการจองที่ "ถูกแทนที่": คำอธิบาย "มีการจองที่มีสิทธิ์สูงกว่าใช้ช่วงเวลานี้แทน" และปุ่ม "เลือกเวลาใหม่"
-4. ปลายทางของ "เลือกเวลาใหม่" ยังไม่ได้กำหนด (เสนอ: หน้ารายละเอียดของห้องเดิม)
+4. ปลายทางของ "เลือกเวลาใหม่" (ตัดสินแล้ว 2026-12-24: popup แบบ D, จอ BN7 ทั้งสามขนาด)
+   - popup บนหน้าประวัติ: ชื่อห้อง, แถบวัน + ปฏิทิน, ตารางช่องเวลา (ว่าง / จองแล้ว / ที่เลือก), ปุ่ม ยกเลิก / ส่งคำขอ
+     มือถือชิดขอบเว้น 16px, desktop และ tablet กว้าง 390px กลางจอ ปิดด้วย X, ยกเลิก หรือ Esc และต้องจัดการ focus ให้ถูกต้อง
+   - ตารางช่องเวลาตอนนี้อยู่ใน `MeetingRoomDetailPage.tsx` (แถบวันคือ `MeetingDayStrip.tsx`) ควรแยกตารางเป็น component แล้วใช้ร่วมกัน
+     ใช้ `isRoomSlotOccupied`, `meetingTimeOptions`, `meetingBookingPolicyQuery` ชุดเดิม (เลือกได้เฉพาะวันที่ policy อนุญาต)
+   - ส่งด้วย `createBooking` (RPC `create_booking`) เป็นรายการใหม่ ใช้ห้องและวัตถุประสงค์เดิม รายการเก่าไม่เปลี่ยน
+     ห้ามใช้ `reschedule_own_request` เพราะปุ่มแก้ไขปัจจุบันใช้กับรายการ PENDING / APPROVED เท่านั้น
+   - `booking_details_v` มี `room_id` แต่ `getMyBookings` ยังไม่ได้ select ต้องเพิ่มใน query และ type
+   - เหตุผลไม่อนุมัติอยู่ใน `booking_status_history.reason` (RLS อนุญาตให้อ่านของรายการที่เกี่ยวข้อง) ต้อง query เพิ่ม
+   - หลังส่ง: สถานะเป็น "รออนุมัติ" หรือ "ยืนยันแล้ว" ตามการตั้งค่าห้อง ให้ refresh รายการและตารางเวลา
+     แสดง error `ROOM_UNAVAILABLE` / `ADVANCE_BOOKING_LIMIT_EXCEEDED` ใน popup
+   - กันกดส่งซ้ำระหว่างรอผล
+   - จากการอ่านโค้ด คาดว่าไม่ต้องมี migration ใหม่ (ยังไม่ได้ทดสอบ และยังไม่ได้ตรวจว่า Production ตรงกับ migration ใน repo)
