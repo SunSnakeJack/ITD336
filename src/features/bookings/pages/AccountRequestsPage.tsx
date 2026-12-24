@@ -1,8 +1,8 @@
 import { AccountRequestAction, AccountRequestCard, AccountRequestTime } from '../components/AccountRequestCard'
 import { EditableRequestCard } from '../components/EditableRequestCard'
 import { AccountKeyRequestHistoryPage } from '../../keys/pages/AccountKeyRequestHistoryPage'
-import { useSearchParams } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useRequestFocus } from '../../../shared/components/useRequestFocus'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
@@ -14,7 +14,8 @@ import { cancelBooking } from '../booking.service'
 import { canCancelBooking } from '../booking-status.utils'
 import { accountBookingApprovalStatus, accountBookingStatus, accountKeyLoanStatus } from '../account-request-status'
 import { PublicPageHeading } from '../../../shared/components/PublicPageHeading'
-import { RecentRequestsHeading } from '../components/RecentRequestsHeading'
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog'
+import { formatDialogRange } from '../../../shared/utils/dialog-range'
 
 const dateTime=new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'})
 const dateOnly=new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'})
@@ -40,18 +41,18 @@ export function AccountRequestsPage(){
    setParams(next, { replace: true, preventScrollReset: true })
  }, [bookings.data, linkedBooking, params, setParams])
  const requestFocus = useRequestFocus(tab === 'bookings' ? bookings.isSuccess : keys.isSuccess)
+ const [cancelling,setCancelling]=useState<{id:string;room:string;start:string;end:string}|null>(null)
+ const [issue,setIssue]=useState<{id:string;action:'LOST'|'DAMAGED';description:string}|null>(null)
  const refresh=()=>Promise.all([client.invalidateQueries({queryKey:bookingKeys.mine}),client.invalidateQueries({queryKey:keyLoanKeys.mine})]);
- const cancel=useMutation({mutationFn:(id:string)=>cancelBooking(id,'ผู้ใช้ยกเลิกการจอง'),onSuccess:refresh});
- const status=useMutation({mutationFn:({id,action,description}:{id:string;action:'CHECKED_OUT'|'RETURNED'|'LOST'|'DAMAGED';description?:string})=>reportKeyStatus(id,action,description),onSuccess:refresh});
- const reportIssue=(id:string,action:'LOST'|'DAMAGED')=>{const description=window.prompt(action==='LOST'?'ระบุรายละเอียดการสูญหาย':'ระบุรายละเอียดความชำรุด');if(description?.trim())status.mutate({id,action,description})};
+ const cancel=useMutation({mutationFn:(id:string)=>cancelBooking(id,'ผู้ใช้ยกเลิกการจอง'),onSuccess:()=>{setCancelling(null);return refresh()}});
+ const status=useMutation({mutationFn:({id,action,description}:{id:string;action:'CHECKED_OUT'|'RETURNED'|'LOST'|'DAMAGED';description?:string})=>reportKeyStatus(id,action,description),onSuccess:()=>{setIssue(null);return refresh()}});
  const keyActions = (loan: KeyLoanDetail) => <KeyActions loan={loan} pending={status.isPending}
    onStatus={action => status.mutate({ id: loan.id, action })}
-   onIssue={action => reportIssue(loan.id, action)} />
- return <section className="content-page account-requests"><PublicPageHeading title="การจองและกุญแจของฉัน" description="ติดตามรายการจองห้องและสถานะการเบิกกุญแจ" />
+   onIssue={action => { status.reset(); setIssue({ id: loan.id, action, description: '' }) }} />
+ return <section className="content-page account-requests"><PublicPageHeading title="ประวัติ" />
  <div className="inner-tabs" role="tablist"><button className={tab==='bookings'?'active':''} role="tab" aria-selected={tab==='bookings'} onClick={()=>setTab('bookings')}>การจองห้อง</button><button className={tab==='keys'?'active':''} role="tab" aria-selected={tab==='keys'} onClick={()=>setTab('keys')}>การเบิกกุญแจ</button></div>
  {tab === 'bookings' && (bookings.isPending ? <LoadingSpinner label="กำลังโหลดการจอง…"/> : bookings.error
    ? <p className="panel-error">{bookings.error.message}</p> : <div className="account-request-card-list">
-     <RecentRequestsHeading count={bookings.data?.length ?? 0} />
      {bookings.data?.length ? bookings.data.map(booking => {
        const now = Date.now()
        const basis = booking.approvalDeadlineBasis ?? 'END'
@@ -67,11 +68,12 @@ export function AccountRequestsPage(){
          purpose={booking.purpose}
          actions={!expired && canCancelBooking(booking.status, booking.endsAt, now) && <AccountRequestAction variant="cancel"
            disabled={cancel.isPending} onClick={() => {
-             if (window.confirm('ยืนยันการยกเลิกการจองนี้?')) cancel.mutate(booking.id)
-           }}>ยกเลิก</AccountRequestAction>}/>
-     }) : <div className="empty-panel">ยังไม่มีรายการจอง</div>}
+             cancel.reset()
+             setCancelling({ id: booking.id, room: booking.roomName === '—' ? booking.roomCode : booking.roomName, start: booking.startsAt, end: booking.endsAt })
+           }}>ยกเลิกการจอง</AccountRequestAction>}/>
+     }) : <div className="account-requests-empty"><p>ยังไม่มีรายการจอง</p><Link to="/meeting-rooms">เลือกห้องที่ต้องการ</Link></div>}
    </div>)}
- {tab === 'keys' && <AccountKeyRequestHistoryPage embedded loanCount={keyHistory.length} />}
+ {tab === 'keys' && <AccountKeyRequestHistoryPage embedded loanCount={keyHistory.length} loansPending={!keys.isSuccess} />}
  {tab === 'keys' && (keys.isPending ? <LoadingSpinner label="กำลังโหลดข้อมูลกุญแจ…"/> : keys.error
    ? <p className="panel-error">{keys.error.message}</p> : <div className="account-request-card-list">
      {keyHistory.map(loan => <AccountRequestCard key={loan.id} articleProps={requestFocus(loan.id)}
@@ -81,5 +83,16 @@ export function AccountRequestsPage(){
        purpose={loan.usageSource === 'BOOKING' ? 'สิทธิ์จากการจองห้อง' : loan.usageSource === 'CLASS_SCHEDULE' ? 'สิทธิ์จากตารางเรียน' : 'เบิกกุญแจโดยตรง'}
        actions={keyActions(loan)}/>)}
    </div>)}
- {(cancel.error||status.error)&&<p className="panel-error">{(cancel.error||status.error)?.message}</p>}</section>
+ {(!cancelling&&!issue)&&(cancel.error||status.error)&&<p className="panel-error">{(cancel.error||status.error)?.message}</p>}
+ {cancelling && <ConfirmDialog className="confirm-dialog-simple" title="ยกเลิกการจองนี้?" danger
+   message={`${cancelling.room} · ${formatDialogRange(cancelling.start, cancelling.end)} เมื่อยกเลิกแล้วต้องจองใหม่`}
+   cancelLabel="ไม่ยกเลิก" confirmLabel="ยืนยันยกเลิก" pending={cancel.isPending} error={cancel.error?.message}
+   onClose={() => setCancelling(null)} onConfirm={() => cancel.mutate(cancelling.id)}/>}
+ {issue && <ConfirmDialog className="confirm-dialog-simple" title={issue.action === 'LOST' ? 'รายงานกุญแจสูญหาย' : 'รายงานกุญแจชำรุด'}
+   message={issue.action === 'LOST' ? 'ระบุรายละเอียดการสูญหาย' : 'ระบุรายละเอียดความชำรุด'} confirmLabel="ส่งรายงาน"
+   confirmDisabled={!issue.description.trim()} pending={status.isPending} error={status.error?.message}
+   onClose={() => setIssue(null)} onConfirm={() => status.mutate({ id: issue.id, action: issue.action, description: issue.description })}>
+   <textarea rows={3} aria-label="รายละเอียด" value={issue.description} onChange={event => setIssue({ ...issue, description: event.target.value })}/>
+ </ConfirmDialog>}
+ </section>
 }

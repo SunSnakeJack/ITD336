@@ -6,7 +6,7 @@ import './AccountSignInPrompt.css'
 export function AccountSignInPrompt({ profile }: { profile: boolean }) {
   const { openSignIn } = useOutletContext<PublicLayoutContext>()
   return <section className="key-account-page public-account-sign-in">
-    <PublicPageHeading title={profile ? 'โปรไฟล์ผู้ใช้' : 'การจองและกุญแจของฉัน'}
+    <PublicPageHeading title={profile ? 'โปรไฟล์ผู้ใช้' : 'ประวัติ'}
       description={profile ? 'ข้อมูลบัญชีมหาวิทยาลัยของคุณ' : 'ติดตามรายการจองห้องและสถานะการเบิกกุญแจ'} />
     <div className="account-sign-in-card">
       <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg>

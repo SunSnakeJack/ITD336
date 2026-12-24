@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { KeyBoardEntry } from '../hooks/useKeyBoard'
 
-export type KeyAction = { type: 'return' | 'cancel'; id: string }
+export type KeyAction = { type: 'return' | 'cancel'; id: string; roomCode: string; startsAt: string; endsAt: string }
 
 export function KeyEntryActions({ entry, onAction, onLogin }: {
   entry: KeyBoardEntry
@@ -13,8 +13,8 @@ export function KeyEntryActions({ entry, onAction, onLogin }: {
   const canCancel = Boolean(own?.canCancel) && Date.parse(own?.endsAt ?? '') > Date.now()
   const label = `เบิกกุญแจ ${room.code}`
   return <>
-    {canCancel && <button type="button" className="key-board-cancel" onClick={() => onAction({ type: 'cancel', id: own!.id })}>ยกเลิกคำขอ</button>}
-    {canReturn && <button type="button" className="primary-action" onClick={() => onAction({ type: 'return', id: own!.id })}>คืนกุญแจ</button>}
+    {canCancel && <button type="button" className="key-board-cancel" onClick={() => onAction({ type: 'cancel', id: own!.id, roomCode: room.code, startsAt: own!.startsAt, endsAt: own!.endsAt })}>ยกเลิกคำขอ</button>}
+    {canReturn && <button type="button" className="primary-action" onClick={() => onAction({ type: 'return', id: own!.id, roomCode: room.code, startsAt: own!.startsAt, endsAt: own!.endsAt })}>คืนกุญแจ</button>}
     {!canCancel && !canReturn && (entry.status === 'closed' || !entry.requestPath
       ? <button type="button" className="primary-action" disabled aria-label={label}>
         {entry.status === 'closed' ? 'ปิดให้บริการ' : entry.denied ? 'ไม่มีสิทธิ์' : entry.schedule === 'ready' ? 'เต็มแล้ว' : 'เบิก'}

@@ -115,8 +115,8 @@ describe('Authentication entry point', () => {
   })
 
   it.each([
-    ['/account/requests', 'การจองและกุญแจของฉัน'],
-    ['/account/requests?tab=keys&item=4b9ee9cf-a22b-479e-ab1d-4b6b05bc7955', 'การจองและกุญแจของฉัน'],
+    ['/account/requests', 'ประวัติ'],
+    ['/account/requests?tab=keys&item=4b9ee9cf-a22b-479e-ab1d-4b6b05bc7955', 'ประวัติ'],
     ['/account/profile', 'โปรไฟล์ผู้ใช้'],
   ])('shows the page heading and sign-in prompt at %s for guests', async (path, title) => {
     renderPath(path)
@@ -177,7 +177,7 @@ describe('Authentication entry point', () => {
     render(<QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/account/requests?tab=keys&item=booking-loan']}><AccountRequestsPage /></MemoryRouter>
     </QueryClientProvider>)
-    const booking = (await screen.findByText('รายการจอง 1')).closest('article')
+    const booking = (await screen.findByText(/รายการจอง 1$/)).closest('article')
     expect(booking).toHaveAttribute('data-request-highlight', 'true')
     expect(screen.getByRole('tab', { name: 'การจองห้อง' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getAllByRole('article')).toHaveLength(6)
@@ -186,18 +186,17 @@ describe('Authentication entry point', () => {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
     fireEvent.click(screen.getByRole('tab', { name: 'การเบิกกุญแจ' }))
-    expect(screen.getByText('1 รายการ')).toBeInTheDocument()
     expect(screen.getByText('ห้อง S2408')).toBeInTheDocument()
     expect(screen.queryByText('ห้อง MEETING-ROOM')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'คืนกุญแจแล้ว' })).not.toBeInTheDocument()
   })
 
-  it('shows the booking list heading and its count without the English eyebrow', async () => {
+  it('shows the empty booking history with a way to pick a room', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
     client.setQueryData(['bookings', 'mine'], [])
     render(<QueryClientProvider client={client}><MemoryRouter><AccountRequestsPage /></MemoryRouter></QueryClientProvider>)
-    expect(await screen.findByRole('heading', { name: 'รายการล่าสุด' })).toBeInTheDocument()
-    expect(screen.getByText('0 รายการ')).toBeInTheDocument()
+    expect(await screen.findByText('ยังไม่มีรายการจอง')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'เลือกห้องที่ต้องการ' })).toHaveAttribute('href', '/meeting-rooms')
     expect(screen.queryByText('MY REQUESTS')).not.toBeInTheDocument()
   })
 
@@ -314,7 +313,7 @@ describe('Authentication entry point', () => {
     render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><AccountKeyRequestHistoryPage/></MemoryRouter></QueryClientProvider>)
     expect(await screen.findByText('ห้อง S2407')).toBeInTheDocument()
     expect(screen.getByText('สิ้นสุดแล้ว')).toHaveAttribute('data-tone', 'gray')
-    expect(screen.queryByRole('button',{name:'ยกเลิก'})).not.toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:'ยกเลิกคำขอ'})).not.toBeInTheDocument()
     expect(screen.queryByRole('button',{name:'คืนกุญแจ'})).not.toBeInTheDocument()
   })
 
@@ -325,8 +324,8 @@ describe('Authentication entry point', () => {
     expect(await screen.findByRole('heading', { name: 'ห้อง S2408' })).toBeInTheDocument()
     expect(screen.queryByText('S2408 • ชั้น 4')).not.toBeInTheDocument()
     expect(screen.queryByText('ระยะเวลา 30 นาที')).not.toBeInTheDocument()
-    expect(screen.getByText(/8 พ.ย. 2569 · 17:30–18:00 น./).closest('time')).toHaveAttribute('datetime', '2026-11-08T17:30:00+07:00')
-    expect(screen.getByRole('button',{name:'ยกเลิก'})).toBeInTheDocument()
+    expect(screen.getByText(/วันนี้ 17:30–18:00 น./).closest('time')).toHaveAttribute('datetime', '2026-11-08T17:30:00+07:00')
+    expect(screen.getByRole('button',{name:'ยกเลิกคำขอ'})).toBeInTheDocument()
     expect(screen.queryByRole('button',{name:'คืนกุญแจ'})).not.toBeInTheDocument()
   })
 
@@ -338,9 +337,9 @@ describe('Authentication entry point', () => {
       .mockResolvedValueOnce({data:[],error:null} as never)
     render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><AccountKeyRequestHistoryPage/></MemoryRouter></QueryClientProvider>)
     const returnButton=await screen.findByRole('button',{name:'คืนกุญแจ'})
-    expect(returnButton.closest('footer')).toContainElement(screen.getByRole('button', { name: 'ยกเลิก' }))
+    expect(returnButton.closest('footer')).toContainElement(screen.getByRole('button', { name: 'ยกเลิกคำขอ' }))
     fireEvent.click(returnButton)
-    fireEvent.click(screen.getByRole('button',{name:'ยืนยันการคืนกุญแจ'}))
+    fireEvent.click(screen.getByRole('button',{name:'ยืนยันคืนกุญแจ'}))
 
     await waitFor(()=>expect(supabase.rpc).toHaveBeenCalledWith('return_my_key_request',{p_key_request_id:'active-1'}))
     await waitFor(()=>expect(supabase.rpc).toHaveBeenCalledTimes(3))

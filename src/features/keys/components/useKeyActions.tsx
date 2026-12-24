@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ConfirmDialog } from '../../../shared/components/ConfirmDialog'
+import { KeyActionDialog } from './KeyActionDialog'
 import { GoogleSsoModal } from '../../auth/components/GoogleSsoModal'
 import { keyLoanKeys } from '../key.queries'
 import { cancelMyKeyRequest, returnMyKeyRequest } from '../key.service'
@@ -19,10 +19,7 @@ export function useKeyActions() {
 
   const dialogs = <>
     {loginPath && <GoogleSsoModal returnTo={loginPath} onClose={() => setLoginPath(null)} />}
-    {action && <ConfirmDialog
-      title={returning ? 'ยืนยันการคืนกุญแจ' : 'ยืนยันการยกเลิกรายการ'}
-      message={returning ? 'กรุณายืนยันว่าคุณได้คืนกุญแจให้เจ้าหน้าที่เรียบร้อยแล้ว' : 'รายการที่ยกเลิกแล้วไม่สามารถนำกลับมาใช้งานได้'}
-      confirmLabel={returning ? 'ยืนยันการคืนกุญแจ' : 'ยกเลิกรายการ'} danger={!returning}
+    {action && <KeyActionDialog action={action}
       pending={cancel.isPending || giveBack.isPending} error={(cancel.error ?? giveBack.error)?.message}
       onClose={() => setAction(null)}
       onConfirm={() => returning ? giveBack.mutate(action.id) : cancel.mutate(action.id)} />}
