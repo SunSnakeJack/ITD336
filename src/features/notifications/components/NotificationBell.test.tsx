@@ -62,10 +62,11 @@ describe('NotificationBell',()=>{
 
     expect(screen.getByTestId('notification-count')).toHaveTextContent(/^1$/)
     fireEvent.click(screen.getByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 1 รายการ' }))
-    expect(screen.getByText('1 รายการที่ยังไม่อ่าน')).toBeInTheDocument()
-    expect(screen.getByText('ใหม่').closest('a')).toHaveTextContent('คำขอใหม่')
-    expect(screen.getByText('คำขอเดิม').closest('a')).not.toHaveTextContent('ใหม่')
-    expect(screen.getByRole('button', { name: 'อ่านแล้วทั้งหมด' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'ยังไม่อ่าน (1)' })).toBeInTheDocument()
+    // Screen readers hear which rows are unread; the dot itself is decoration.
+    expect(screen.getByRole('link', { name: /ยังไม่อ่าน:.*คำขอใหม่/ })).toHaveClass('is-unread')
+    expect(screen.getByRole('link', { name: /คำขอเดิม/ })).not.toHaveAccessibleName(/ยังไม่อ่าน/)
+    expect(screen.getByRole('button', { name: 'ทำเครื่องหมายว่าอ่านแล้ว' })).toBeInTheDocument()
   })
 
   it('caps the visible badge while keeping the actual count in its accessible label', () => {
@@ -87,7 +88,7 @@ describe('NotificationBell',()=>{
     fireEvent.click(screen.getByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 2 รายการ' }))
     fireEvent.click(screen.getByRole('button', { name: /รายการแรก/ }))
     expect(await screen.findByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 1 รายการ' })).toContainElement(screen.getByTestId('notification-count'))
-    fireEvent.click(screen.getByRole('button', { name: 'อ่านแล้วทั้งหมด' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ทำเครื่องหมายว่าอ่านแล้ว' }))
     await screen.findByRole('button', { name: 'การแจ้งเตือนที่ยังไม่อ่าน 0 รายการ' })
     expect(markAllNotificationsRead).toHaveBeenCalled()
     expect(screen.queryByTestId('notification-count')).not.toBeInTheDocument()
@@ -102,7 +103,7 @@ describe('NotificationBell',()=>{
       : { items: [...items, row('n20', 'ข้อความถัดไป')], total: 45 })
     render(<QueryClientProvider client={client}><MemoryRouter><NotificationBell /></MemoryRouter></QueryClientProvider>)
     fireEvent.click(screen.getByRole('button', { name: /การแจ้งเตือนที่ยังไม่อ่าน 3/ }))
-    expect(screen.getByText('แสดง 20 จาก 45 รายการ')).toBeInTheDocument()
+    expect(screen.getByText('แสดง 20 จาก 45')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'โหลดเพิ่มอีก 20 รายการ' }))
     expect(await screen.findByText('ข้อความถัดไป')).toBeInTheDocument()

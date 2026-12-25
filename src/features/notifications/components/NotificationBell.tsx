@@ -53,8 +53,7 @@ export function NotificationBell(){
     </button>
     {open && <div id={panelId} className="notification-menu" role="dialog" aria-label="การแจ้งเตือน">
       <header>
-        {count > 0 && <button type="button" className="notification-read-all" disabled={readAll.isPending} onClick={() => readAll.mutate()}>อ่านแล้วทั้งหมด</button>}
-        <small>{count} รายการที่ยังไม่อ่าน</small>
+        {count > 0 && <button type="button" className="notification-read-all" disabled={readAll.isPending} onClick={() => readAll.mutate()}>ทำเครื่องหมายว่าอ่านแล้ว</button>}
         <button type="button" className="notification-close" aria-label="ปิดการแจ้งเตือน" onClick={() => { setOpen(false); trigger.current?.focus() }}>×</button>
       </header>
       <div className="notification-tabs" role="group" aria-label="กรองการแจ้งเตือน">
@@ -79,7 +78,7 @@ export function NotificationBell(){
         <button type="button" className="notification-more" disabled={notifications.isFetching} onClick={() => setLimit(value => value + NOTIFICATION_PAGE_SIZE)}>
           โหลดเพิ่มอีก {Math.min(NOTIFICATION_PAGE_SIZE, total - visible.length)} รายการ
         </button>
-        <small>แสดง {visible.length} จาก {total} รายการ</small>
+        <small>แสดง {visible.length} จาก {total}</small>
       </footer>}
     </div>}
   </div>

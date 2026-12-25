@@ -20,7 +20,7 @@
 .day-nav .day-today { padding: 0 12px; margin-inline-start: 4px; }
 .day-field { position: relative; display: grid; place-items: center; min-width: 150px; font-size: .85rem; }
 .day-field input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.day-field:focus-within { outline: 2px solid var(--color-navy); box-shadow: 0 0 0 5px rgb(19 18 74 / 18%); }
+.day-field:focus-within { outline: 1px auto -webkit-focus-ring-color; }
 .timeline { --timeline-label: 140px; }
 .timeline ul { list-style: none; margin: 0; padding: 0; }
 .timeline li { display: grid; grid-template-columns: var(--timeline-label) minmax(0, 1fr); align-items: center; }

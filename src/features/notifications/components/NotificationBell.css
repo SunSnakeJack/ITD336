@@ -24,7 +24,7 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 16px;
-  border-top: 3px solid #3730a3;
+  border-top: 3px solid var(--color-navy, #13124a);
   max-height: min(560px, calc(100dvh - 140px));
 }
 .notification-menu > header {
@@ -33,72 +33,69 @@
   align-items: center;
   gap: .75rem;
 }
+.notification-menu > header { padding: 0 4px 0 12px; }
 .notification-list {
   display: grid;
-  gap: .35rem;
+  align-content: start;
+  gap: 6px;
   min-height: 0;
-  padding: .45rem .65rem .65rem;
+  padding: 0 12px 8px;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   background: #fff;
 }
+/* Figma 176-2578 A with 179-2578 colour 2: two lines per row, about 56px. */
 .notification-menu .notification-list > :is(button, a) {
-  text-decoration: none;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
   align-items: center;
+  column-gap: 8px;
   width: 100%;
   min-width: 0;
-  gap: .2rem .65rem;
-  padding: .8rem .9rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
   background: #fff;
   box-shadow: none;
+  color: #55557a;
   font: inherit;
   text-align: start;
-  overflow-wrap: anywhere;
+  text-decoration: none;
 }
-.notification-menu .notification-list > :is(button, a) > :not(.notification-icon) { grid-column: 2; }
-.notification-menu .notification-list > :is(button, a).is-unread { background: #fff7e0; border-color: #f4e3b4; }
-.notification-menu .notification-list > :is(button, a).is-read { color: #64748b; }
-.notification-icon { grid-row: 1 / span 3; grid-column: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
-.notification-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.notification-menu .notification-list > :is(button, a).is-unread { background: #eef1fa; }
+.notification-item-title, .notification-item-text { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notification-item-title { font-size: 13px; font-weight: 400; }
+.is-unread > .notification-item-title { color: var(--color-navy, #13124a); font-weight: 700; }
+.notification-item-text { font-size: 11px; }
+.notification-menu .notification-list time { grid-column: 3; grid-row: 1; justify-self: end; color: #6b6b85; font-size: 11px; }
+.notification-dot { grid-column: 3; grid-row: 2; justify-self: end; width: 8px; height: 8px; border-radius: 50%; background: #2b3a9e; }
+.notification-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notification-icon { grid-row: 1 / span 2; grid-column: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.notification-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .notification-icon[data-tone="approved"] { color: #1c703b; background: #e3f5e8; }
 .notification-icon[data-tone="waiting"] { color: #8c5c00; background: #fcefc4; }
 .notification-icon[data-tone="rejected"] { color: #a31a21; background: #fce3e6; }
 .notification-icon[data-tone="cancelled"] { color: #54546e; background: #e8e8ed; }
 .notification-icon[data-tone="superseded"] { color: #5c3399; background: #ede3fa; }
 .notification-icon[data-tone="due"] { color: #b04a00; background: #ffe6d1; }
-.notification-item-title {
-  display: flex;
-  align-items: baseline;
-  gap: .45rem;
-}
-.notification-new {
-  margin-inline-start: auto;
-  white-space: nowrap;
-  padding: .1rem .45rem;
-  border-radius: 999px;
-  background: #e5ebff;
-  color: #3730a3;
-  font-size: .7rem;
-  font-weight: 700;
-}
-.notification-menu > header > small { margin-inline-start: auto; }
-.notification-bell .notification-menu > header > button.notification-read-all { background: none; border: 0; padding: 0; min-height: 44px; color: #13124a; font: inherit; font-size: .8rem; font-weight: 700; }
-.notification-bell .notification-menu > header > button.notification-close { background: none; border: 0; padding: 0; width: 44px; height: 44px; color: #13124a; font-size: 1.5rem; }
+.notification-bell .notification-menu > header > button.notification-read-all { background: none; border: 0; padding: 0; min-height: 44px; color: var(--color-navy, #13124a); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.notification-bell .notification-menu > header > button.notification-close { background: none; border: 0; padding: 0; width: 44px; height: 44px; margin-inline-start: auto; color: var(--color-navy, #13124a); font-size: 1.25rem; }
 .notification-menu .notification-list > :is(button, a):focus-visible { outline-offset: -3px; }
 .notification-list > p { margin: 0; padding: 1rem; text-align: center; }
 
-/* Figma 170-2578 B: two equal tabs, day headings, pinned load-more footer. */
-.notification-bell .notification-menu > .notification-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; flex-shrink: 0; padding: .6rem .65rem .2rem; background: #fff; }
-.notification-bell .notification-menu > .notification-tabs > button,
-.notification-bell .notification-menu > footer > button { min-height: 44px; margin: 0; padding: 0 .75rem; border: 1px solid var(--color-navy); border-radius: 10px; background: #fff; color: var(--color-navy); font: inherit; font-size: .85rem; font-weight: 700; }
-.notification-bell .notification-menu > .notification-tabs > button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
-.notification-day { margin: .35rem 0 0; font-size: .8rem; font-weight: 700; color: #64748b; }
-.notification-menu > footer { display: grid; flex-shrink: 0; justify-items: stretch; gap: .25rem; padding: .55rem .65rem; border-top: 1px solid #e2e8f0; background: #fff; text-align: center; }
-.notification-menu > footer > small { color: #64748b; }
+/* Segmented tabs: each button is a 44px target, the painted pill is only 28px. */
+.notification-bell .notification-menu > .notification-tabs { display: grid; grid-template-columns: 1fr 1fr; flex-shrink: 0; position: relative; isolation: isolate; padding: 0 14px; border-top: 1px solid #dedeea; background: #fff; }
+.notification-tabs::before { content: ""; position: absolute; inset: 6px 12px; z-index: -1; border-radius: 8px; background: #eeeef5; }
+.notification-bell .notification-menu > .notification-tabs > button { position: relative; isolation: isolate; min-height: 44px; margin: 0; padding: 0 8px; border: 0; background: transparent; color: #55557a; font: inherit; font-size: 12px; font-weight: 500; }
+.notification-tabs > button[aria-pressed="true"]::before { content: ""; position: absolute; inset: 8px 0; z-index: -1; border-radius: 7px; background: var(--color-navy, #13124a); }
+.notification-bell .notification-menu > .notification-tabs > button[aria-pressed="true"] { color: #fff; font-weight: 600; }
+.notification-day { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #55557a; }
+.notification-menu > footer { display: grid; flex-shrink: 0; padding: 0 12px 4px; border-top: 1px solid #dedeea; background: #fff; text-align: center; }
+.notification-bell .notification-menu > footer > button.notification-more { min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: #2b3a9e; font: inherit; font-size: 12px; font-weight: 600; }
+.notification-menu > footer > small { margin-top: -10px; color: #6b6b85; font-size: 10px; pointer-events: none; }
 
 @media (max-width: 520px) {
   html:has(.notification-bell .notification-menu),
