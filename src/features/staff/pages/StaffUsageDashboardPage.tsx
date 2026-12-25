@@ -1,3 +1,4 @@
+import { toUsageReportRows } from '../reporting/usage-report-rows'
 import { UsageInsights } from '../reporting/UsageInsights'
 import { useStaffViewState } from '../useStaffViewState'
 import{useCallback,useEffect,useMemo,useState}from'react'
@@ -78,15 +79,10 @@ export function StaffUsageDashboardPage(){
    issuedBy: issuedBy || '—',
    issuedOn: reportDate.format(new Date()),
    filters: [category ? categoryLabels[category] : 'ทุกประเภท', room?.code ?? 'ทุกห้อง', statusLabels[status] ?? 'ทุกสถานะ', dates.join(' ') || 'ไม่จำกัดวันที่'],
-   rows: filtered.map((row, index) => {
+   ...toUsageReportRows(filtered, row => {
     const request = requestById.get(row.transactionId)
-    const status = staffUsageStatus(row, now)
-    return [String(index + 1), dateFormat.format(new Date(row.startsAt)), row.roomCode, categoryLabels[row.roomCategory],
-     request?.status === 'REJECTED' ? request.decisionReason || 'ไม่ระบุเหตุผล' : row.purpose, row.userName,
-     timeFormat.format(new Date(row.startsAt)),
-     row.returnedAt ? timeFormat.format(new Date(row.returnedAt)) : row.source === 'BOOKING' ? timeFormat.format(new Date(row.endsAt)) : 'ยังไม่คืน',
-     statusLabels[status] ?? status]
-   }),
+    return request?.status === 'REJECTED' ? request.decisionReason || 'ไม่ระบุเหตุผล' : row.purpose
+   }, now),
   })
  }
 

@@ -1,5 +1,5 @@
 .usage-report-output { position: fixed; inset: 0 auto auto -10000px; visibility: hidden; pointer-events: none; }
-.usage-report-sheet { box-sizing: border-box; width: 210mm; height: 297mm; padding: 10mm; background: white; color: #111; font-size: 8.5pt; line-height: 1.35; }
+.usage-report-sheet { box-sizing: border-box; width: 210mm; height: 297mm; padding: 10mm; background: white; color: #111; font-size: 9.5pt; line-height: 1.35; }
 .usage-report-heading { display: grid; grid-template-columns: 36mm minmax(0, 1fr) 36mm; gap: 2mm; align-items: start; padding-bottom: 3mm; text-align: center; overflow-wrap: anywhere; }
 .usage-report-heading img { width: 26mm; height: 16mm; object-fit: contain; }
 .usage-report-title h1 { font-size: 13pt; margin: 0 0 2mm; }
@@ -7,8 +7,13 @@
 .usage-report-title p { margin: 0; }
 .usage-report-meta { text-align: right; }
 .usage-report-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.usage-report-table th, .usage-report-table td { border: 1px solid #333; padding: 1mm; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
-.usage-report-table th { text-align: center; }
+.usage-report-table th, .usage-report-table td { border: 1px solid #c9ced8; padding: 1.2mm; vertical-align: middle; white-space: pre-line; overflow-wrap: anywhere; }
+.usage-report-table th { text-align: center; background: #eceef4; }
+.usage-report-table td:is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7)) { text-align: center; }
+.usage-report-table tr[data-tone] td:is(:nth-child(6), :nth-child(7)) { font-weight: 700; }
+.usage-report-table tr[data-tone="late"] td:is(:nth-child(6), :nth-child(7)) { color: #7a4a00; }
+.usage-report-table tr[data-tone="overdue"] td:is(:nth-child(6), :nth-child(7)) { color: #a31515; }
+.usage-report-summary { margin: 0 0 3mm; padding: 2mm; background: #eceef4; text-align: center; font-weight: 700; print-color-adjust: exact; }
 .usage-report-table tr { break-inside: avoid; }
 @page usage-report { size: A4 portrait; margin: 0; }
 @media print {

@@ -50,7 +50,7 @@
 .staff-shell .staff-topbar-export, .staff-shell .staff-menu-button {
   background: #fff1bf; border-color: #aa7912; color: var(--staff-ink);
 }
-.staff-shell .staff-topbar-add, .staff-shell .staff-button:not(.secondary), .staff-shell .usage-pagination button.active {
+.staff-shell .staff-topbar-add, .staff-shell .staff-export-action, .staff-shell .staff-button:not(.secondary), .staff-shell .usage-pagination button.active {
   background: var(--staff-yellow); border-color: #b3861b; color: var(--staff-ink);
 }
 .staff-shell .staff-topbar-export:hover, .staff-shell .staff-button:not(.secondary):hover { background: var(--staff-selected); }
@@ -100,8 +100,10 @@
   max-width: 20rem;
   padding: .35rem .55rem;
   border-radius: .35rem;
-  background: #252525;
-  color: #fff;
+  border: 1px solid #c9c6da;
+  background: #fff;
+  color: var(--color-navy);
+  box-shadow: 0 6px 18px #17203329;
   visibility: hidden;
   pointer-events: none;
 }

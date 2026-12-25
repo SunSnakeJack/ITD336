@@ -60,7 +60,7 @@ describe('StaffUsageDashboardPage layout', () => {
     expect(output).toHaveAttribute('data-ready', 'true')
     expect(output).toHaveTextContent('ตั้งแต่ 13 พฤศจิกายน 2569')
     expect(output).toHaveTextContent('หน้าที่ 1/1')
-    expect(within(output).getAllByRole('columnheader', { hidden: true })).toHaveLength(9)
+    expect(within(output).getAllByRole('columnheader', { hidden: true })).toHaveLength(7)
     expect(output).toHaveTextContent('S2407')
     expect(output).not.toHaveTextContent('ห้อง S2407')
     expect(output).toHaveTextContent('รออนุมัติ')
