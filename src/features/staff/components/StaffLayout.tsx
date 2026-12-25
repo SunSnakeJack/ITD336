@@ -8,7 +8,7 @@ import { getStaffInitials } from '../utils/staff-user-directory'
 import { useTabScrollPosition } from '../../../shared/components/useTabScrollPosition'
 import '../staff.css'
 
-export type StaffOutletContext = Pick<AuthIdentity, 'userId' | 'fullName'>
+export type StaffOutletContext = Pick<AuthIdentity, 'userId' | 'fullName'> & { canOpen?: (path: string) => boolean }
 
 export function StaffLayout({ identity, onLogout, canOpen = () => true }: {
   identity: AuthIdentity; onLogout: () => Promise<void>; canOpen?: (path: string) => boolean
@@ -22,7 +22,6 @@ export function StaffLayout({ identity, onLogout, canOpen = () => true }: {
   useTabScrollPosition(scrollKey, content)
   const currentMenu = getStaffNavigationItem(location.pathname)
   const title = currentMenu?.to === location.pathname ? currentMenu.label : getStaffPageTitle(location.pathname)
-  const dashboardActive = location.pathname === '/staff/usage-dashboard'
   const usersActive = location.pathname === '/staff/users'
   const roomsActive = location.pathname === '/staff/rooms'
   useEffect(() => { setDrawerOpen(false); setAccountOpen(false) }, [location.pathname])
@@ -48,10 +47,10 @@ export function StaffLayout({ identity, onLogout, canOpen = () => true }: {
         <button className="staff-menu-button" aria-label="เปิดเมนู" onClick={() => setDrawerOpen(true)}>☰</button>
         <div className="staff-topbar-title"><small>{currentMenu?.group ?? 'ระบบเจ้าหน้าที่'}</small><h1>{title}</h1></div>
         {roomsActive && <Link className="staff-topbar-export staff-topbar-add" to="/staff/rooms/new">+ เพิ่มห้องใหม่</Link>}
-        {dashboardActive && <button className="staff-topbar-export staff-export-action" type="submit" form="usage-report-export"><StaffIcon name="print" /> พิมพ์ / บันทึก PDF</button>}
+        {location.pathname === '/staff/reports' && location.search.includes('tab=records') && <button className="staff-topbar-export staff-export-action" type="submit" form="usage-report-export"><StaffIcon name="print" /> พิมพ์ / บันทึก PDF</button>}
         {usersActive && <Link className="staff-topbar-export staff-topbar-add" to="/staff/users?dialog=add">+ เพิ่มสมาชิกใหม่</Link>}
       </header>
-      <main className="staff-main" ref={content}><Outlet context={{ userId: identity.userId, fullName: identity.fullName } satisfies StaffOutletContext} /></main>
+      <main className="staff-main" ref={content}><Outlet context={{ userId: identity.userId, fullName: identity.fullName, canOpen } satisfies StaffOutletContext} /></main>
     </div>
   </div>
 }

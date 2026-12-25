@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { StaffApprovalsPage } from './StaffApprovalsPage'
 import { decideStaffKeyRequest } from '../staff-key-request.service'
@@ -17,7 +18,7 @@ vi.mock('../staff-key-request.service', () => ({
     endsAt: '2099-01-01T02:00:00Z', status: 'PENDING_APPROVAL', submittedAt: '2098-12-31T00:00:00Z', decisionReason: null }]),
 }))
 
-const show = () => render(<QueryClientProvider client={new QueryClient()}><StaffApprovalsPage /></QueryClientProvider>)
+const show = () => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><StaffApprovalsPage /></MemoryRouter></QueryClientProvider>)
 
 describe('StaffApprovalsPage', () => {
   it('approves a pending key request from the first box', async () => {
@@ -30,7 +31,7 @@ describe('StaffApprovalsPage', () => {
     show()
     fireEvent.click(await screen.findByRole('button', { name: /เลยเวลาคืน/ }))
     expect(screen.getByRole('heading', { name: 'เลยเวลาคืน (1)' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'ยืนยันรับกุญแจ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'รับคืนกุญแจ' }))
     const confirm = await screen.findByRole('button', { name: 'ยืนยันว่าได้รับกุญแจ' })
     await waitFor(() => expect(confirm).toBeEnabled())
     fireEvent.click(confirm)

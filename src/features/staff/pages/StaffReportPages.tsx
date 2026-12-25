@@ -1,5 +1,9 @@
 import { useMemo } from 'react'
-export { StaffUsageReport as StaffReportsPage } from '../reporting/StaffUsageReport'
+import { useSearchParams } from 'react-router-dom'
+import { ReportTabs } from '../reporting/ReportTabs'
+import { StaffUsageReport } from '../reporting/StaffUsageReport'
+import { ThaiDateRange } from '../reporting/ThaiDateRange'
+import { UsageRecords } from '../reporting/UsageRecords'
 import { useStaffViewState } from '../useStaffViewState'
 import { useQuery } from '@tanstack/react-query'
 import { adminBookingsQuery } from '../../bookings/booking.queries'
@@ -9,8 +13,13 @@ import { roomsQuery } from '../../rooms/room.queries'
 import { BackendLimitation, StaffPage, StaffQueryState } from '../components/StaffPage'
 import { bangkokDate, bangkokDateTime, isMeetingRoom } from '../utils/staff-analytics'
 
+export function StaffReportsPage() {
+  const [params] = useSearchParams()
+  return params.get('tab') === 'records' ? <UsageRecords tabs={<ReportTabs />} /> : <StaffUsageReport />
+}
+
 function ReportActions({ from, setFrom, to, setTo }: { from: string; setFrom: (value: string) => void; to: string; setTo: (value: string) => void }) {
-  return <div className="staff-toolbar"><div className="staff-field"><label htmlFor="report-from">ตั้งแต่วันที่</label><input id="report-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></div><div className="staff-field"><label htmlFor="report-to">ถึงวันที่</label><input id="report-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></div><button className="staff-button" onClick={() => window.print()}>Export PDF / พิมพ์</button></div>
+  return <div className="staff-toolbar"><div className="staff-field"><label htmlFor="report-from">ตั้งแต่วันที่</label><input id="report-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></div><div className="staff-field"><label htmlFor="report-to">ถึงวันที่</label><input id="report-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></div><ThaiDateRange from={from} to={to} /><button className="staff-button" onClick={() => window.print()}>Export PDF / พิมพ์</button></div>
 }
 
 function inRange(iso: string, from: string, to: string) {

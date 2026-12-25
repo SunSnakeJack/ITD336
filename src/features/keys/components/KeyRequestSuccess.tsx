@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { RequestStepper } from '../../../shared/components/RequestStepper'
 import { FlowResult } from '../../../shared/components/FlowResult'
 import { formatThaiDate } from '../utils/format-thai-date'
@@ -12,9 +13,10 @@ interface KeyRequestSuccessProps {
   startTime: string
   endTime: string
   purpose: string
+  aside?: ReactNode
 }
 
-export function KeyRequestSuccess({ catalogPath, requestCode, status, roomCode, date, startTime, endTime, purpose }: KeyRequestSuccessProps) {
+export function KeyRequestSuccess({ catalogPath, requestCode, status, roomCode, date, startTime, endTime, purpose, aside }: KeyRequestSuccessProps) {
   const pending = status === 'PENDING_APPROVAL'
   const day = date === bangkokDateKey(new Date()) ? '' : `${formatThaiDate(date)} · `
 
@@ -28,5 +30,6 @@ export function KeyRequestSuccess({ catalogPath, requestCode, status, roomCode, 
       next={pending ? 'กรุณารอเจ้าหน้าที่ตรวจสอบและอนุมัติคำขอ เมื่อได้รับอนุมัติแล้วจึงรับกุญแจตามเวลาที่กำหนด'
         : 'รับกุญแจที่สำนักงานคณะเทคโนโลยีสารสนเทศ ชั้น 4 และคืนภายในเวลาสิ้นสุด'}
       back={{ to: catalogPath, label: 'กลับแผงกุญแจ' }} history="/account/requests?tab=keys" />
+    {aside}
   </section>
 }

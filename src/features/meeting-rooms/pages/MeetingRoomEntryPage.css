@@ -80,3 +80,12 @@
 /* Same height as "เลือกเวลาใหม่" on the history cards; the whole tile is the hit area. */
 .meeting-room-picker .meeting-room-tile span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: calc(36px / var(--public-layout-scale, 1)); padding-block: 0; }
 @media (min-width: 1280px) { .meeting-room-picker .meeting-room-tile span { min-height: calc(38px / var(--public-layout-scale, 1)); } }
+.meeting-room-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-weight: inherit; }
+.meeting-room-title strong { min-width: 0; overflow-wrap: anywhere; }
+.meeting-room-tile .meeting-room-title em { flex: none; white-space: nowrap; }
+
+@media (min-width: 1280px) {
+  .public-shell .public-main > main > .key-account-page.meeting-room-entry { box-sizing: border-box; width: 100%; max-width: 1100px; margin-inline: auto; }
+  .meeting-room-entry .public-page-heading { text-align: center; }
+  .public-shell .public-main > main > .meeting-room-entry > .meeting-room-picker { grid-template-columns: repeat(auto-fit, minmax(16rem, 22rem)); justify-content: center; }
+}

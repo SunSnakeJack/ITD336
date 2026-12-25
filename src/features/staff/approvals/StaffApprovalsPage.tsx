@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { StaffRoomDecisionDialog } from '../components/StaffKeyRequestDecisionDialog'
 import { StaffPage, StaffQueryState } from '../components/StaffPage'
 import { DecisionButtons } from '../pages/StaffKeyRequestsPage'
@@ -20,7 +21,8 @@ export function StaffApprovalsPage() {
   const client = useQueryClient()
   const usage = useQuery(staffUsageQuery())
   const requests = useQuery({ queryKey: staffKeyRequestQueryKey, queryFn: getStaffKeyRequests, refetchInterval: 15_000 })
-  const [selected, setSelected] = useState<ApprovalBox>('keys')
+  const [params] = useSearchParams()
+  const [selected, setSelected] = useState<ApprovalBox>(() => boxes.find(([key]) => key === params.get('box'))?.[0] ?? 'keys')
   const [action, setAction] = useState<{ item: StaffKeyRequest; decision: 'APPROVED' | 'REJECTED' } | null>(null)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -49,7 +51,7 @@ export function StaffApprovalsPage() {
         <h2 id="approval-title">{title} ({data[selected].length})</h2>
         <ApprovalTable box={selected} data={data} now={now}
           actions={item => <DecisionButtons item={item} onSelect={decision => { decide.reset(); setAction({ item, decision }) }} />}
-          onReturn={room => overdueReturn.open({ id: room.roomId, code: room.roomCode })} />
+          onReturn={overdueReturn.open} />
       </section>
     </StaffQueryState>
     {action && <StaffRoomDecisionDialog requestCode={action.item.requestCode} roomCode={action.item.roomCode} decision={action.decision}

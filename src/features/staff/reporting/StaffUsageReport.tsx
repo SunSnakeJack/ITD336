@@ -5,6 +5,8 @@ import { ReportDailyChart } from './ReportDailyChart'
 import { borrowerLabels, reportPresets, reportRange, shortReportDate, summarizeReport } from './staff-report-model'
 import { staffUsageQuery, staffUsageReportDetailsQuery } from './staff-usage.queries'
 import { filterUsageRows, usageInsightFilters } from './staff-usage.utils'
+import { ReportTabs } from './ReportTabs'
+import { ThaiDateRange } from './ThaiDateRange'
 import './staff-usage-report.css'
 
 const categories = { GENERAL_LAB: 'ห้องปฏิบัติการ', SPECIAL_LAB: 'ห้องปฏิบัติการพิเศษ' }
@@ -49,6 +51,7 @@ export function StaffUsageReport() {
 
   return <StaffPage eyebrow="" title="รายงานสถิติ" description="" hideHeader>
     <div className="staff-usage-report">
+      <ReportTabs />
       <nav className="report-switch" aria-label="ประเภทรายงาน">
         <button type="button" aria-pressed={!meeting} onClick={() => changeReport('keys')}>การเบิก–คืนกุญแจ</button>
         <button type="button" aria-pressed={meeting} onClick={() => changeReport('meetings')}>การจองห้องประชุม</button>
@@ -61,6 +64,7 @@ export function StaffUsageReport() {
         </div>
         <label>ตั้งแต่<input type="date" name="from" value={from} onChange={event => update({ from: event.target.value })} /></label>
         <label>ถึง<input type="date" name="to" value={to} onChange={event => update({ to: event.target.value })} /></label>
+        <ThaiDateRange from={from} to={to} />
         <label>ห้อง<select value={filters.roomId} onChange={event => update({ roomId: event.target.value })}>
           <option value="">ทั้งหมด</option>
           {rooms.map(([id, code]) => <option value={id} key={id}>{code}</option>)}

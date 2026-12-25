@@ -1,9 +1,9 @@
 import { MemoryRouter } from 'react-router-dom'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { describe, expect, it, vi } from 'vitest'
-import { StaffUsageDashboardPage } from './StaffUsageDashboardPage'
-import { confirmOverdueRoomKeyReturns, getStaffUsageHistory } from '../reporting/staff-usage.service'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { UsageRecords } from './UsageRecords'
+import { confirmOverdueRoomKeyReturns, getStaffUsageHistory } from './staff-usage.service'
 import { approveBooking, rejectBooking } from '../../bookings/booking.service'
 
 vi.mock('../../bookings/booking.service', () => ({
@@ -11,7 +11,7 @@ vi.mock('../../bookings/booking.service', () => ({
   rejectBooking: vi.fn().mockResolvedValue({ status: 'REJECTED' }),
 }))
 
-vi.mock('../reporting/staff-usage.service', () => ({ confirmOverdueRoomKeyReturns: vi.fn(), getStaffUsageHistory: vi.fn().mockResolvedValue([{
+vi.mock('./staff-usage.service', () => ({ confirmOverdueRoomKeyReturns: vi.fn(), getStaffUsageHistory: vi.fn().mockResolvedValue([{
   transactionId: 'request-1', source: 'KEY_REQUEST', roomId: 'room-1', roomCode: 'S2407', roomName: 'ห้อง S2407',
   roomCategory: 'GENERAL_LAB', purpose: 'สอน', userName: 'ผู้ใช้', startsAt: '2026-11-13T01:00:00Z',
   endsAt: '2026-11-13T02:00:00Z', returnedAt: null, status: 'PENDING_APPROVAL',
@@ -22,7 +22,8 @@ vi.mock('../staff-key-request.service', () => ({
   decideStaffKeyRequest: vi.fn(),
 }))
 
-describe('StaffUsageDashboardPage layout', () => {
+describe('UsageRecords', () => {
+  beforeEach(() => sessionStorage.clear())
   it.each(['อนุมัติ', 'ไม่อนุมัติ'])('supports %s for pending meeting bookings', async choice => {
     vi.mocked(getStaffUsageHistory).mockResolvedValueOnce([{
       transactionId: 'booking:meeting-1', source: 'BOOKING', roomId: 'room-1', roomCode: 'MEETING-ROOM',
@@ -30,7 +31,7 @@ describe('StaffUsageDashboardPage layout', () => {
       startsAt: '2026-11-17T01:30:00Z', endsAt: '2026-11-17T02:00:00Z', returnedAt: null, status: 'PENDING',
     }])
     const client = new QueryClient()
-    render(<QueryClientProvider client={client}><MemoryRouter><StaffUsageDashboardPage /></MemoryRouter></QueryClientProvider>)
+    render(<QueryClientProvider client={client}><MemoryRouter><UsageRecords tabs={null} /></MemoryRouter></QueryClientProvider>)
     const button = await screen.findByRole('button', { name: choice })
     expect(button.closest('td')?.cellIndex).toBe(8)
     fireEvent.click(button)
@@ -47,7 +48,7 @@ describe('StaffUsageDashboardPage layout', () => {
   })
   it('exports a report with the current filters and all matching columns', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const { container } = render(<QueryClientProvider client={client}><MemoryRouter><StaffUsageDashboardPage /></MemoryRouter></QueryClientProvider>)
+    const { container } = render(<QueryClientProvider client={client}><MemoryRouter><UsageRecords tabs={null} /></MemoryRouter></QueryClientProvider>)
     await screen.findByText('รายการบันทึก')
     fireEvent.change(screen.getByLabelText('ตั้งแต่วันที่'), { target: { value: '2026-11-13' } })
     const exportForm = container.querySelector('#usage-report-export')
@@ -70,41 +71,16 @@ describe('StaffUsageDashboardPage layout', () => {
     print.mockRestore()
   })
 
-  it('places the room and user insights above the full-width record table', async () => {
+  it('keeps the filters above a paged record table and repeats the date range in พ.ศ.', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const { container } = render(<QueryClientProvider client={client}><MemoryRouter><StaffUsageDashboardPage /></MemoryRouter></QueryClientProvider>)
+    const { container } = render(<QueryClientProvider client={client}><MemoryRouter><UsageRecords tabs={null} /></MemoryRouter></QueryClientProvider>)
     await screen.findByText('รายการบันทึก')
-    const body = container.querySelector('.usage-dashboard-body')
-    expect(body).not.toBeNull()
-    expect(body?.lastElementChild).toHaveClass('usage-records-panel')
-    const aside = body?.firstElementChild
-    expect(aside).toHaveClass('usage-dashboard-insights')
-    await waitFor(() => expect(aside?.querySelector('.usage-rooms')).not.toBeNull())
-    expect(aside?.querySelector('.usage-ranking')).not.toBeNull()
-    expect(container.querySelectorAll('.usage-summary-card')).toHaveLength(3)
-    expect(container.querySelector('.usage-records-panel')).toHaveTextContent('แสดง 10 รายการ')
-    expect(container.querySelector('.staff-page-header')).toBeNull()
-    const filters = body?.children[1]
-    expect(filters).toHaveClass('usage-filterbar-compact')
-    expect(filters).not.toHaveClass('staff-toolbar')
-    expect(filters?.nextElementSibling).toHaveClass('usage-records-panel')
     expect(container.querySelectorAll('.usage-filter-control')).toHaveLength(5)
-    fireEvent.click(screen.getByRole('button', { name: 'ประเภทห้อง ทุกประเภท' }))
-    expect(screen.getByRole('listbox', { name: 'ตัวเลือกประเภทห้อง' }).closest('.usage-filter-control')).not.toBeNull()
-    expect(container.querySelector('.usage-rooms .usage-card-header')).toHaveTextContent('รวม 1 ครั้ง')
-    expect(container.querySelector('.usage-ranking .usage-card-header')).toHaveTextContent('Top 5')
+    expect(container.querySelector('.staff-thai-range')).toBeNull()
     fireEvent.change(screen.getByLabelText('ตั้งแต่วันที่'), { target: { value: '2026-11-13' } })
-    expect(screen.getByRole('link', { name: 'จำนวนครั้งการใช้งานรายห้อง' })).toHaveAttribute('href', '/staff/reports?view=rooms&from=2026-11-13')
-    expect(screen.getByRole('link', { name: 'สถิติผู้ใช้สูงสุด' })).toHaveAttribute('href', '/staff/reports?view=users&from=2026-11-13')
-    expect(container.querySelector('.usage-ranking-avatar')).toHaveTextContent('ผู')
-    expect(container.querySelector('.usage-records-card')).not.toBeNull()
-    expect(container.querySelector('.usage-records-card .usage-table-scroll')).not.toBeNull()
-    expect(screen.getByRole('cell', { name: 'S2407' })).toHaveTextContent(/^S2407$/)
+    expect(container.querySelector('.staff-thai-range')).toHaveTextContent('ตั้งแต่ 13/11/2569')
     expect(screen.getAllByRole('columnheader')).toHaveLength(9)
-    expect(screen.queryByRole('columnheader', { name: 'ประเภท' })).not.toBeInTheDocument()
-    expect(container.querySelector('.usage-purpose')).toHaveAttribute('tabindex', '0')
     expect(container.querySelector('.usage-records-footer')).toHaveTextContent('แสดง 1–1 จาก 1 รายการ')
-    expect(screen.getByRole('button', { name: 'หน้า 1' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('combines room and status filters and confirms overdue returns beyond the date filter', async () => {
@@ -120,15 +96,17 @@ describe('StaffUsageDashboardPage layout', () => {
     ])
     vi.mocked(confirmOverdueRoomKeyReturns).mockResolvedValue(2)
     const client = new QueryClient()
-    render(<QueryClientProvider client={client}><MemoryRouter><StaffUsageDashboardPage /></MemoryRouter></QueryClientProvider>)
+    render(<QueryClientProvider client={client}><MemoryRouter><UsageRecords tabs={null} /></MemoryRouter></QueryClientProvider>)
     fireEvent.click(await screen.findByRole('button', { name: 'ห้อง ทุกห้อง' }))
     fireEvent.click(screen.getByRole('option', { name: /^S2407$/ }))
     fireEvent.click(screen.getByRole('button', { name: 'สถานะห้อง ทุกสถานะ' }))
     fireEvent.click(screen.getByRole('option', { name: 'เกินกำหนด' }))
     fireEvent.change(screen.getByLabelText('ตั้งแต่วันที่'), { target: { value: '2020-11-13' } })
-    fireEvent.click(screen.getByRole('button', { name: 'ยืนยันรับกุญแจ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'รับคืนกุญแจ' }))
     const dialog = within(screen.getByRole('dialog'))
-    expect(dialog.getByText(/S2407/)).toBeInTheDocument()
+    expect(dialog.getByRole('heading', { name: 'รับคืนกุญแจ ห้อง S2407' })).toBeInTheDocument()
+    expect(dialog.getByText('ผู้ถือกุญแจ').nextElementSibling).toHaveTextContent('ผู้ใช้')
+    expect(dialog.getByText('กำหนดคืน').nextElementSibling).toHaveTextContent('2563')
     expect(await dialog.findByText(/2 รายการ/)).toBeInTheDocument()
     expect(confirmOverdueRoomKeyReturns).toHaveBeenCalledExactlyOnceWith({ roomId: 'room-1', count: null })
     fireEvent.click(dialog.getByRole('button', { name: 'ยืนยันว่าได้รับกุญแจ' }))

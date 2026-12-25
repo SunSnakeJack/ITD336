@@ -14,8 +14,8 @@
 .key-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .key-board-cabinets { min-width: 0; display: grid; gap: 16px; }
 .key-board-cabinets .key-room-group {
-  margin: 0 !important; padding: 16px; border: 6px solid #aeb3c6; border-radius: 22px;
-  background: linear-gradient(#eef0f6, #c9cddb); box-shadow: 0 12px 28px rgb(19 18 74 / 22%);
+  margin: 0 !important; padding: 16px; border: 6px solid #ced1dd; border-radius: 22px;
+  background: #f1f2f7;
 }
 .key-board-cabinets .key-room-group > h2 { margin: 0 0 14px; padding: 0; border: 0; font-size: 17px; color: var(--color-text); }
 

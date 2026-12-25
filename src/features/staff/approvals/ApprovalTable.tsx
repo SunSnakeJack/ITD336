@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { StaffIcon } from '../components/StaffIcon'
 import { StatusBadge } from '../components/StaffPage'
 import { StaffMeetingDecisionButtons } from '../components/StaffMeetingDecisionButtons'
 import { staffUsageStatus } from '../reporting/staff-usage.utils'
@@ -49,7 +50,7 @@ export function ApprovalTable({ box, data, now, actions, onReturn }: {
       {box === 'overdue' && data.overdue.map(room => <tr key={room.roomId}>
         <td><strong>{room.roomCode}</strong></td><td>{room.count} รายการ</td><td>{room.users.join(', ')}</td>
         <td>{day.format(new Date(room.oldestEndsAt))}<small>{clock.format(new Date(room.oldestEndsAt))} น.</small></td>
-        <td><button type="button" className="approval-return" onClick={() => onReturn(room)}>ยืนยันรับกุญแจ</button></td></tr>)}
+        <td><button type="button" className="approval-return" onClick={() => onReturn(room)}><StaffIcon name="key" /> รับคืนกุญแจ</button></td></tr>)}
     </tbody>
   </table></div>
 }

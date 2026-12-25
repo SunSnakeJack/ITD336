@@ -36,9 +36,9 @@ export function MeetingRoomPicker({ identity, authLoading, }: {
         {meetingRooms.map(room => {
           const content = <>
             <img src={room.imageUrl || defaultRoomImage} alt="" loading="lazy" />
-            <strong>{room.code}</strong>
+            <b className="meeting-room-title"><strong>{room.code}</strong>
+              <em data-open={room.active}>{room.active ? 'เปิดให้บริการ' : 'ปิดให้บริการ'}</em></b>
             <small>{[room.capacity > 0 ? `${room.capacity} ที่นั่ง` : '', ...(room.equipment ?? [])].filter(Boolean).join(' · ')}</small>
-            <em data-open={room.active}>{room.active ? 'เปิดให้บริการ' : 'ปิดให้บริการ'}</em>
             <span>{!room.active ? 'ปิดให้บริการ' : !identity ? 'เข้าสู่ระบบ'
               : canBook ? 'ดูรายละเอียด' : 'ไม่มีสิทธิ์จอง'}</span>
           </>

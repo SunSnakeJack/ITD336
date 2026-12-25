@@ -26,6 +26,8 @@ import { clockOptions } from '../utils/key-catalog-time'
 import '../../../shared/components/FlowPage.css'
 import '../../../shared/components/FlowActions.css'
 import '../components/KeyFlow.css'
+import { KeyRoomAside } from '../components/KeyRoomAside'
+import { keyDuration } from '../utils/key-duration'
 import { KeyRequestSummaryCard } from '../components/KeyRequestSummaryCard'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { rememberPublicMenu } from '../../public/public-navigation-memory'
@@ -144,7 +146,11 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
   const selectionUnavailable = Boolean(events.isSuccess && (
     (selectedStart && !startTime) || (selectedEnd && !endTime)
   ))
-  if (result) return <KeyRequestSuccess catalogPath={keyCatalogPath(room.requiresSsoForKeyRequest)} requestCode={result.request_code} status={result.status} roomCode={room.code} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} />
+  const roomFacts: Array<[string, string]> = [['ประเภทห้อง', thaiRoomType(room.roomTypeName)], ['อุปกรณ์', room.equipment?.join(' · ') || 'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม']]
+  const aside = (rows: Array<[string, string]>) => <KeyRoomAside roomCode={room.code} imageUrl={room.imageUrl} rows={rows} />
+  const length = startTime && endTime ? keyDuration(startTime, endTime) : ''
+
+  if (result) return <KeyRequestSuccess aside={aside([...roomFacts, ['วันที่ · ระยะเวลา', `${formatThaiDate(date)} · ${length}`]])} catalogPath={keyCatalogPath(room.requiresSsoForKeyRequest)} requestCode={result.request_code} status={result.status} roomCode={room.code} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} />
 
   const requestInput = {
     roomId, requesterName, requesterEmail, purposeType: purposeType ?? 'OTHER', purpose: effectivePurpose,
@@ -170,7 +176,7 @@ export function KeyRequestFormPage({ identity, authLoading }: { identity: AuthId
     save.mutate(requestInput)
   }
 
-  if (reviewing) return <KeyRequestReview roomCode={room.code} requesterName={requesterName} requesterEmail={requesterEmail} requesterStatus={ROLE_LABELS[displayRole]} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} courseCode={courseRequired ? courseCode.trim() : undefined} lecturerName={courseRequired && requesterType === 'STUDENT' ? selectedReference?.lecturerName : undefined} submitting={save.isPending || events.isFetching || rooms.isFetching} error={save.error?.message} onBack={() => setReviewing(false)} onConfirm={() => void confirm()} />
+  if (reviewing) return <KeyRequestReview aside={aside([...roomFacts, ['ระยะเวลา · การอนุมัติ', `${length} · ${room.requiresSsoForKeyRequest ? 'ต้องรออนุมัติ' : 'ไม่ต้องรออนุมัติ'}`], ['รับกุญแจที่', 'สำนักงานคณะ']])} roomCode={room.code} requesterName={requesterName} requesterEmail={requesterEmail} requesterStatus={ROLE_LABELS[displayRole]} date={date} startTime={startTime} endTime={endTime} purpose={effectivePurpose} courseCode={courseRequired ? courseCode.trim() : undefined} lecturerName={courseRequired && requesterType === 'STUDENT' ? selectedReference?.lecturerName : undefined} submitting={save.isPending || events.isFetching || rooms.isFetching} error={save.error?.message} onBack={() => setReviewing(false)} onConfirm={() => void confirm()} />
 
   const submit = (event: FormEvent) => {
     event.preventDefault()

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { RequestStepper } from '../../../shared/components/RequestStepper'
 import { formatThaiDate } from '../utils/format-thai-date'
 import '../../../shared/components/FlowPage.css'
@@ -16,6 +17,7 @@ interface KeyRequestReviewProps {
   courseCode?: string
   lecturerName?: string
   submitting: boolean
+  aside?: ReactNode
   error?: string
   onBack: () => void
   onConfirm: () => void
@@ -43,6 +45,7 @@ export function KeyRequestReview(props: KeyRequestReviewProps) {
         </button>
       </div>
       {error && <p className="panel-error" role="alert">{error}</p>}
+      {props.aside}
     </section>
   )
 }

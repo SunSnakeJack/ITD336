@@ -139,6 +139,6 @@
 .staff-test-password{display:flex;gap:.4rem}
 .staff-add-user-dialog .staff-test-password input{flex:1;min-width:0}
 .staff-test-password button{background:#fff;border:1px solid var(--staff-border);border-radius:8px;min-width:4.5rem}
-.staff-test-weak{color:#9a3412;font-size:.8rem}
-.staff-test-note{background:#fff3d6;border-radius:8px;font-size:.8rem;padding:.65rem .8rem}
+
+.staff-test-note{color:#64748b;font-size:.75rem;margin:0}
 .staff-test-result{display:grid;gap:.3rem;margin:1rem 0;overflow-wrap:anywhere}

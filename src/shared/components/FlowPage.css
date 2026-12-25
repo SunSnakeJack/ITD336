@@ -54,6 +54,7 @@
 .student-shell .flow-page .flow-choice {
   display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-navy); font-size: 15px; font-weight: 400; cursor: pointer;
 }
+.student-shell .flow-page .flow-choice + .flow-choice { margin-top: -10px; }
 .student-shell .flow-page .flow-choice input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: 0 0 20px; accent-color: var(--color-navy); }
 .flow-nested { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-card); }
 .student-shell .flow-page .flow-nested .app-select-field { display: grid; gap: 6px; }
@@ -83,12 +84,20 @@
     display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 20px; align-content: start;
   }
   .flow-page:has(> .flow-summary) > * { grid-column: 1; }
-  .flow-page > .flow-summary { display: grid; grid-column: 2; grid-row: 2 / span 4; align-self: start; position: sticky; top: 16px; }
+  .student-shell .flow-page > .flow-summary { display: grid; gap: 20px; grid-column: 2; grid-row: 2 / span 6; align-self: start; position: sticky; top: 16px; }
   .flow-summary p { margin: 0; color: var(--color-navy); }
+  .flow-summary-head { display: grid; gap: 4px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
+  .flow-summary-head strong { color: var(--color-navy); }
   .flow-summary .flow-summary-time { font-size: 22px; font-weight: 700; }
-  .flow-summary dl { display: grid; gap: 4px; margin: 0; }
-  .flow-summary dt { margin-top: 8px; color: var(--color-text-muted); font-size: 13px; }
+  .flow-summary .flow-summary-note { color: var(--color-text-muted); font-size: 13px; }
+  .flow-summary dl { display: grid; gap: 8px; margin: 0; }
+  .flow-summary dl > div { display: grid; gap: 4px; }
+  .flow-summary dt { color: var(--color-text-muted); font-size: 13px; }
   .flow-summary dd { margin: 0; color: var(--color-navy); overflow-wrap: anywhere; }
+  .flow-summary img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-control); }
+  .student-shell .flow-page > .flow-summary { text-align: left; }
+  .flow-summary dl > div { justify-items: start; }
+  .flow-room-aside { gap: 12px !important; }
 }
 
 .lecturer-combobox .app-select-options button[data-highlighted="true"] { background: #eaf1ff; }

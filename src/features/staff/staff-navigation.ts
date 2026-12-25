@@ -29,7 +29,7 @@ export function getStaffNavigationItem(pathname: string) {
 
 const staffRoutePermissions: Record<string, readonly string[]> = {
   'usage-dashboard': ['REPORT_READ', 'ROOM_MANAGE'], dashboard: ['REPORT_READ', 'ROOM_MANAGE'],
-  reports: ['REPORT_READ'], history: ['REPORT_READ'], logs: ['AUDIT_READ'], users: ['USER_MANAGE'],
+  reports: ['REPORT_READ', 'ROOM_MANAGE'], history: ['REPORT_READ'], logs: ['AUDIT_READ'], users: ['USER_MANAGE'],
   rooms: ['ROOM_MANAGE'], approvals: ['KEY_MANAGE', 'BOOKING_APPROVE'], 'meeting-rooms': ['ROOM_MANAGE'], 'key-requests': ['KEY_MANAGE', 'BOOKING_APPROVE'],
   settings: ['SETTINGS_MANAGE'], 'display-settings': ['SETTINGS_MANAGE'], 'additional-settings': ['SETTINGS_MANAGE'],
 }
