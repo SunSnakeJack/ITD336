@@ -26,27 +26,29 @@
 .staff-topbar-add{align-items:center;background:#2d58d6;border-color:#2d58d6;color:#fff;display:flex;font-weight:800;text-decoration:none}
 .staff-brand .staff-brand-logo{background:#fff;border-radius:7px;flex-shrink:0;height:42px;object-fit:contain;padding:4px;width:68px}.staff-export-action{align-items:center;display:inline-flex;gap:.4rem}.staff-sidebar nav svg{display:block}
 
-/* Staff-only gold theme. Status badges retain their semantic colors. */
+/* Staff theme (Figma page 06): navy menu, yellow selection, neutral page. Status badges keep their colours. */
 .staff-shell {
-  --staff-bg: var(--theme-surface);
-  --staff-border: var(--theme-border);
+  --staff-bg: #f4f3f8;
+  --staff-border: #e2e2ee;
   --staff-yellow: var(--theme-yellow-primary);
-  --staff-blue: #785408;
-  --staff-muted: #6e5c32;
-  --staff-ink: #2b230f;
-  --staff-selected: var(--theme-yellow-selected);
+  --staff-blue: var(--color-navy);
+  --staff-muted: #5f5f80;
+  --staff-ink: var(--color-navy);
+  --staff-selected: #fff1cc;
+  background: var(--staff-bg);
   color: var(--staff-ink);
 }
-.staff-shell .staff-sidebar { background: var(--theme-yellow-soft); color: var(--staff-ink); }
-.staff-shell .staff-brand, .staff-shell .staff-sidebar-account { border-color: var(--staff-border); }
+.staff-shell .staff-sidebar { background: var(--color-navy); color: #fff; }
+.staff-shell .staff-brand, .staff-shell .staff-sidebar-account { border-color: #ffffff26; }
 .staff-shell .staff-nav-label, .staff-shell .staff-brand small,
-.staff-shell .staff-sidebar-foot em { color: var(--staff-muted); }
-.staff-shell .staff-sidebar nav a, .staff-shell .staff-sidebar-foot,
-.staff-shell .staff-drawer-close { color: var(--staff-ink); }
-.staff-shell .staff-sidebar nav a:hover, .staff-shell .staff-sidebar nav a.active { background: var(--staff-selected); }
-.staff-shell .staff-sidebar-avatar { background: #785408; }
-.staff-shell .staff-topbar { background: var(--theme-yellow-subtle); color: var(--staff-ink); border-color: var(--staff-border); }
-.staff-shell .staff-topbar-title small { color: #503708; }
+.staff-shell .staff-sidebar-foot em { color: #b9b9dd; }
+.staff-shell .staff-sidebar nav a, .staff-shell .staff-sidebar-foot { color: #fff; }
+.staff-shell .staff-drawer-close { color: #fff; }
+.staff-shell .staff-sidebar nav a:hover { background: #ffffff1a; }
+.staff-shell .staff-sidebar nav a.active { background: var(--staff-yellow); color: var(--color-navy); }
+.staff-shell .staff-sidebar-avatar { background: #3a3a7a; }
+.staff-shell .staff-topbar { background: var(--staff-bg); color: var(--staff-ink); border-color: var(--staff-border); }
+.staff-shell .staff-topbar-title small { color: var(--staff-muted); }
 .staff-shell .staff-topbar-export, .staff-shell .staff-menu-button {
   background: #fff1bf; border-color: #aa7912; color: var(--staff-ink);
 }
@@ -54,7 +56,7 @@
   background: var(--staff-yellow); border-color: #b3861b; color: var(--staff-ink);
 }
 .staff-shell .staff-topbar-export:hover, .staff-shell .staff-button:not(.secondary):hover { background: var(--staff-selected); }
-.staff-shell .staff-table th { background: var(--theme-yellow-subtle); color: #5c491f; }
+.staff-shell .staff-table th { background: #eeeef5; color: var(--staff-muted); }
 .staff-shell .usage-summary-card { border-top-color: var(--staff-yellow); }
 .staff-shell .usage-summary-card strong, .staff-shell .usage-ranking li>b { color: var(--staff-blue); }
 .staff-shell .usage-rooms i span { background: linear-gradient(90deg,#a56f0b,#e1af2b); }
