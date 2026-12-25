@@ -132,3 +132,14 @@
 .staff-edit-user-fields input[readonly]{background:#f4f6fa;color:var(--staff-muted)}
 .staff-edit-user-dialog .staff-role-options{grid-template-columns:1fr 1fr}
 @media(max-width:760px){.staff-edit-user-fields,.staff-edit-user-dialog .staff-role-options{grid-template-columns:1fr}.staff-edit-user-fields .wide{grid-column:auto}}
+
+.staff-add-user-tabs{background:#eceef6;border-radius:10px;display:grid;gap:4px;grid-template-columns:1fr 1fr;margin-top:.8rem;padding:4px}
+.staff-add-user-tabs button{background:transparent;border:0;border-radius:8px;color:#45516a;font:inherit;min-height:36px}
+.staff-add-user-tabs button[aria-selected="true"]{background:#fff;color:var(--color-navy);font-weight:700}
+.staff-add-user-dialog .staff-test-fields{grid-template-columns:1fr}
+.staff-test-password{display:flex;gap:.4rem}
+.staff-add-user-dialog .staff-test-password input{flex:1;min-width:0}
+.staff-test-password button{background:#fff;border:1px solid var(--staff-border);border-radius:8px;min-width:4.5rem}
+.staff-test-weak{color:#9a3412;font-size:.8rem}
+.staff-test-note{background:#fff3d6;border-radius:8px;font-size:.8rem;padding:.65rem .8rem}
+.staff-test-result{display:grid;gap:.3rem;margin:1rem 0;overflow-wrap:anywhere}
