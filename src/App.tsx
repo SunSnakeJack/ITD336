@@ -37,6 +37,7 @@ import { StaffLabHistoryPage, StaffMeetingHistoryPage } from "./features/staff/p
 import { StaffLabDashboardPage, StaffMeetingDashboardPage } from "./features/staff/pages/StaffDashboardPages";
 import { StaffLabReportPage, StaffMeetingReportPage, StaffReportsPage } from "./features/staff/pages/StaffReportPages";
 import { StaffUsageDashboardPage } from "./features/staff/pages/StaffUsageDashboardPage";
+import { StaffApprovalsPage } from "./features/staff/approvals/StaffApprovalsPage";
 import { StaffAuditLogsPage } from "./features/staff/pages/StaffAuditLogsPage";
 import { StaffRoleSettingsPage } from "./features/staff/pages/StaffRoleSettingsPage";
 
@@ -192,6 +193,7 @@ export function App() {
         }
       >
         <Route index element={<p>บัญชีนี้ยังไม่มีสิทธิ์ใช้งานเมนูเจ้าหน้าที่</p>} />
+        <Route path="approvals" element={<StaffApprovalsPage />} />
         <Route path="rooms" element={<StaffRoomsPage />} />
         <Route path="rooms/new" element={<StaffRoomFormPage />} />
         <Route path="rooms/:roomId/edit" element={<StaffRoomFormPage />} />

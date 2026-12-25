@@ -16,9 +16,7 @@ import{decideStaffKeyRequest,getStaffKeyRequests,staffKeyRequestQueryKey,type St
 import { StaffMeetingDecisionButtons } from '../components/StaffMeetingDecisionButtons'
 import{StatusBadge}from'../components/StaffPage'
 
-import { confirmOverdueRoomKeyReturns } from '../reporting/staff-usage.service'
-import { StaffRoomReturnDialog } from '../components/StaffRoomReturnDialog'
-import { keyLoanKeys } from '../../keys/key.queries'
+import { useOverdueRoomReturn } from '../reporting/useOverdueRoomReturn'
 
 const statusLabels: Record<string, string> = { ...usageStatusLabels, PENDING: usageStatusLabels.PENDING_APPROVAL }
 const dateFormat=new Intl.DateTimeFormat('th-TH-u-nu-latn',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Bangkok'})
@@ -35,39 +33,16 @@ export function StaffUsageDashboardPage(){
  const decide=useMutation({mutationFn:decideStaffKeyRequest,onSuccess:async()=>{await Promise.all([client.invalidateQueries({queryKey:staffKeyRequestQueryKey}),client.invalidateQueries({queryKey:staffUsageQueryKey})]);setAction(null)}})
  const rows=query.data??emptyRows,rooms=useMemo(()=>[...new Map(rows.filter(row=>!category||row.roomCategory===category).map(row=>[row.roomId,{id:row.roomId,code:row.roomCode,name:row.roomName}])).values()].sort((a,b)=>a.code.localeCompare(b.code)),[rows,category])
 
- const [returnRoom, setReturnRoom] = useState<{ id: string; code: string } | null>(null)
- const [returnMessage, setReturnMessage] = useState('')
+ const overdueReturn = useOverdueRoomReturn()
  const [now, setNow] = useState(Date.now)
  useEffect(() => {
   const timer = window.setInterval(() => setNow(Date.now()), 1000)
   return () => window.clearInterval(timer)
  }, [])
- const returnPreview = useQuery({
-  queryKey: [...staffUsageQueryKey, 'overdue-return-preview', returnRoom?.id],
-  queryFn: () => confirmOverdueRoomKeyReturns({ roomId: returnRoom?.id ?? '', count: null }),
-  enabled: returnRoom !== null,
-  refetchOnWindowFocus: false,
-  retry: false,
- })
- const returns = useMutation({
-  mutationFn: confirmOverdueRoomKeyReturns,
-  onSuccess: async count => {
-   await Promise.all([staffUsageQueryKey, staffKeyRequestQueryKey, keyLoanKeys.all].map(queryKey => client.invalidateQueries({ queryKey })))
-   setReturnRoom(null)
-   setReturnMessage(count ? `บันทึกคืนกุญแจแล้ว ${count} รายการ` : 'ไม่มีรายการเกินกำหนดที่ต้องอัปเดตแล้ว')
-  },
-  onError: () => client.invalidateQueries({ queryKey: staffUsageQueryKey }),
- })
  const requestById = useMemo(() => new Map(requests.data?.map(request => [request.id, request])), [requests.data])
  const effectiveRows = useMemo(() => applyRequestStatuses(rows, requestById), [rows, requestById])
  const filtered = useMemo(() => filterUsageRows(effectiveRows, { category, roomId, from, to, status, now }), [effectiveRows, category, roomId, from, to, status, now])
  const users = useMemo(() => topUsers(filtered), [filtered])
- const openReturn = (row: StaffUsageRow) => {
-  returns.reset()
-  setReturnMessage('')
-  client.removeQueries({ queryKey: [...staffUsageQueryKey, 'overdue-return-preview', row.roomId] })
-  setReturnRoom({ id: row.roomId, code: row.roomCode })
- }
  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),safePage=Math.min(page,pageCount),visible=filtered.slice((safePage-1)*pageSize,safePage*pageSize)
  const reportDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'long', timeZone: 'Asia/Bangkok' })
  const formatFilterDate = (value: string) => reportDate.format(new Date(value + 'T00:00:00+07:00'))
@@ -93,12 +68,10 @@ export function StaffUsageDashboardPage(){
    <div className="staff-grid staff-grid-3"><article className="staff-card staff-stat usage-summary-card usage-summary-blue"><small>รายการตามตัวกรอง</small><strong>{filtered.length.toLocaleString('th-TH')}</strong><span>ครั้ง</span></article><article className="staff-card staff-stat usage-summary-card usage-summary-teal"><small>ห้องที่ถูกใช้งาน</small><strong>{new Set(filtered.map(row=>row.roomId)).size}</strong><span>ห้อง</span></article><article className="staff-card staff-stat usage-summary-card usage-summary-amber"><small>ผู้ใช้สูงสุด</small><strong className="usage-top-name">{users[0]?.[0]??'—'}</strong><span>{users[0]?.[1]??0} ครั้ง</span></article></div>
    <div className="usage-dashboard-body"><UsageInsights rows={filtered} filters={{ category, roomId, from, to, status }} />
     <div className="usage-filterbar usage-filterbar-compact usage-no-print"><div className="usage-filter-control"><SelectField<''|UsageCategory> label="ประเภทห้อง" value={category} placeholder="ทุกประเภท" options={[{value:'',label:'ทุกประเภท'},...Object.entries(categoryLabels).map(([value,label])=>({value:value as UsageCategory,label}))]} onChange={category=>updateView({ category, roomId: '', page: 1 })}/></div><div className="usage-filter-control"><SelectField<string> label="ห้อง" value={roomId} placeholder="ทุกห้อง" options={[{value:'',label:'ทุกห้อง'},...rooms.map(room=>({value:room.id,label:room.code}))]} onChange={roomId=>updateView({ roomId, page: 1 })}/></div><div className="usage-filter-control"><SelectField<string> label="สถานะห้อง" value={status} placeholder="ทุกสถานะ" options={[{value:'',label:'ทุกสถานะ'},...Object.entries(usageStatusLabels).map(([value,label])=>({value,label}))]} onChange={status=>updateView({ status, page: 1 })}/></div><div className="staff-field usage-filter-control"><label htmlFor="usage-from">ตั้งแต่วันที่</label><input id="usage-from" type="date" value={from} onChange={event=>updateView({ from: event.target.value, page: 1 })}/></div><div className="staff-field usage-filter-control"><label htmlFor="usage-to">ถึงวันที่</label><input id="usage-to" type="date" value={to} onChange={event=>updateView({ to: event.target.value, page: 1 })}/></div></div>
-    <section className="staff-section usage-records-panel usage-records-card"><div className="staff-section-head"><div><h3>รายการบันทึก</h3><small>หน้า {safePage} / {pageCount} · แสดง {pageSize} รายการ</small></div><div className="usage-page-size usage-no-print"><SelectField<'10'|'20'> label="แสดง" value={String(pageSize) as '10'|'20'} placeholder="จำนวนรายการ" options={[{value:'10',label:'10 รายการ'},{value:'20',label:'20 รายการ'}]} onChange={value=>updateView({ pageSize: Number(value), page: 1 })}/></div></div>{returnMessage && <p role="status" className="usage-return-message">{returnMessage}</p>}<UsageTable rows={visible} now={now} onReturn={openReturn} offset={(safePage-1)*pageSize} requests={requestById} onSelect={(item,decision)=>setAction({item,decision})}/><footer className="usage-records-footer usage-no-print"><span>แสดง {visible.length?(safePage-1)*pageSize+1:0}–{(safePage-1)*pageSize+visible.length} จาก {filtered.length} รายการ</span><nav className="usage-pagination" aria-label="หน้ารายการ"><button aria-label="หน้าก่อนหน้า" disabled={safePage===1} onClick={()=>updateView({ page: safePage - 1 })}>←</button>{Array.from({length:pageCount},(_,index)=>index+1).map(number=><button key={number} aria-label={`หน้า ${number}`} aria-current={number===safePage?'page':undefined} className={number===safePage?'active':''} onClick={()=>updateView({ page: number })}>{number}</button>)}<button aria-label="หน้าถัดไป" disabled={safePage===pageCount} onClick={()=>updateView({ page: safePage + 1 })}>→</button></nav></footer></section></div>
+    <section className="staff-section usage-records-panel usage-records-card"><div className="staff-section-head"><div><h3>รายการบันทึก</h3><small>หน้า {safePage} / {pageCount} · แสดง {pageSize} รายการ</small></div><div className="usage-page-size usage-no-print"><SelectField<'10'|'20'> label="แสดง" value={String(pageSize) as '10'|'20'} placeholder="จำนวนรายการ" options={[{value:'10',label:'10 รายการ'},{value:'20',label:'20 รายการ'}]} onChange={value=>updateView({ pageSize: Number(value), page: 1 })}/></div></div>{overdueReturn.message && <p role="status" className="usage-return-message">{overdueReturn.message}</p>}<UsageTable rows={visible} now={now} onReturn={row => overdueReturn.open({ id: row.roomId, code: row.roomCode })} offset={(safePage-1)*pageSize} requests={requestById} onSelect={(item,decision)=>setAction({item,decision})}/><footer className="usage-records-footer usage-no-print"><span>แสดง {visible.length?(safePage-1)*pageSize+1:0}–{(safePage-1)*pageSize+visible.length} จาก {filtered.length} รายการ</span><nav className="usage-pagination" aria-label="หน้ารายการ"><button aria-label="หน้าก่อนหน้า" disabled={safePage===1} onClick={()=>updateView({ page: safePage - 1 })}>←</button>{Array.from({length:pageCount},(_,index)=>index+1).map(number=><button key={number} aria-label={`หน้า ${number}`} aria-current={number===safePage?'page':undefined} className={number===safePage?'active':''} onClick={()=>updateView({ page: number })}>{number}</button>)}<button aria-label="หน้าถัดไป" disabled={safePage===pageCount} onClick={()=>updateView({ page: safePage + 1 })}>→</button></nav></footer></section></div>
   </></StaffQueryState>
   {action&&<StaffRoomDecisionDialog requestCode={action.item.requestCode} roomCode={action.item.roomCode} decision={action.decision} pending={decide.isPending} error={decide.error?.message} onClose={()=>setAction(null)} onConfirm={reason=>decide.mutate({id:action.item.id,decision:action.decision,reason})}/>}
-  {returnRoom && <StaffRoomReturnDialog roomCode={returnRoom.code} count={returnPreview.data} loading={returnPreview.isFetching} pending={returns.isPending}
-   error={returns.error?.message ?? returnPreview.error?.message} onClose={() => setReturnRoom(null)}
-   onConfirm={() => { if (returnPreview.data) returns.mutate({ roomId: returnRoom.id, count: returnPreview.data }) }} />}
+  {overdueReturn.dialog}
  </StaffPage>
 }
 

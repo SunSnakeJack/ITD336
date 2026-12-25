@@ -1,0 +1,17 @@
+.approval-boxes { display: grid; gap: .75rem; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: .9rem; }
+.approval-boxes button { --box: #a87500; background: #fff; border: 1px solid transparent; border-radius: 12px; cursor: pointer; display: grid; font: inherit; gap: .2rem; justify-items: center; padding: .8rem .6rem; }
+.approval-boxes button::after { background: var(--box); content: ""; height: 3px; width: 100%; }
+.approval-boxes strong { color: var(--color-navy); font-size: 1.6rem; line-height: 1.1; }
+.approval-boxes span { color: var(--color-navy); font-size: .85rem; font-weight: 700; }
+.approval-boxes [data-box="meetings"] { --box: #2d58d6; }
+.approval-boxes [data-box="holding"] { --box: #64748b; }
+.approval-boxes [data-box="overdue"] { --box: #b42318; }
+.approval-boxes [data-box="returned"] { --box: #15803d; }
+.approval-boxes button[aria-pressed="true"] { background: color-mix(in srgb, var(--box) 10%, #fff); border-color: var(--color-navy); }
+.approval-panel { background: #fff; border: 1px solid var(--staff-border); border-radius: 14px; padding: .8rem; }
+.approval-panel h2 { color: var(--color-navy); font-size: 1rem; margin: 0 0 .6rem; }
+.approval-panel .staff-table-wrap { border: 0; }
+.approval-panel td small { color: var(--staff-muted); display: block; }
+.approval-empty { color: var(--staff-muted); margin: 1.5rem 0; text-align: center; }
+.approval-return { background: #15803d; border: 0; border-radius: 7px; color: #fff; min-height: 36px; padding: .4rem .7rem; }
+@media (max-width: 900px) { .approval-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

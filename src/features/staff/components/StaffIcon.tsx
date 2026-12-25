@@ -12,6 +12,7 @@ const paths = {
   pdf: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M12 11v7 M9 15l3 3 3-3',
   print: 'M6 9V3h12v6 M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2 M6 14h12v7H6z M6 12h.01',
   close: 'M6 6l12 12 M18 6L6 18',
+  approve: 'M21 12a9 9 0 1 1-5-8 M8 11l3 3 9-9',
 }
 
 export type StaffIconName = keyof typeof paths
