@@ -96,22 +96,16 @@ describe('Authentication entry point', () => {
     return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></QueryClientProvider>)
   }
 
-  it('combines the meeting picker and bottom navigation on large tablets', async () => {
-    vi.stubGlobal('matchMedia', (media: string) => ({ matches: media.includes('1024px') }))
-    try {
-      vi.mocked(supabase.rpc).mockImplementation((async (name: string) => ({
-        data: name === 'get_public_room_catalog' ? [{ id: 'meeting-1', code: 'MEETING-ROOM', active: true, usage_scope: 'MEETING' }] : [],
-        error: null,
-      })) as never)
-      renderPath('/keys', 'both')
-      const booking = await screen.findByRole('region', { name: 'การจองห้องประชุม' })
-      expect(within(booking).getByRole('button', { name: /MEETING-ROOM.*เข้าสู่ระบบ/ })).toBeInTheDocument()
-      const navigation = screen.getByRole('navigation', { name: 'เมนูหลัก' })
-      expect(within(navigation).getByRole('link', { name: 'เบิกกุญแจและจองห้อง' })).toHaveAttribute('href', '/keys')
-      expect(within(navigation).queryByRole('link', { name: 'จองห้อง' })).not.toBeInTheDocument()
-    } finally {
-      vi.unstubAllGlobals()
-    }
+  it('sends old links to the meeting section to the meeting page', async () => {
+    vi.mocked(supabase.rpc).mockImplementation((async (name: string) => ({
+      data: name === 'get_public_room_catalog' ? [{ id: 'meeting-1', code: 'MEETING-ROOM', active: true, usage_scope: 'MEETING' }] : [],
+      error: null,
+    })) as never)
+    renderPath('/keys?section=meeting', 'both')
+    expect(await screen.findByRole('heading', { name: 'จองห้องประชุม' })).toBeInTheDocument()
+    const navigation = screen.getByRole('navigation', { name: 'เมนูหลัก' })
+    expect(within(navigation).getAllByRole('link')).toHaveLength(4)
+    expect(within(navigation).getByRole('link', { name: 'จองห้อง' })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each([
