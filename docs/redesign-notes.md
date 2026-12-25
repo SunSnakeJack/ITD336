@@ -189,3 +189,20 @@ Figma หน้า 04 แก้แล้วใน section 30:217, 31:425, 100:20
 
 ## สถานะดีไซน์แอดมิน (2026-12-25)
 ผู้ใช้อนุมัติจอแอดมินส่วนที่เหลือในหน้า 06 ตามที่วาดไว้ ได้แก่ จัดการข้อมูลห้อง, ตั้งค่า, รายงานและ Logs และสถานะกลาง จอหรือสถานะที่ยังไม่ได้วาด (เช่น ผลการบันทึกบางกรณี) ให้คงพฤติกรรมปัจจุบันของระบบ
+
+## บัญชีทดลอง: ร่างโค้ดอ้างอิง (2026-12-25)
+Claude Code ของผู้ใช้เป็นคนเขียนต่อ ร่างอยู่ที่ branch `claude/admin-test-accounts` (commit 704943f, แตกจาก ef3c490) ยังไม่ merge และยังไม่ deploy ให้ตรวจทานก่อนนำไปใช้
+
+มีแล้ว
+- `supabase/migrations/0124_test_accounts.sql`: ตาราง `test_accounts`, trigger กันบทบาทต้องห้าม, RPC `register_test_account` (service_role), cron ปิดบัญชีหมดอายุทุกนาที (ถ้ามี migration อื่นใช้เลข 0124 แล้ว ให้เปลี่ยนเลข)
+- `supabase/functions/admin-test-account/` (`index.ts`, `core.ts`, `core.test.ts`) และ `verify_jwt = true` ใน `supabase/config.toml`
+- `supabase/tests/test_accounts.sql`
+
+ผลตรวจ: vitest 10 ข้อผ่าน; SQL ผ่านบน Postgres 16 กับตารางจำลองอย่างย่อเท่านั้น ยังไม่ได้รันกับ migration ทั้งชุด, pg_cron จริง หรือ Edge runtime
+
+ยังขาด
+- UI แท็บ "บัญชีทดลอง" ใน `StaffAddUserDialog` (สุ่ม/กำหนดรหัส, แสดง/ซ่อน), service เรียก function และข้อความ error ภาษาไทย, test ของ UI
+- อัปเดต `database.types.ts` ถ้าจำเป็น
+- ขออนุญาตผู้ใช้ก่อน apply migration หรือ deploy กับฐานข้อมูลจริง พร้อมบอกผลกระทบและวิธีย้อนกลับ
+
+เงื่อนไขรหัสอ่อน (สั้นกว่า 12 ตัว): เฉพาะ Student/Teacher และหมดอายุ 1 วัน บังคับที่ server; รหัสทั่วไปหมดอายุได้ไม่เกิน 7 วัน; ขั้นต่ำ 6 ตัว; ห้าม ADMIN ทุกกรณี
