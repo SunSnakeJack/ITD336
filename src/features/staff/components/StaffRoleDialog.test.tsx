@@ -40,3 +40,19 @@ describe('StaffRoleDialog',()=>{
     })
   })
 })
+
+describe('StaffRoleDialog lecturer names', () => {
+  const teacher = { ...user, roleCodes: ['TEACHER'], roleNames: ['Teacher'] }
+  it('shows the names only for a teacher and sends them only when changed', () => {
+    const save = vi.fn()
+    render(<StaffRoleDialog user={teacher} roles={roles} pending={false} namesReady
+      names={{ name_th: 'อาจารย์ ก', name_en: null }} onClose={vi.fn()} onSave={save}/>)
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกข้อมูล' }))
+    expect(save.mock.lastCall?.[0]).not.toHaveProperty('names')
+    fireEvent.change(screen.getByLabelText('ชื่อแสดงผลภาษาอังกฤษ'), { target: { value: 'Teacher A' } })
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกข้อมูล' }))
+    expect(save.mock.lastCall?.[0].names).toEqual({ name_th: 'อาจารย์ ก', name_en: 'Teacher A' })
+    fireEvent.click(screen.getByRole('checkbox', { name: /Teacher/ }))
+    expect(screen.queryByLabelText('ชื่อแสดงผลภาษาอังกฤษ')).not.toBeInTheDocument()
+  })
+})

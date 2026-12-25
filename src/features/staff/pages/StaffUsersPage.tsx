@@ -8,7 +8,6 @@ import { StaffAddUserDialog } from '../components/StaffAddUserDialog'
 import { StaffPage, StaffQueryState } from '../components/StaffPage'
 import { StaffDirectoryActions, StaffDirectoryStatus, StaffUserIcon } from '../components/StaffUserDirectoryControls'
 import { StaffRoleDialog } from '../components/StaffRoleDialog'
-import { StaffLecturerNamesDialog } from '../components/StaffLecturerNamesDialog'
 import { lecturerLanguageQuery } from '../../keys/lecturer-display.queries'
 import { adminLecturerNamesQuery, refreshLecturerOptions, saveLecturerNames, type LecturerNames } from '../staff-lecturer-names'
 import { staffRoleOptionsQuery, staffUserDirectoryQuery, staffUserKeys } from '../staff-user.queries'
@@ -32,7 +31,6 @@ export function StaffUsersPage() {
   const setRole = (role: string) => updateView({ role, page: 1 })
   const setAccountStatus = (accountStatus: string) => updateView({ accountStatus, page: 1 })
   const [editing, setEditing] = useState<StaffUserDirectoryItem | null>(null)
-  const [editingLecturer, setEditingLecturer] = useState<StaffUserDirectoryItem | null>(null)
   const adding = searchParams.get('dialog') === 'add'
   const [statusAction, setStatusAction] = useState<{ user: StaffRegisteredUser; status: StaffRegisteredUser['accountStatus'] } | null>(null)
   const [removing, setRemoving] = useState<StaffUserDirectoryItem | null>(null)
@@ -55,19 +53,8 @@ export function StaffUsersPage() {
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const refresh = () => client.invalidateQueries({ queryKey: staffUserKeys.directory })
-  const saveNames = useMutation({
-    mutationFn: (names: LecturerNames) => {
-      if (!editingLecturer) throw new Error('กรุณาเลือกอาจารย์')
-      return saveLecturerNames({ ...names, id: editingLecturer.id, pending: editingLecturer.pendingRegistration === true })
-    },
-    onSuccess: async () => {
-      await Promise.all([client.invalidateQueries({ queryKey: adminLecturerNamesQuery().queryKey }), refreshLecturerOptions(client)])
-      setEditingLecturer(null)
-      setStatusNotice('บันทึกชื่ออาจารย์เรียบร้อยแล้ว')
-    },
-  })
   const save = useMutation({
-    mutationFn: async (input: { firstName:string;lastName:string;roleCodes: string[]; accountStatus: StaffUserDirectoryItem['accountStatus'] }) => {
+    mutationFn: async (input: { names?: LecturerNames; firstName:string;lastName:string;roleCodes: string[]; accountStatus: StaffUserDirectoryItem['accountStatus'] }) => {
       if (!editing) return
       if (editing.pendingRegistration) {
         await updateStaffPreassignedUser({
@@ -75,13 +62,25 @@ export function StaffUsersPage() {
           fullName: [input.firstName, input.lastName].filter(Boolean).join(' '),
           roleCodes: input.roleCodes,
         })
-        return
+      } else {
+        if (input.firstName !== editing.firstName || input.lastName !== editing.lastName) await updateStaffUserProfile({ userId: editing.id, firstName: input.firstName, lastName: input.lastName })
+        await setStaffUserRoles({ userId: editing.id, roleCodes: input.roleCodes })
+        if (input.accountStatus && input.accountStatus !== editing.accountStatus) await setStaffUserStatus({ userId: editing.id, status: input.accountStatus })
       }
-      if(input.firstName!==editing.firstName||input.lastName!==editing.lastName)await updateStaffUserProfile({userId:editing.id,firstName:input.firstName,lastName:input.lastName})
-      await setStaffUserRoles({ userId: editing.id, roleCodes: input.roleCodes })
-      if (input.accountStatus && input.accountStatus !== editing.accountStatus) await setStaffUserStatus({ userId: editing.id, status: input.accountStatus })
+      if (!input.names) return
+      // A separate command: say so when the account saved but the names did not.
+      try {
+        await saveLecturerNames({ ...input.names, id: editing.id, pending: editing.pendingRegistration === true })
+      } catch {
+        throw new Error('บันทึกข้อมูลผู้ใช้แล้ว แต่บันทึกชื่ออาจารย์ไม่สำเร็จ กรุณากดบันทึกอีกครั้ง')
+      }
     },
-    onSuccess: async () => { await refresh(); setStatusNotice('บันทึกข้อมูลผู้ใช้เรียบร้อยแล้ว'); setEditing(null) },
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: adminLecturerNamesQuery().queryKey }), refreshLecturerOptions(client), refresh()])
+      setStatusNotice('บันทึกข้อมูลผู้ใช้เรียบร้อยแล้ว')
+      setEditing(null)
+    },
+    onError: () => refresh(),
   })
   const closeAdd=()=>setSearchParams({}, { replace:true })
   const addUser = useMutation({ mutationFn: addStaffUser, onSuccess: async () => { await refresh(); closeAdd(); setStatusNotice('เพิ่มผู้ใช้เรียบร้อยแล้ว') } })
@@ -109,15 +108,10 @@ export function StaffUsersPage() {
       {!pageRows.length ? <div className="staff-empty">ไม่พบผู้ใช้ที่ตรงกับตัวกรอง</div> : <section className="staff-user-panel"><header><strong>รายชื่อผู้ใช้งาน</strong><span>แสดง {filtered.length} รายการ</span></header><div className="staff-table-wrap"><table className="staff-table staff-user-table"><thead><tr><th>ชื่อ–นามสกุล / อีเมล</th><th>บทบาท</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>{pageRows.map((user) => <tr key={user.id}><td><div className="staff-user-identity"><span aria-hidden="true">{getStaffInitials(displayName(user))}</span><div><strong>{displayName(user) || 'ยังไม่มีชื่อ'}</strong><small>{user.email}</small></div></div></td><td><div className="staff-role-list">{user.roleCodes.length ? user.roleCodes.map((code, index) => <span className="staff-role-badge" data-role={code} key={code}>{user.roleNames[index] || code}</span>) : <span className="staff-role-empty">ยังไม่ได้กำหนด</span>}</div></td><td><StaffDirectoryStatus user={user}/></td><td><StaffDirectoryActions user={user}
         onEdit={item => { save.reset(); setEditing(item) }}
         onStatus={(item, nextStatus) => { status.reset(); openStatus(item, nextStatus) }}
-        onRemove={item => { remove.reset(); setRemoving(item) }}
-        lecturerNamesReady={Boolean(lecturerNames.data)}
-        onEditLecturerName={item => { saveNames.reset(); setEditingLecturer(item) }}/></td></tr>)}</tbody></table></div></section>}
+        onRemove={item => { remove.reset(); setRemoving(item) }}/></td></tr>)}</tbody></table></div></section>}
       <nav className="staff-pagination" aria-label="หน้ารายชื่อผู้ใช้"><span>แสดง {filtered.length ? (page - 1) * PAGE_SIZE + 1 : 0}–{Math.min(page * PAGE_SIZE, filtered.length)} จาก {filtered.length}</span><div><button type="button" disabled={page === 1} onClick={() => updateView({ page: page - 1 })}>ก่อนหน้า</button><b>หน้า {page} / {pageCount}</b><button type="button" disabled={page === pageCount} onClick={() => updateView({ page: page + 1 })}>ถัดไป</button></div></nav>
     </StaffQueryState>
-    {editing && <StaffRoleDialog user={editing} roles={roles.data ?? []} pending={save.isPending} error={save.error?.message} onClose={() => setEditing(null)} onSave={(input) => save.mutate(input)}/>} 
-    {editingLecturer && <StaffLecturerNamesDialog email={editingLecturer.email} originalName={editingLecturer.fullName}
-      names={namesFor(editingLecturer)} pending={saveNames.isPending} error={saveNames.error?.message}
-      onClose={() => setEditingLecturer(null)} onSave={names => saveNames.mutate(names)} />}
+    {editing && <StaffRoleDialog user={editing} roles={roles.data ?? []} pending={save.isPending} error={save.error?.message} names={namesFor(editing)} namesReady={Boolean(lecturerNames.data)} onClose={() => setEditing(null)} onSave={(input) => save.mutate(input)}/>}
     {adding && <StaffAddUserDialog roles={roles.data ?? []} pending={addUser.isPending} error={addUser.error?.message} onClose={closeAdd} onSave={(input) => addUser.mutate(input)}/>}
     {removing && <StaffUserActionDialog user={removing} action="REMOVE"
       pending={remove.isPending} error={remove.error?.message}

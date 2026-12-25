@@ -33,21 +33,20 @@
 .staff-user-panel .staff-user-table td{padding-block:.42rem;vertical-align:middle}
 .staff-user-panel .staff-user-table th:last-child{width:132px}
 .staff-user-table .staff-user-actions{justify-content:flex-end;align-items:center}
-.staff-user-table .staff-user-edit{gap:.3rem;background:#fff1bf;color:#604008;border-color:#c59524;padding-inline:.55rem;white-space:nowrap}
-.staff-user-table .staff-user-more{border-color:#bfc9d6;color:#334155}
+.staff-user-table .staff-user-actions>.staff-user-manage{height:36px;padding-inline:.8rem;border-color:#d5d9e4;color:var(--color-navy);font-weight:700;white-space:nowrap}
+.staff-user-table .staff-user-actions:has(:popover-open)>.staff-user-manage{background:#eceef6}
 .staff-user-table .staff-user-actions svg{width:15px;height:15px}
 .staff-user-search:focus-within{outline:2px solid #3155d5;outline-offset:-1px}
 .staff-directory-status{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.28rem .52rem;border-radius:999px;background:#e9edf2;color:#475569;font-size:.73rem}
 .staff-directory-status svg{width:.9rem;height:.9rem;flex:none}
 .staff-directory-status[data-status="ACTIVE"]{background:#dcfce7;color:#166534}
 .staff-directory-status[data-status="SUSPENDED"]{background:#ffedd5;color:#9a3412}
-.staff-user-action-menu{position:fixed;inset:auto;margin:0;width:176px;padding:.3rem;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 6px 20px #17203329}
-.staff-user-action-menu button{display:flex;align-items:center;gap:.45rem;width:100%;padding:.45rem .55rem;text-align:start;border:0;border-radius:5px;background:transparent;font:inherit}
+.staff-user-action-menu{position:fixed;inset:auto;margin:0;width:188px;padding:.3rem;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 6px 20px #17203329}
+.staff-user-action-menu button{display:flex;align-items:center;gap:.45rem;width:100%;min-height:40px;padding:.45rem .55rem;text-align:start;border:0;border-radius:5px;background:transparent;font:inherit}
 .staff-user-action-menu button:is(:hover,:focus-visible){background:#f1f5f9}
 .staff-user-action-menu .remove-user{color:#b42318}
-.staff-user-action-menu .suspend-user{color:#805608}
-.staff-user-action-menu .suspend-user:is(:hover,:focus-visible){background:#fff3ce}
-.staff-user-action-menu .activate-user{color:#166534}
+.staff-user-action-menu svg{width:16px;height:16px;flex:none}
+.staff-user-action-menu hr{border:0;border-top:1px solid #e2e8f0;margin:.25rem 0}
 .confirm-dialog.staff-user-confirm {
   --action-color: #8a5800;
   --action-bg: #ffe6b5;
