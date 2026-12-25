@@ -20,10 +20,10 @@ export function RoomSummaryCard({ imageUrl, alt, heading, conditions, equipment,
       <em>{conditions}</em>
       <button type="button" className="room-summary-toggle" aria-expanded={open} aria-controls={detailsId}
         onClick={() => setOpen(value => !value)}>{open ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด'}</button>
-      <div id={detailsId} className="room-summary-details" data-open={open}>
-        <span>{equipment?.length ? equipment.join(' · ') : 'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span>
-        {description && <span>{description}</span>}
-      </div>
+    </div>
+    <div id={detailsId} className="room-summary-details" data-open={open}>
+      <span>{equipment?.length ? `อุปกรณ์: ${equipment.join(' · ')}` : 'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span>
+      {description && <span>{description}</span>}
     </div>
   </article>
 }

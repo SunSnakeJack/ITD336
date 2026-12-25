@@ -39,7 +39,7 @@ export function KeyRoomTagCard({ room, available, schedule, status, note, ownLab
     : !room.active ? 'ไม่พร้อมใช้'
     : schedule === 'loading' ? 'กำลังโหลด…'
     : schedule === 'error' ? 'โหลดตารางไม่สำเร็จ'
-    : full ? 'ไม่มีช่วงเวลาว่าง'
+    : full ? 'เต็มแล้ว'
     : status ? KEY_BOARD_LABELS[status] : 'มีช่วงเวลาว่าง'
   const content = <>
     <strong>{room.code}</strong>

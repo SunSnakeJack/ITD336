@@ -26,7 +26,7 @@ describe('key tag catalog card', () => {
   })
   it('marks a room with no available slots as unavailable', () => {
     render(<MemoryRouter><KeyRoomTagCard room={room} schedule="ready" available={[]} /></MemoryRouter>)
-    expect(screen.getByText('ไม่มีช่วงเวลาว่าง')).toHaveClass('key-tag-unavailable')
+    expect(screen.getByText('เต็มแล้ว')).toHaveClass('key-tag-unavailable')
   })
   it('opens a sheet for a key that is not on the board instead of navigating', () => {
     const onOpen = vi.fn()

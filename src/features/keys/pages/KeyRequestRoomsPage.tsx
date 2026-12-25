@@ -102,8 +102,8 @@ export function KeyRequestRoomsPage({ identity }: { identity: AuthIdentity | nul
               return entry ? <KeyRoomTagCard key={room.id} room={room} available={entry.available} schedule={entry.schedule}
                 status={entry.status} dimmed={!matchesFilter(entry.status, filter)}
                 onOpen={() => setOpenRoom(room.id)}
-                ownLabel={entry.own ? (entry.status === 'pending' ? 'คุณรออนุมัติ' : entry.status === 'booked' ? 'คุณจอง' : 'คุณถืออยู่') : undefined}
-                note={entry.own ? (entry.own.canReturn ? 'คุณถืออยู่' : entry.status === 'booked' ? 'คุณจองไว้' : 'คำขอของคุณ') : undefined} />
+                ownLabel={entry.own ? (entry.status === 'overdue' ? 'ค้างคืน' : entry.status === 'pending' ? 'คุณรออนุมัติ' : entry.status === 'booked' ? 'คุณจอง' : 'คุณถือ') : undefined}
+                note={entry.own ? (entry.status === 'overdue' ? 'ค้างคืน' : entry.own.canReturn ? 'คุณถือ' : entry.status === 'booked' ? 'คุณจองไว้' : 'คำขอของคุณ') : undefined} />
                 : <KeyRoomCatalogCard key={room.id} room={room} identity={identity}
                   showHistory={showHistory} service={serviceOf(room.id)} />
             })}
