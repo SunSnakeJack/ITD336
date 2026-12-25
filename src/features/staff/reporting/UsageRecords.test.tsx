@@ -6,6 +6,10 @@ import { UsageRecords } from './UsageRecords'
 import { confirmOverdueRoomKeyReturns, getStaffUsageHistory } from './staff-usage.service'
 import { approveBooking, rejectBooking } from '../../bookings/booking.service'
 
+vi.mock('../staff-settings.service', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../staff-settings.service')>(),
+  getRoomRejectionReasonRequired: vi.fn().mockResolvedValue(false),
+}))
 vi.mock('../../bookings/booking.service', () => ({
   approveBooking: vi.fn().mockResolvedValue({ status: 'APPROVED' }),
   rejectBooking: vi.fn().mockResolvedValue({ status: 'REJECTED' }),

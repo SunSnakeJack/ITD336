@@ -259,3 +259,27 @@ Claude Code ของผู้ใช้เป็นคนเขียนต่�
 ### แผงแจ้งเตือนและแดชบอร์ด
 - แจ้งเตือนโหลดครั้งละ 20 นับยังไม่อ่านด้วย head count
 - แดชบอร์ด: กดกล่องสรุปเพื่อกรองและดำเนินการในหน้าเดียว ตารางเลื่อนได้ตั้งแต่วันนี้เป็นต้นไป แถวที่เป็นวันก่อนหน้าจึงไม่เปลี่ยนวันของตาราง
+
+## บันทึกจุดหยุด 25 ธ.ค. 2026 — งานหลังรอบ 4
+
+**เสร็จแล้ว**
+- รอบ 4 (F1–F3): commit `276ed4d` push แล้ว
+- ข้อ 1 unit test ไม่ติดต่อ Supabase จริง: URL/key ปลอมใน `vitest.config.ts` (ไม่ได้แก้ `.env`), ตัวดัก network ใน `src/test/network-guard.ts` + `setup.ts`, mock service ใน `StaffApprovalsPage.test.tsx` และ `UsageRecords.test.tsx`, mock RPC ใน `responsive.test.tsx`
+
+**ค้าง**
+- รัน test ทั้งชุดรอบสุดท้ายให้จบ (ดูผลด้านล่าง)
+- ข้อ 2 `notification_outbox`: เขียน `supabase/migrations/0126_email_worker_outbox_thread_lookup.sql` แล้ว **ยังไม่ได้ apply** รอเจ้าของอนุมัติ ก่อน apply ให้ `db push --dry-run` ต้องเห็นเฉพาะ 0126
+- ยังไม่ push commit WIP นี้
+- T4 (deploy Edge Functions 3 ตัว) ยังไม่ได้ deploy รอการอนุมัติเดิม
+
+**ไฟล์ที่แก้ครึ่งทาง:** ไม่มี
+
+**ผลตรวจล่าสุด**
+- typecheck: ผ่าน · lint: 0 error, 1 warning เดิม (`KeyBoardStats.tsx`) · build: ผ่าน
+- test ทั้งชุด: รอบล่าสุดที่จบ = 449 ผ่าน 1 fail (`responsive.test.tsx` ยิง network จริง) แก้แล้วรันเฉพาะ `responsive.test.tsx` + `src/test` ผ่าน 6/6 · รอบยืนยันทั้งชุดหลังแก้ **ถูกหยุดก่อนจบ ยังไม่มีผล**
+
+**ผลกระทบของ 0126**
+- `email-worker` อ่านได้เฉพาะ 6 คอลัมน์ เพื่อหาอีเมลฉบับก่อนของรายการเดียวกันมาต่อเธรด; `anon`/`authenticated` ไม่ได้สิทธิ์
+- หลัง apply อีเมลโหมด production จะเรียก Resend อ่านฉบับก่อน (timeout 1.5 วินาที) ยังไม่ได้ตรวจว่า Resend API key มีสิทธิ์อ่าน ถ้าไม่มีจะทำงานเหมือนเดิม
+
+**ขั้นตอนถัดไป:** 1) `npm test` 2) push `redesign_ITD336` 3) อนุมัติแล้วจึง apply 0126 และตรวจ log `email-worker` ว่าไม่มี 403

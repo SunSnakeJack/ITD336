@@ -6,6 +6,11 @@ import { StaffApprovalsPage } from './StaffApprovalsPage'
 import { decideStaffKeyRequest } from '../staff-key-request.service'
 import { confirmOverdueRoomKeyReturns } from '../reporting/staff-usage.service'
 
+vi.mock('../staff-settings.service', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../staff-settings.service')>(),
+  getRoomRejectionReasonRequired: vi.fn().mockResolvedValue(false),
+}))
+
 vi.mock('../reporting/staff-usage.service', () => ({ confirmOverdueRoomKeyReturns: vi.fn().mockResolvedValue(1), getStaffUsageHistory: vi.fn().mockResolvedValue([{
   transactionId: 'late', source: 'KEY_REQUEST', roomId: 'room-1', roomCode: 'S2407', roomName: 'S2407', roomCategory: 'GENERAL_LAB',
   purpose: 'สอน', userName: 'ผู้ถือ', startsAt: '2026-01-01T01:00:00Z', endsAt: '2026-01-01T02:00:00Z', returnedAt: null, status: 'APPROVED',
