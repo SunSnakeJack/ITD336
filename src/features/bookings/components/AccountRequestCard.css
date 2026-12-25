@@ -149,3 +149,5 @@
   .account-request-card-footer:has(.account-request-action-edit:only-child) { display: grid; }
   .account-request-card-actions:has(> .account-request-action-edit:only-child) { width: 100%; }
 }
+/* The pill padding above would push the icon off-centre inside its circle. */
+.account-request-card-icon { padding: 0; }

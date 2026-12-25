@@ -7,6 +7,7 @@ import { useKeyActions } from '../components/useKeyActions'
 import { Link } from 'react-router-dom'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { myKeyRequestsQuery } from '../key.queries'
+import { canCancelKeyRequest } from '../utils/key-request-cancel'
 import { PublicPageHeading } from '../../../shared/components/PublicPageHeading'
 
 export function AccountKeyRequestHistoryPage({ embedded = false, loanCount = 0, loansPending = false }: { embedded?: boolean; loanCount?: number; loansPending?: boolean } = {}) {
@@ -18,7 +19,7 @@ export function AccountKeyRequestHistoryPage({ embedded = false, loanCount = 0, 
     {!embedded && <PublicPageHeading title="ประวัติ" hideOnPhone />}
     <div className="account-request-card-list">{query.data?.map(item => {
       const now = Date.now()
-      const canCancel = Boolean(item.canCancel) && Date.parse(item.endsAt) > now && ['PENDING_APPROVAL', 'PENDING_STARTED', 'APPROVED'].includes(item.status)
+      const canCancel = canCancelKeyRequest(item, now)
       const canReturn = Boolean(item.canReturn) && ['APPROVED', 'IN_USE'].includes(item.status)
       const editable = ['PENDING_APPROVAL', 'PENDING_STARTED', 'APPROVED'].includes(item.status)
         && Date.parse(item.startsAt) > now

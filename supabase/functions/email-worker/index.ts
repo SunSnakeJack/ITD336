@@ -3,6 +3,7 @@ import { renderKeyRequestEmail } from '../_shared/email-templates.ts'
 import {emailDeliveryPolicy,matchesTestRecipient} from '../_shared/email-delivery-policy.ts'
 import { requestEmailSubject, requestEmailThreadHeaders } from '../_shared/email-thread.ts'
 import { keyRequestEmailActions } from '../_shared/key-request-email-actions.ts'
+import { isTestAccountEmail, SKIPPED_TEST_ACCOUNT } from '../_shared/test-account-email.ts'
 
 type OutboxRow={id:string;entity_type:string;entity_id:string;recipient_email:string;template_key:string;payload:Record<string,unknown>;idempotency_key:string}
 type RequestRow={request_code:string;status:string;starts_at:string;ends_at:string;purpose:string;decision_reason:string|null;room_name:string}
@@ -40,12 +41,19 @@ Deno.serve(async(req)=>{
   :db.rpc('claim_notification_outbox_entity_test',{p_worker_id:workerId,p_recipient:allowed,p_entity_id:entityId,p_dispatch_token:dispatchToken,p_limit:testEntityId?1:10})
  const{data:claimed,error:claimError}=await claim
  if(claimError)return json({error:'CLAIM_FAILED',code:claimError.code},500)
- let sent=0,failed=0
+ let sent=0,failed=0,skipped=0
  for(const row of(claimed??[]) as OutboxRow[]){
   try{
    if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(row.recipient_email))throw new Error('INVALID_OUTBOX_RECIPIENT')
    if(delivery.recipient!==null&&!matchesTestRecipient(row.recipient_email,delivery.recipient))throw new Error('OUTSIDE_EMAIL_TEST_RECIPIENT')
    if(testEntityId&&(row.entity_id!==testEntityId||row.template_key!=='key-request-submitted'))throw new Error('OUTSIDE_EMAIL_TEST_SCOPE')
+   // Test accounts get in-app notifications only. Closing the row as succeeded stops retries.
+   if(isTestAccountEmail(row.recipient_email)){
+    const{error:skipError}=await db.rpc('complete_notification_outbox',{p_outbox_id:row.id,p_succeeded:true,p_error:null,p_provider_message_id:SKIPPED_TEST_ACCOUNT})
+    if(skipError){console.error('TEST_ACCOUNT_SKIP_UPDATE_FAILED',row.id);failed++;continue}
+    skipped++
+    continue
+   }
    const booking=row.entity_type==='booking'
    const{data:context,error:requestError}=booking?await db.rpc('get_booking_email_context',{p_booking_id:row.entity_id}):await db.rpc('get_key_request_email_context',{p_key_request_id:row.entity_id})
    const item=(context?.[0]??null) as RequestRow|null
@@ -116,5 +124,5 @@ Deno.serve(async(req)=>{
    if(completionError)console.error('EMAIL_FAILURE_OUTBOX_UPDATE_FAILED',row.id)
   }
  }
- return json({claimed:(claimed??[]).length,sent,failed,mode})
+ return json({claimed:(claimed??[]).length,sent,failed,skipped,mode})
 })

@@ -51,7 +51,7 @@ export function StaffTestAccountForm({ roles, pending, error, onClose, onCreate 
         <button type="button" onClick={() => setPassword(randomPassword())}>สุ่มใหม่</button>
         <button type="button" onClick={() => setVisible(current => !current)}>{visible ? 'ซ่อน' : 'แสดง'}</button>
       </div>
-      <small className={`wide staff-test-hint${weak ? ' warn' : ''}`}>{weak ? 'รหัสสั้นกว่า 12 ตัว: บัญชีหมดอายุใน 1 วัน' : 'สั้นกว่า 12 ตัว จะจำกัดบทบาทและอายุบัญชี'}</small>
+      {!weak && <small className="wide staff-test-hint">สั้นกว่า 12 ตัว จะจำกัดบทบาทและอายุบัญชี</small>}
     </div>
     <p className="staff-test-note">บันทึกผู้สร้างใน audit log ไม่เก็บรหัสผ่าน</p>
     {(validation || error) && <p className="staff-role-error" role="alert">{validation || error}</p>}

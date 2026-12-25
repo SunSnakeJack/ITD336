@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { KeyBoardEntry } from '../hooks/useKeyBoard'
 import { offersLaterSlot } from '../utils/key-board'
+import { canCancelKeyRequest } from '../utils/key-request-cancel'
 
 export type KeyAction = { type: 'return' | 'cancel'; id: string; roomCode: string; startsAt: string; endsAt: string }
 
@@ -11,7 +12,7 @@ export function KeyEntryActions({ entry, onAction, onLogin }: {
 }) {
   const { room, own } = entry
   const canReturn = Boolean(own?.canReturn) && ['APPROVED', 'IN_USE'].includes(own?.status ?? '')
-  const canCancel = Boolean(own?.canCancel) && Date.parse(own?.endsAt ?? '') > Date.now()
+  const canCancel = Boolean(own && canCancelKeyRequest(own))
   const later = offersLaterSlot(entry)
   const text = later ? 'จองช่วงถัดไป' : 'เบิก'
   const label = later ? `จองช่วงถัดไป กุญแจ ${room.code}` : `เบิกกุญแจ ${room.code}`

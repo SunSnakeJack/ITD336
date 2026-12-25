@@ -89,3 +89,5 @@
   .meeting-room-entry .public-page-heading { text-align: center; }
   .public-shell .public-main > main > .meeting-room-entry > .meeting-room-picker { grid-template-columns: repeat(auto-fit, minmax(16rem, 22rem)); justify-content: center; }
 }
+/* 16px between the picture and the room name (the tile gap supplies .35rem of it). */
+.meeting-room-picker .meeting-room-tile img + .meeting-room-title { margin-top: calc(16px / var(--public-layout-scale, 1) - .35rem); }

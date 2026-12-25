@@ -180,6 +180,6 @@
 .staff-return-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0; }
 .staff-return-facts dt { color: #64748b; }
 .staff-return-facts dd { margin: 0; font-weight: 600; }
-.staff-test-live { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: #fff3cd; color: #6b4e00; font-size: .85rem; }
+.staff-test-live { margin: 16px 0; padding: 10px 12px; border-radius: 8px; background: #fff3cd; color: #6b4e00; font-size: .85rem; }
 .staff-test-hint { display: block; margin-top: 4px; font-size: .78rem; color: #64748b; }
 .staff-test-hint.warn { color: #9a4a00; }

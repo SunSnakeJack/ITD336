@@ -25,6 +25,7 @@
   isolation: isolate;
   border-radius: 16px;
   border-top: 3px solid #3730a3;
+  max-height: min(560px, calc(100dvh - 140px));
 }
 .notification-menu > header {
   flex-shrink: 0;
@@ -76,6 +77,7 @@
 }
 .notification-new {
   margin-inline-start: auto;
+  white-space: nowrap;
   padding: .1rem .45rem;
   border-radius: 999px;
   background: #e5ebff;
@@ -89,6 +91,15 @@
 .notification-menu .notification-list > :is(button, a):focus-visible { outline-offset: -3px; }
 .notification-list > p { margin: 0; padding: 1rem; text-align: center; }
 
+/* Figma 170-2578 B: two equal tabs, day headings, pinned load-more footer. */
+.notification-bell .notification-menu > .notification-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; flex-shrink: 0; padding: .6rem .65rem .2rem; background: #fff; }
+.notification-bell .notification-menu > .notification-tabs > button,
+.notification-bell .notification-menu > footer > button { min-height: 44px; margin: 0; padding: 0 .75rem; border: 1px solid var(--color-navy); border-radius: 10px; background: #fff; color: var(--color-navy); font: inherit; font-size: .85rem; font-weight: 700; }
+.notification-bell .notification-menu > .notification-tabs > button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
+.notification-day { margin: .35rem 0 0; font-size: .8rem; font-weight: 700; color: #64748b; }
+.notification-menu > footer { display: grid; flex-shrink: 0; justify-items: stretch; gap: .25rem; padding: .55rem .65rem; border-top: 1px solid #e2e8f0; background: #fff; text-align: center; }
+.notification-menu > footer > small { color: #64748b; }
+
 @media (max-width: 520px) {
   html:has(.notification-bell .notification-menu),
   body:has(.notification-bell .notification-menu) {
@@ -101,7 +112,7 @@
     top: 56px;
     position: fixed;
     width: auto;
-    max-height: min(420px, calc(100dvh - 68px));
+    max-height: min(560px, calc(100dvh - 68px - var(--bottom-nav-clearance, 12px)));
   }
 }
 

@@ -4,10 +4,9 @@ import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
 import { scheduleKeys } from '../../schedules/schedule.queries'
 import { getMeetingBookings, type MeetingBookingPeriod } from '../meeting-week.service'
 import { meetingEventCategories } from '../utils/meeting-week'
-import { bangkokClock } from '../../keys/utils/key-catalog-time'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 
-const shortDate = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' })
+const PAGE = 5
 const tabs = { upcoming: 'จองล่วงหน้า', history: 'ประวัติการจอง' } as const
 
 export function MeetingBookingList({ roomId, active, viewerId }: { roomId: string; active: boolean; viewerId: string | null }) {
@@ -23,9 +22,10 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
   })
   const upcoming = period === 'upcoming'
   const suffix = upcoming ? 'ล่วงหน้า' : 'ย้อนหลัง'
-  const [open, setOpen] = useState(false)
-  const next = [...(bookings.data ?? [])].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0]
-  const items = (bookings.data ?? []).slice(0, 5).map((item, index) => ({
+  const [shown, setShown] = useState({ period, count: PAGE })
+  const count = shown.period === period ? shown.count : PAGE
+  const sorted = [...(bookings.data ?? [])].sort((a, b) => (upcoming ? 1 : -1) * (Date.parse(a.starts_at) - Date.parse(b.starts_at)))
+  const items = sorted.slice(0, count).map((item, index) => ({
     id: `${item.starts_at}-${index}`,
     title: [
       item.pending ? 'รออนุมัติ' : '',
@@ -38,18 +38,11 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
     endsAt: item.ends_at,
   }))
 
-  return <article className="key-time-card key-time-history key-history" data-open={open}>
+  return <article className="key-time-card key-time-history key-history meeting-booking-list">
     <header>
-      <div>
-        <h2>รายการจองห้องประชุม</h2>
-        {upcoming && next && !open && <small>ล่วงหน้า: {shortDate.format(new Date(next.starts_at))} {bangkokClock(next.starts_at)}–{bangkokClock(next.ends_at)} น.</small>}
-      </div>
-      <button type="button" aria-expanded={open} aria-controls={`${id}-body`}
-        aria-label={open ? 'ซ่อนรายการจองห้องประชุม' : 'แสดงรายการจองห้องประชุม'} onClick={() => setOpen(value => !value)}>
-        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" /></svg>
-      </button>
+      <h2>รายการจองห้องประชุม</h2>
     </header>
-    <div className="key-time-history-body" id={`${id}-body`}>
+    <div className="key-time-history-body">
     <div role="tablist" className="meeting-schedule-tabs" aria-label="ช่วงเวลาของรายการจอง"
       onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -67,8 +60,10 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
         : bookings.isError ? <p className="key-detail-empty" role="alert">ไม่สามารถโหลดรายการจอง{suffix}ได้</p>
         : items.length ? <RoomUsageHistory items={items} label={`รายการจองห้องประชุม${suffix}`}
           heading="รายการจอง" compact order={upcoming ? 'earliest' : 'latest'}
-          scrollKey={`meeting-list:${viewerId ?? 'guest'}:${roomId}:${period}`} />
+          limit={count} />
         : <p className="key-detail-empty">— ยังไม่มีรายการจอง{suffix} —</p>}
+      {sorted.length > count && <button type="button" className="meeting-booking-more"
+        onClick={() => setShown({ period, count: count + PAGE })}>ดูเพิ่ม</button>}
     </div>
     </div>
   </article>

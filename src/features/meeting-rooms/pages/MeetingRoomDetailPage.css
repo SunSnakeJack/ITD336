@@ -8,3 +8,5 @@
 @media (max-width: 1279.98px) {
   .meeting-room-detail .key-time-history .key-catalog-history-scroll { --key-history-row-height: 1.75rem; --key-history-row-gap: .2rem; }
 }
+.meeting-booking-list .key-catalog-history-scroll { max-block-size: none; overflow: visible; scrollbar-gutter: auto; }
+.meeting-booking-more { width: 100%; min-height: 44px; margin-top: .6rem; border: 1px solid var(--color-navy); border-radius: 10px; background: #fff; color: var(--color-navy); font: inherit; font-weight: 700; }

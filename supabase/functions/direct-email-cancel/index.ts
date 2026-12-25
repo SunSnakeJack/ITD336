@@ -2,6 +2,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2.119.2'
 import {createGmailSelfTestScope} from '../_shared/gmail-self-test-guard.ts'
 import {sha256Hex,signGmailKeyActionToken} from '../_shared/gmail-key-action.ts'
 import {renderKeyRequestEmail} from '../_shared/email-templates.ts'
+import {isTestAccountEmail} from '../_shared/test-account-email.ts'
 import {createDirectEmailCancelHandler} from './core.ts'
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -21,7 +22,7 @@ Deno.serve(async(req)=>{
   const recipientDigest=await sha256Hex(allowed);if(!scope.allows(requestId,recipientDigest,now))return json({ok:false,error:'SELF_TEST_SCOPE_DENIED'},403)
   const{data:context,error:contextError}=await db.rpc('get_key_request_email_context',{p_key_request_id:requestId});const item=context?.[0] as{request_code:string;status:string;starts_at:string;ends_at:string;purpose:string;room_name:string}|undefined
   if(contextError||!item)return json({ok:false,error:'KEY_REQUEST_NOT_FOUND'},404)
-  if(!['PENDING_APPROVAL','APPROVED','IN_USE'].includes(item.status)||new Date(item.ends_at).getTime()<=Date.now())return json({ok:false,error:'KEY_REQUEST_NOT_CANCELLABLE'},409)
+  if(!['PENDING_APPROVAL','APPROVED','IN_USE'].includes(item.status)||new Date(item.ends_at).getTime()<=Date.now()||(item.status!=='PENDING_APPROVAL'&&new Date(item.starts_at).getTime()<=Date.now()))return json({ok:false,error:'KEY_REQUEST_NOT_CANCELLABLE'},409)
   const{data:outbox,error:outboxError}=await db.rpc('get_direct_cancel_sent_outbox',{p_key_request_id:requestId,p_recipient_email:allowed});const outboxId=(outbox?.[0] as{outbox_id?:string}|undefined)?.outbox_id
   if(outboxError||!outboxId)return json({ok:false,error:'OUTBOX_RECIPIENT_MISMATCH'},403)
   const payload={v:1 as const,jti:outboxId,requestId,action:'CANCEL' as const,recipientDigest,exp:Math.min(scope.expiresAt,Math.floor(new Date(item.ends_at).getTime()/1000)),purpose:'gmail-key-action' as const}
@@ -29,6 +30,7 @@ Deno.serve(async(req)=>{
   const rawToken=await signGmailKeyActionToken(payload,secret)
   const{error:tokenError}=await db.rpc('issue_gmail_key_action_token',{p_outbox_id:payload.jti,p_key_request_id:requestId,p_recipient_email:allowed,p_action:'CANCEL',p_expires_at:new Date(payload.exp*1000).toISOString(),p_raw_token:rawToken})
   if(tokenError)return json({ok:false,error:'TOKEN_ISSUE_FAILED'},500)
+  if(isTestAccountEmail(allowed))return json({ok:true,requestId,emailSent:false},200)
   const rendered=renderKeyRequestEmail('key-request-submitted',{requestCode:item.request_code,roomName:item.room_name,startsAt:item.starts_at,endsAt:item.ends_at,purpose:item.purpose,status:item.status})
   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:`Bearer ${resendKey}`,'content-type':'application/json','Idempotency-Key':`direct-cancel-self-test:${requestId}`},body:JSON.stringify({from:'ITD336 <onboarding@resend.dev>',to:[allowed],subject:`[ทดสอบ] ${rendered.subject}`,html:rendered.html})})
   if(!response.ok)return json({ok:false,error:'EMAIL_SEND_FAILED'},502)

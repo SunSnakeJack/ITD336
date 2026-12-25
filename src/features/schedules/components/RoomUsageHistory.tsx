@@ -12,11 +12,11 @@ const timeLabel = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Bangkok',
 })
 
-export function RoomUsageHistory({ items, label, heading, compact = false, order = 'latest', scrollKey }: {
-  items: RoomUsageItem[]; label: string; heading: string; compact?: boolean; order?: 'latest' | 'earliest'; scrollKey?: string
+export function RoomUsageHistory({ items, label, heading, compact = false, order = 'latest', scrollKey, limit = 10 }: {
+  items: RoomUsageItem[]; label: string; heading: string; compact?: boolean; order?: 'latest' | 'earliest'; scrollKey?: string; limit?: number
 }) {
   const direction = order === 'earliest' ? 1 : -1
-  const ordered = [...items].sort((a, b) => direction * (Date.parse(a.startsAt) - Date.parse(b.startsAt))).slice(0, 10)
+  const ordered = [...items].sort((a, b) => direction * (Date.parse(a.startsAt) - Date.parse(b.startsAt))).slice(0, limit)
   const byDate = new Map<string, RoomUsageItem[]>()
   for (const item of ordered) {
     const date = bangkokDateKey(new Date(item.startsAt))

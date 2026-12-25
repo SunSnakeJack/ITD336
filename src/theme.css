@@ -56,3 +56,11 @@
 }
 
 .student-shell :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
+
+/* One keyboard focus ring for the whole system: navy with a soft halo.
+   !important beats the per-component rings and the `outline: 0` resets. */
+:where(:focus-visible) { outline-offset: 1px; }
+:focus-visible {
+  outline: 2px solid var(--color-navy) !important;
+  box-shadow: 0 0 0 5px rgb(19 18 74 / 18%) !important;
+}

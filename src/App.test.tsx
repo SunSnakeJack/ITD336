@@ -312,7 +312,7 @@ describe('Authentication entry point', () => {
   })
 
   it('shows the room, time and cancellation in a compact key request card', async () => {
-    vi.setSystemTime(new Date('2026-11-08T17:45:00+07:00'))
+    vi.setSystemTime(new Date('2026-11-08T17:15:00+07:00'))
     vi.mocked(supabase.rpc).mockResolvedValueOnce({data:[{id:'owned-1',request_code:'KR-2',room_code:'S2408',room_name:'ห้องปฏิบัติการ S2408',room_type_name:'ห้องปฏิบัติการ',floor:'4',starts_at:'2026-11-08T17:30:00+07:00',ends_at:'2026-11-08T18:00:00+07:00',purpose:'เปิดห้องเพื่อการเรียนการสอน',purpose_type:'TEACHING',course_code:null,lecturer_name:null,status:'APPROVED',can_cancel:true}],error:null} as never)
     render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><AccountKeyRequestHistoryPage/></MemoryRouter></QueryClientProvider>)
     expect(await screen.findByRole('heading', { name: 'ห้อง S2408' })).toBeInTheDocument()
@@ -331,7 +331,8 @@ describe('Authentication entry point', () => {
       .mockResolvedValueOnce({data:[],error:null} as never)
     render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><AccountKeyRequestHistoryPage/></MemoryRouter></QueryClientProvider>)
     const returnButton=await screen.findByRole('button',{name:'คืนกุญแจ'})
-    expect(returnButton.closest('footer')).toContainElement(screen.getByRole('button', { name: 'ยกเลิกคำขอ' }))
+    // The window has started, so the only way out is to return the key.
+    expect(screen.queryByRole('button', { name: 'ยกเลิกคำขอ' })).not.toBeInTheDocument()
     fireEvent.click(returnButton)
     fireEvent.click(screen.getByRole('button',{name:'ยืนยันคืนกุญแจ'}))
 
@@ -1446,7 +1447,7 @@ describe('Authentication entry point', () => {
   it('shows the branded key header with account identity and an outline notification bell', () => {
     const identity = { userId: 'user-1', fullName: 'นายปิติพัฒน์ ชื่อยาวสำหรับทดสอบ', email: 'pitiphat.jo@northbkk.ac.th', role: 'TEACHER' as const, avatarUrl: 'https://example.test/avatar.png' }
     const client=new QueryClient({defaultOptions:{queries:{retry:false}}})
-    client.setQueryData(['notifications','unread'],[{id:'notice-1'}])
+    client.setQueryData(['notifications','unread-count'],1)
     render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/keys']}><Routes><Route element={<PublicLayout identity={identity} loading={false} onLogout={vi.fn()} />}><Route path="keys" element={<div>หน้ากุญแจ</div>} /></Route></Routes></MemoryRouter></QueryClientProvider>)
     expect(screen.getByRole('img',{name:'IT KeySpace'})).toHaveAttribute('src',expect.stringContaining('.ico'))
     expect(screen.getByRole('img',{name:'รูปโปรไฟล์ของ นายปิติพัฒน์ ชื่อยาวสำหรับทดสอบ'})).toHaveAttribute('src','https://example.test/avatar.png')
