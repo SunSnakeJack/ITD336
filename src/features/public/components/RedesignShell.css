@@ -126,27 +126,7 @@
 
 .student-shell.public-shell.key-mode.key-mode { background: var(--color-bg); }
 
-/* Bell pill with its count, at every width. */
-.public-shell.has-bottom-nav .notification-bell > button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: auto;
-  min-width: 56px;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 22px;
-  background: #fff;
-}
-.public-shell.has-bottom-nav .notification-bell > button > svg { width: 20px; height: 20px; }
-.public-shell.has-bottom-nav .notification-bell > button > .notification-count {
-  position: static;
-  height: 22px;
-  min-width: 28px;
-  font-size: 13px;
-}
+/* The bell button is styled in NotificationBell.css. */
 
 @media (max-width: 1279.98px) {
   .student-shell .public-main > .public-wave-header { border-bottom: 3px solid var(--color-yellow); margin-bottom: 0; }

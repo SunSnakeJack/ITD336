@@ -70,7 +70,7 @@ export function AccountRequestsPage(){
            time={<AccountRequestTime start={booking.startsAt} end={booking.endsAt}/>}
            purposeLabel={booking.status === 'SUPERSEDED' ? '' : reason ? 'เหตุผลที่ไม่อนุมัติ' : undefined}
            purpose={booking.status === 'SUPERSEDED' ? 'มีการจองที่มีสิทธิ์สูงกว่าใช้ช่วงเวลานี้แทน' : reason ?? booking.purpose}
-           actions={booking.roomId && <AccountRequestAction variant="edit" onClick={() => setRebooking(booking)}>เลือกเวลาใหม่</AccountRequestAction>}/>
+           actions={booking.roomId && <AccountRequestAction variant="edit" icon="calendar" onClick={() => setRebooking(booking)}>เลือกเวลาใหม่</AccountRequestAction>}/>
        }
        return <EditableRequestCard key={booking.id} id={booking.id} type="booking" start={booking.startsAt} end={booking.endsAt} editable={editable} articleProps={requestFocus(booking.id)}
          title={booking.roomName === '—' ? booking.roomCode : booking.roomName}
@@ -91,7 +91,7 @@ export function AccountRequestsPage(){
  {tab === 'keys' && (keys.isPending ? <LoadingSpinner label="กำลังโหลดข้อมูลกุญแจ…"/> : keys.error
    ? <p className="panel-error">{keys.error.message}</p> : <div className="account-request-card-list">
      {keyHistory.map(loan => <AccountRequestCard key={loan.id} articleProps={requestFocus(loan.id)}
-       title={`ห้อง ${loan.roomCode}`} status={accountKeyLoanStatus(loan)}
+       kind="key" title={`ห้อง ${loan.roomCode}`} status={accountKeyLoanStatus(loan)}
        time={loan.expectedReturnAt ? `กำหนดคืน ${dateTime.format(new Date(loan.expectedReturnAt))}` : '—'}
        purposeLabel="ที่มาของสิทธิ์"
        purpose={loan.usageSource === 'BOOKING' ? 'สิทธิ์จากการจองห้อง' : loan.usageSource === 'CLASS_SCHEDULE' ? 'สิทธิ์จากตารางเรียน' : 'เบิกกุญแจโดยตรง'}

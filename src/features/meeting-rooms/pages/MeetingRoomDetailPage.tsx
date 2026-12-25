@@ -109,6 +109,8 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       state: 'occupied', label: bookingLabel,
       disabled: !canSelectOccupied(event),
     }
+    if (time === closingBoundary) return !start ? { state: 'elapsed', label: 'สิ้นสุดเท่านั้น', disabled: true }
+      : { state: 'free', label: 'สิ้นสุดได้', disabled: Boolean(end) }
     return { state: 'free', label: 'ว่าง', disabled: false }
   }
   const selectSlot = (time: string) => {

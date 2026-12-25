@@ -76,3 +76,7 @@
 }
 .meeting-room-tile em[data-open="true"] { background: var(--color-green-bg); color: var(--color-green-text); }
 .meeting-room-denied { margin: 0 0 12px; padding: 16px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-red-text); }
+
+/* Same height as "เลือกเวลาใหม่" on the history cards; the whole tile is the hit area. */
+.meeting-room-picker .meeting-room-tile span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: calc(36px / var(--public-layout-scale, 1)); padding-block: 0; }
+@media (min-width: 1280px) { .meeting-room-picker .meeting-room-tile span { min-height: calc(38px / var(--public-layout-scale, 1)); } }

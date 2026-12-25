@@ -55,3 +55,8 @@
   .public-shell .public-main > main > .key-account-page.account-profile { max-width: none; margin-inline: 0; }
   .account-profile > :not(.public-page-heading) { box-sizing: border-box; width: 100%; max-width: 450px; margin-inline: auto; }
 }
+
+.account-profile > .profile-logout-action { min-height: calc(36px / var(--public-layout-scale, 1)); padding-block: 0; }
+.account-profile > .profile-logout-action::after { content: ''; position: absolute; inset: -5px 0; }
+@media (min-width: 1280px) { .account-profile > .profile-logout-action { min-height: calc(38px / var(--public-layout-scale, 1)); } }
+.account-profile > .profile-logout-action { position: relative; }

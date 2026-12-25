@@ -104,3 +104,19 @@
     max-height: min(420px, calc(100dvh - 68px));
   }
 }
+
+/* Figma 148-2578 B: one round button, count overlapping the top right corner. */
+.student-shell .key-header-account .notification-bell > button,
+.public-shell.has-bottom-nav .public-wave-header .notification-bell > button {
+  position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none;
+  width: calc(44px / var(--public-layout-scale, 1)); min-width: 0; height: calc(44px / var(--public-layout-scale, 1)); min-height: 0; padding: 0;
+  border: 1px solid var(--color-border); border-radius: 50%; background: #fff;
+}
+.student-shell .notification-bell > button > .notification-count,
+.public-shell.has-bottom-nav .notification-bell > button > .notification-count {
+  position: absolute; inset: -4px auto auto 24px; display: grid; place-items: center; box-sizing: border-box;
+  min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 10px;
+  background: #c8102e; color: #fff; font-size: 11px; font-weight: 700; line-height: 1;
+}
+.student-shell .key-header-account .notification-bell > button > svg,
+.public-shell.has-bottom-nav .public-wave-header .notification-bell > button > svg { flex: none; width: calc(22px / var(--public-layout-scale, 1)); height: calc(22px / var(--public-layout-scale, 1)); fill: none; stroke: var(--color-navy); }

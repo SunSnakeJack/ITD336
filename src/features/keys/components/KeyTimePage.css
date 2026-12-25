@@ -19,15 +19,16 @@
 .key-time-room span { color: var(--color-text-muted); font-size: 14px; }
 .key-time-room em { color: var(--color-green-text); font-size: 14px; font-style: normal; }
 
-.key-time-history header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .key-time-page .key-time-history h2 { margin: 0; color: var(--color-navy); font-size: 16px; font-weight: 700; }
-.key-time-history small { color: var(--color-text-muted); }
-.key-time-history header button {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
-  border-radius: var(--radius-control); background: transparent; color: var(--color-navy); cursor: pointer;
-}
-.key-time-history header svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.key-time-history[data-open="true"] header svg { transform: rotate(180deg); }
+.key-time-history h2 button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.key-time-history h2 svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.key-time-history[data-open="true"] h2 svg { transform: rotate(180deg); }
+.student-shell .key-time-page .key-borrower-list { display: block; margin: 0; padding: 0; list-style: none; }
+.student-shell .key-time-page .key-borrower-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; margin: 0; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.student-shell .key-time-page .key-borrower-list li + li { border-top: 1px solid var(--color-border); }
+.key-borrower-list strong { grid-column: 1 / -1; color: var(--color-navy); font-size: 13px; font-weight: 500; }
+.key-borrower-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.key-borrower-list li > time { color: var(--color-text-muted); }
 .key-time-history[data-open="false"] .key-time-history-body { display: none; }
 
 .key-time-schedule h2 { margin: 0 0 6px; color: var(--color-navy); font-size: 17px; }
@@ -82,8 +83,6 @@
   .key-time-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .key-time-room { grid-template-columns: minmax(0, 1fr); }
   .key-time-room img { width: 100%; max-width: 334px; height: 180px; justify-self: start; }
-  .key-time-history header button, .key-time-history header small { display: none; }
-  .key-time-history[data-open="false"] .key-time-history-body { display: block; }
   .key-pair-time { display: inline; }
 }
 
@@ -95,10 +94,7 @@
 .key-time-page .key-schedule-grid button[data-state="occupied"] { --slot-border: transparent; }
 .key-time-page .key-schedule-grid button[data-state="selected"] { --slot-border: var(--color-navy); }
 .key-time-page .key-slot-grid.key-schedule-grid button[data-state="range"] { --slot-bg: #e4e4f2; --slot-border: var(--color-navy); --slot-text: var(--color-navy); }
-.student-shell .key-time-page .key-time-history header > div { display: grid; gap: 2px; }
 .key-time-page .key-time-history .key-booking-day p { padding: 4px 0; border: 0; border-radius: 0; background: transparent; }
 .student-shell .key-time-page .key-time-summary .key-select-arrow { flex: 0 0 12px; width: 12px; height: 8px; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.8; rotate: 0deg; transform: none; }
 .student-shell .key-time-page .key-time-summary .key-select-arrow[data-direction="up"] { transform: rotate(180deg); }
-@media (min-width: 1280px) {
-  .student-shell .key-time-page .key-time-history header small { display: none; }
-}
+.key-borrower-list strong time { color: inherit; }

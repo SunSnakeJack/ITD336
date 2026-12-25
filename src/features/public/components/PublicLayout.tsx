@@ -41,7 +41,9 @@ export function PublicLayout({ identity, loading, onLogout }: { identity: AuthId
   const scope = identity?.userId ?? 'guest'
   const currentRoot = publicMenuRoot(pathname)
   const content = useRef<HTMLElement>(null)
-  useTabScrollPosition(!loading && currentRoot ? `page-scroll:${scope}:${returnTo}` : undefined, content)
+  // The key board's tabs are the same page: switching them must not move the screen.
+  const scrollTarget = pathname === '/keys' ? returnTo.replace(/[?&]tab=special/, '') : returnTo
+  useTabScrollPosition(!loading && currentRoot ? `page-scroll:${scope}:${scrollTarget}` : undefined, content)
   useEffect(() => {
     if (!loading && currentRoot) rememberPublicMenu(scope, currentRoot, returnTo)
   }, [loading, currentRoot, scope, returnTo])

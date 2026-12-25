@@ -1,33 +1,31 @@
 import { useId, useState } from 'react'
-import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
 import type { PublicKeyRequestHistoryItem } from '../key.types'
 import { bangkokClock } from '../utils/key-catalog-time'
 
-const shortDate = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' })
+const day = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' })
 
-/** Recent borrowers: folded to the latest entry on phones, always open on desktop. */
+/** Figma 149-2578 D: the whole heading row opens the three latest entries, without an inner scroll. */
 export function KeyBorrowerHistory({ items, pending, failed }: {
   items: PublicKeyRequestHistoryItem[]; pending: boolean; failed: boolean
 }) {
   const [open, setOpen] = useState(false)
   const bodyId = useId()
-  const latest = [...items].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))[0]
-  return <article className="key-time-card key-time-history key-history" data-open={open}>
-    <header>
-      <div>
-        <h2>รายการผู้เบิกกุญแจ</h2>
-        {latest && !open && <small>ล่าสุด: {shortDate.format(new Date(latest.startsAt))} {bangkokClock(latest.startsAt)}–{bangkokClock(latest.endsAt)} น.</small>}
-      </div>
-      <button type="button" aria-expanded={open} aria-controls={bodyId}
-        aria-label={open ? 'ซ่อนรายการผู้เบิกกุญแจ' : 'แสดงรายการผู้เบิกกุญแจ'} onClick={() => setOpen(value => !value)}>
-        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" /></svg>
-      </button>
-    </header>
+  const latest = [...items].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt)).slice(0, 3)
+  const empty = !pending && !failed && !latest.length
+  return <article className="key-time-card key-time-history key-history" data-open={open || empty}>
+    <h2>{empty ? 'รายการผู้เบิกกุญแจ' : <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(value => !value)}>
+      รายการผู้เบิกกุญแจ
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+    </button>}</h2>
     <div className="key-time-history-body" id={bodyId}>
       {pending ? <p className="key-detail-empty">กำลังโหลดรายการ…</p>
         : failed ? <p className="key-detail-empty">ไม่สามารถโหลดรายการได้</p>
-        : items.length ? <RoomUsageHistory items={items.map(item => ({ ...item, title: item.requesterName }))} label="รายการผู้เบิกกุญแจทั้งหมด" heading="รายการเบิก" compact />
-        : <p className="key-detail-empty">— ยังไม่มีรายการ —</p>}
+        : empty ? <p className="key-detail-empty">ยังไม่มีรายการเบิก</p>
+        : <ul className="key-borrower-list" aria-label="รายการผู้เบิกกุญแจล่าสุด">{latest.map(item => <li key={item.id}>
+          <strong>รายการเบิก · <time dateTime={item.startsAt}>{day.format(new Date(item.startsAt))}</time></strong>
+          <span title={item.requesterName}>{item.requesterName}</span>
+          <time dateTime={item.startsAt}>{bangkokClock(item.startsAt)}–{bangkokClock(item.endsAt)} น.</time>
+        </li>)}</ul>}
     </div>
   </article>
 }

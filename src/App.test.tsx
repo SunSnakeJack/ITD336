@@ -836,7 +836,7 @@ describe('Authentication entry point', () => {
     expect(screen.getByRole('option', { name: '16:30 น.' })).toBeInTheDocument()
   })
 
-  it('keeps ten key-request history rows in a three-row scroll area', async () => {
+  it('shows the three latest key borrowers behind the card heading', async () => {
     const historyRows = Array.from({ length: 10 }, (_, index) => ({
       id: `req-${index + 1}`,
       requester_name: `นศ. ผู้ทดสอบ ${index + 1}`,
@@ -852,9 +852,12 @@ describe('Authentication entry point', () => {
 
     renderPath('/keys/rooms/room-1')
 
-    const list = await screen.findByRole('region', { name: 'รายการผู้เบิกกุญแจทั้งหมด' })
-    expect(list).toHaveClass('is-compact')
-    expect(list.querySelectorAll('p')).toHaveLength(10)
+    const toggle = await screen.findByRole('button', { name: 'รายการผู้เบิกกุญแจ' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggle)
+    const list = await screen.findByRole('list', { name: 'รายการผู้เบิกกุญแจล่าสุด' })
+    expect(list.querySelectorAll('li')).toHaveLength(3)
+    expect(list).toHaveTextContent('ผู้ทดสอบ 10')
   })
 
   it('opens an anonymous key-request form for a general laboratory', async () => {
@@ -1253,7 +1256,7 @@ describe('Authentication entry point', () => {
     fireEvent.change(screen.getByLabelText('ระบุวัตถุประสงค์'), { target: { value: 'ทำโครงงาน' } })
     fireEvent.click(screen.getByRole('link', { name: 'ย้อนกลับ' }))
     fireEvent.click(await screen.findByRole('button', { name: /17:30.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('button', { name: /18:00.*ว่าง/ }))
+    fireEvent.click(screen.getByRole('button', { name: /18:00.*คืนได้/ }))
     fireEvent.click(screen.getByRole('link', { name: /^ต่อไป/ }))
     expect(await screen.findByRole('button', { name: 'เวลาเบิก 17:30 น.' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'เวลาคืน 18:00 น.' })).toBeInTheDocument()
@@ -1301,7 +1304,7 @@ describe('Authentication entry point', () => {
     expect(screen.getByRole('button', { name: /07:20.*ว่าง/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /17:10.*ว่าง/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /17:30.*ว่าง/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /17:00.*ว่าง/ }))
+    fireEvent.click(screen.getByRole('button', { name: /17:00.*คืนได้/ }))
     fireEvent.click(screen.getByRole('link', { name: /^ต่อไป/ }))
     expect(await screen.findByRole('button', { name: 'เวลาเบิก 07:00 น.' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'เวลาคืน 17:00 น.' })).toBeInTheDocument()
@@ -1361,7 +1364,7 @@ describe('Authentication entry point', () => {
     vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: [{ id: 'room-1', code: 'S2407', name: 'ห้อง S2407', room_type_name: 'Computer Room', active: true, usage_scope: 'LABORATORY', requires_sso_for_key_request: false }], error: null } as never)
     renderPath('/keys/rooms/room-1')
     fireEvent.click(await screen.findByRole('button', { name: /17:30.*ว่าง/ }))
-    fireEvent.click(screen.getByRole('button', { name: /18:00.*ว่าง/ }))
+    fireEvent.click(screen.getByRole('button', { name: /18:00.*คืนได้/ }))
     expect(screen.getByRole('button', { name: /18:00.*คืน/ })).toHaveClass('selected')
     expect(screen.getByRole('link', { name: /^ต่อไป/ })).toHaveAttribute('href', expect.stringMatching(/end=18%3A00|end=18:00/))
   })

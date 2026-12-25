@@ -88,11 +88,15 @@ export function KeyRequestRoomDetailPage({ identity }: { identity: AuthIdentity 
       return { state: elapsed ? 'elapsed' : 'occupied', label: publicTitle.split(' · ')[0].trim() || 'มีผู้ใช้', disabled }
     }
     if (elapsed) return { state: 'elapsed', label: 'ผ่านแล้ว', disabled }
+    // The closing time can only end a range, so it stays off until a start is chosen.
+    if (time === closingTime && !disabled) return !start ? { state: 'elapsed', label: 'คืนเท่านั้น', disabled: true }
+      : { state: 'free', label: 'คืนได้', disabled: Boolean(end) }
     return { state: 'free', label: 'ว่าง', disabled }
   }
   const selectSlot = (time: string) => {
     if (isUnavailable(time)){setSelectionNotice('ช่วงเวลานี้ไม่ว่าง กรุณาเลือกเวลาอื่น');return}
-    if (time === closingTime && (!start || end)) { setSelectionNotice(`เวลา ${closingTime} ใช้เป็นเวลาสิ้นสุดเท่านั้น`); return }
+    if (time === closingTime && !start) return
+    if (time === closingTime && end) { setSelectionNotice(`เวลา ${closingTime} ใช้เป็นเวลาสิ้นสุดเท่านั้น`); return }
     if (start === time) { changeStart(null); return }
     if (!start || end) { changeStart(time); return }
     if (time > start) {

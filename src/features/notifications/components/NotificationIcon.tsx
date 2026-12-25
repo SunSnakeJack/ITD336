@@ -10,11 +10,11 @@ const paths: Record<Tone, string> = {
 }
 
 const tones: Array<[RegExp, Tone]> = [
-  [/_(APPROVED|CONFIRMED)$/, 'approved'], [/_(SUBMITTED|CREATED)$/, 'waiting'], [/_REJECTED$/, 'rejected'],
+  [/_(APPROVED|CONFIRMED|RETURNED|RETURN_VERIFIED|IN_USE)$/, 'approved'], [/_(SUBMITTED|CREATED)$/, 'waiting'], [/_REJECTED$/, 'rejected'],
   [/_CANCELLED$/, 'cancelled'], [/_SUPERSEDED$/, 'superseded'], [/_(ENDING_SOON|ENDED|STARTING_SOON|START_TIME|DUE)$/, 'due'],
 ]
 
-/** Types without a designed icon (key in use, returned) get none. */
+/** Unknown types keep the empty circle so titles stay aligned. */
 export function NotificationIcon({ type }: { type: string }) {
   const tone = tones.find(([pattern]) => pattern.test(type))?.[1]
   return <span className="notification-icon" data-tone={tone} aria-hidden="true">

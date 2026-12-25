@@ -14,15 +14,16 @@
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #fff3d2;
-  color: #855808;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--request-status-bg);
+  color: var(--request-status-text);
 }
 .account-request-card-icon svg { width: 20px; height: 20px; }
 .account-request-card-header h3 { margin: 0; color: var(--color-navy); font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
-.account-request-card-status {
+.account-request-card-status,
+.account-request-card-icon {
   --request-status-bg: #ececf2;
   --request-status-text: #3d3d5c;
   padding: 4px 12px;
@@ -32,12 +33,18 @@
   font-size: .8rem;
   font-weight: 700;
 }
-.account-request-card-status[data-tone="amber"] { --request-status-bg: #fff2cc; --request-status-text: #704800; }
-.account-request-card-status[data-tone="green"] { --request-status-bg: #e0f4e5; --request-status-text: #18562a; }
-.account-request-card-status[data-tone="blue"] { --request-status-bg: #e5efff; --request-status-text: #194586; }
-.account-request-card-status[data-tone="orange"] { --request-status-bg: #ffecd9; --request-status-text: #843c09; }
-.account-request-card-status[data-tone="red"] { --request-status-bg: #fce7e7; --request-status-text: #8f2121; }
-.account-request-card-status[data-tone="purple"] { --request-status-bg: #f0e7fc; --request-status-text: #59328b; }
+.account-request-card-status[data-tone="amber"],
+.account-request-card-icon[data-tone="amber"] { --request-status-bg: #fff2cc; --request-status-text: #704800; }
+.account-request-card-status[data-tone="green"],
+.account-request-card-icon[data-tone="green"] { --request-status-bg: #e0f4e5; --request-status-text: #18562a; }
+.account-request-card-status[data-tone="blue"],
+.account-request-card-icon[data-tone="blue"] { --request-status-bg: #e5efff; --request-status-text: #194586; }
+.account-request-card-status[data-tone="orange"],
+.account-request-card-icon[data-tone="orange"] { --request-status-bg: #ffecd9; --request-status-text: #843c09; }
+.account-request-card-status[data-tone="red"],
+.account-request-card-icon[data-tone="red"] { --request-status-bg: #fce7e7; --request-status-text: #8f2121; }
+.account-request-card-status[data-tone="purple"],
+.account-request-card-icon[data-tone="purple"] { --request-status-bg: #f0e7fc; --request-status-text: #59328b; }
 .account-request-card-time { min-width: 0; color: #3d3d5c; }
 .account-request-card-footer { display: grid; gap: 10px; border-top: 1px solid var(--color-border); padding-top: 10px; }
 .account-request-card-purpose { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }

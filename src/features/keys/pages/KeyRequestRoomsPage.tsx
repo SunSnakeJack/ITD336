@@ -16,6 +16,8 @@ import { useKeyBoard } from '../hooks/useKeyBoard'
 import { KeyBoardSheet } from '../components/KeyBoardSheet'
 import { useKeyActions } from '../components/useKeyActions'
 import '../components/KeyBoard.css'
+import { KeyOverdueBanner } from '../components/KeyOverdueBanner'
+import { useMediaQuery } from '../../../shared/components/useMediaQuery'
 
 const todayLabel = () => new Intl.DateTimeFormat('th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date())
 
@@ -41,6 +43,8 @@ export function KeyRequestRoomsPage({ identity }: { identity: AuthIdentity | nul
   const actions = useKeyActions()
   const [openRoom, setOpenRoom] = useState<string | null>(null)
   const openEntry = openRoom ? entries.get(openRoom) : undefined
+  // The wide layout shows both cabinets, so only the tabbed layouts count one tab at a time.
+  const bothCabinets = useMediaQuery('(min-width: 1280px)')
 
   useEffect(() => {
     if (returnToSpecial && !loading && window.matchMedia?.('(min-width: 720px)').matches) {
@@ -78,7 +82,9 @@ export function KeyRequestRoomsPage({ identity }: { identity: AuthIdentity | nul
         <button key={id} id={`${id}-tab`} type="button" role="tab" aria-controls={`${id}-panel`}
           aria-selected={activeSection === id} tabIndex={activeSection === id ? 0 : -1}
           onClick={() => selectSection(id)}>{keyTag && id === 'special-rooms' ? 'ห้องพิเศษ' : title}
-          {keyTag && <span aria-hidden="true"> ({rooms.length})</span>}</button>
+          {keyTag && <span aria-hidden="true"> ({rooms.length})</span>}
+          {keyTag && rooms.some(room => entries.get(room.id)?.status === 'overdue') &&
+            <><span className="key-tab-dot" aria-hidden="true" /><span className="sr-only"> มีกุญแจเลยเวลาคืน</span></>}</button>
       ))}
     </div>
   )
@@ -86,7 +92,8 @@ export function KeyRequestRoomsPage({ identity }: { identity: AuthIdentity | nul
   return <section className="key-request-entry key-room-catalog-page">
     <PublicPageHeading title={keyTag ? 'แผงกุญแจ' : 'เลือกกุญแจที่ต้องการเบิก'}
       description={keyTag ? todayLabel() : 'เลือกห้องที่ต้องการเบิกกุญแจ'} />
-    {keyTag && !loading && !rooms.error && <KeyBoardStats entries={board} value={filter} onChange={setFilter} />}
+    {keyTag && !loading && !rooms.error && <KeyBoardStats entries={bothCabinets ? board : board.filter(entry => Boolean(entry.room.requiresSsoForKeyRequest) === returnToSpecial)} value={filter} onChange={setFilter} />}
+    {keyTag && !loading && !rooms.error && <KeyOverdueBanner entries={board} disabled={actions.pending} onReturn={actions.open} />}
     {(loading || rooms.error) && tabs}
     {loading ? <LoadingSpinner label="กำลังโหลดข้อมูลห้อง…" /> : rooms.error ? <div className="key-request-error" role="alert"><strong>ไม่สามารถโหลดข้อมูลห้องได้</strong><button onClick={() => void rooms.refetch()}>ลองใหม่</button></div> : <div className={keyTag ? 'key-board' : undefined}>
       {keyTag && <p className="key-board-hint">แตะกุญแจที่อยู่ที่แผงเพื่อเบิก แตะกุญแจอื่นเพื่อดูรายละเอียด</p>}

@@ -5,11 +5,15 @@ import { testAccountMessages, type TestAccountInput } from '../staff-test-accoun
 import type { StaffRoleOption } from '../types/staff-user.types'
 import { randomPassword } from '../utils/random-password'
 
+const DOMAIN = '@northbkk.ac.th'
+/** The field holds the part before @; a pasted full address of the same domain is trimmed to it. */
+const localPart = (value: string) => value.trim().toLowerCase().endsWith(DOMAIN) ? value.trim().slice(0, -DOMAIN.length) : value
+
 export function StaffTestAccountForm({ roles, pending, error, onClose, onCreate }: {
   roles: StaffRoleOption[]; pending: boolean; error?: string
   onClose: () => void; onCreate: (input: TestAccountInput) => void
 }) {
-  const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
   const [role, setRole] = useState('STUDENT')
   const [days, setDays] = useState('7')
   const [password, setPassword] = useState(randomPassword)
@@ -17,6 +21,8 @@ export function StaffTestAccountForm({ roles, pending, error, onClose, onCreate 
   const [validation, setValidation] = useState('')
   const weak = isWeakPassword(password)
   const submit = () => {
+    // Anything else containing @ is sent as typed, so the shared check rejects it.
+    const email = name.includes('@') ? name : name && `${name.trim()}${DOMAIN}`
     const parsed = parseTestAccountRequest({ email, fullName: email.split('@')[0], password, roleCodes: [role], days: weak ? 1 : Number(days) })
     if ('error' in parsed) { setValidation(testAccountMessages[parsed.error]); return }
     setValidation('')
@@ -26,8 +32,12 @@ export function StaffTestAccountForm({ roles, pending, error, onClose, onCreate 
 
   return <form noValidate onSubmit={event => { event.preventDefault(); submit() }}>
     <div className="staff-add-user-fields staff-test-fields">
-      <label className="wide">ชื่อบัญชี (บังคับขึ้นต้น uitest.)
-        <input type="email" autoFocus autoComplete="off" value={email} placeholder="uitest.student01@northbkk.ac.th" onChange={event => setEmail(event.target.value)} /></label>
+      <label className="wide" htmlFor="staff-test-name">ชื่อบัญชี (บังคับขึ้นต้น uitest.)</label>
+      <div className="wide staff-test-email">
+        <input id="staff-test-name" type="text" inputMode="email" autoFocus autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="staff-test-domain"
+          value={name} placeholder="uitest.student01" onChange={event => setName(localPart(event.target.value))} />
+        <span id="staff-test-domain">{DOMAIN}</span>
+      </div>
       <div className="wide"><SelectField label="บทบาท (ไม่มี Admin)" value={role} placeholder="เลือกบทบาท" onChange={setRole}
         options={roles.filter(({ code }) => code !== 'ADMIN' && code !== 'PRIORITY_USER').map(({ code, name }) => ({ value: code, label: name }))} /></div>
       <div className="wide"><SelectField label="หมดอายุอัตโนมัติ" value={weak ? '1' : days} placeholder="เลือกอายุบัญชี" disabled={weak} onChange={setDays}

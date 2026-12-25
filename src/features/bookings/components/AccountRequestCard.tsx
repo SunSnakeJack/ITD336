@@ -23,6 +23,7 @@ interface CardProps {
   purpose: ReactNode
   purposeLabel?: string
   actions?: ReactNode
+  kind?: 'booking' | 'key'
   articleProps?: ComponentProps<'article'>
 }
 
@@ -53,12 +54,12 @@ function PurposeText({ label, children }: { label: string; children: ReactNode }
 }
 
 export function AccountRequestCard({
-  title, status, editing, time, purpose, purposeLabel, actions, articleProps,
+  title, status, kind = 'booking', editing, time, purpose, purposeLabel, actions, articleProps,
 }: CardProps) {
   return <article {...articleProps} className={editing ? 'account-request-card is-editing' : 'account-request-card'}>
     <header className="account-request-card-header">
       <div className="account-request-card-room">
-        <RequestIcon />
+        <RequestIcon kind={kind} tone={status.tone} />
         <h3>{title}</h3>
       </div>
       <span className="account-request-card-status" data-tone={status.tone}>{status.label}</span>
@@ -71,23 +72,24 @@ export function AccountRequestCard({
   </article>
 }
 
-function RequestIcon() {
-  return <span className="account-request-card-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 3l13 2v14L5 21V3Zm9 9h.1"/>
+const keyPaths = <><circle cx="6.25" cy="12.92" r="4.58"/><path d="m9.5 9.67 8-8m-4.58 4.58 2.5 2.5 2.92-2.92-2.5-2.5"/></>
+
+function RequestIcon({ kind, tone }: { kind: 'booking' | 'key'; tone: AccountRequestStatus['tone'] }) {
+  return <span className="account-request-card-icon" data-kind={kind} data-tone={tone} aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {kind === 'key' ? keyPaths : <path d="M13.33 17.5v-1.67a3.33 3.33 0 0 0-3.33-3.33H5a3.33 3.33 0 0 0-3.33 3.33v1.67M18.33 17.5v-1.67a3.33 3.33 0 0 0-2.5-3.22M13.33 2.61a3.33 3.33 0 0 1 0 6.46M10.83 5.83a3.33 3.33 0 1 1-6.66 0 3.33 3.33 0 0 1 6.66 0Z"/>}
     </svg>
   </span>
 }
 
-export function AccountRequestAction({ variant, children, ...props }: ComponentProps<'button'> & {
-  variant: 'return' | 'cancel' | 'edit' | 'neutral' | 'save'
+export function AccountRequestAction({ variant, icon, children, ...props }: ComponentProps<'button'> & {
+  variant: 'return' | 'cancel' | 'edit' | 'neutral' | 'save'; icon?: 'calendar'
 }) {
   return <button {...props} type="button" className={`account-request-action account-request-action-${variant}`}>
-    {(variant === 'return' || variant === 'cancel' || variant === 'edit') && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      {variant === 'return'
-        ? <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>
-        : variant === 'edit' ? <path d="m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4"/>
-          : <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>}
+    {variant === 'return' && <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">{keyPaths}</svg>}
+    {variant === 'cancel' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>}
+    {variant === 'edit' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+      {icon === 'calendar' ? <path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm11-2v4M8 2v4M3 10h18m-9 3v4l2 1"/> : <path d="m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4"/>}
     </svg>}
     {children}
   </button>

@@ -104,3 +104,17 @@
   .student-shell .key-room-catalog-page .key-board .key-room-tabs button { position: relative; min-height: 34px; height: 34px; padding-block: 0; }
   .student-shell .key-room-catalog-page .key-board .key-room-tabs button::after { content: ''; position: absolute; inset: -5px 0; }
 }
+
+.key-overdue-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #b3261e; border-radius: 10px; background: #fdeeed; }
+.key-overdue-banner > div { display: grid; gap: 2px; min-width: 0; }
+.key-overdue-banner strong { color: #b3261e; font-size: 13px; }
+.key-overdue-banner span { font-size: 12px; }
+.key-overdue-banner button { position: relative; flex: none; min-height: calc(36px / var(--public-layout-scale, 1)); padding: 0 16px; border: 0; border-radius: 8px; background: var(--color-navy); color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.key-overdue-banner button::after { content: ''; position: absolute; inset: -5px 0; }
+.key-tab-dot { display: inline-block; width: 10px; height: 10px; margin-inline-start: 4px; border-radius: 50%; background: #b3261e; vertical-align: top; }
+.key-room-tabs .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Both cabinets share one grid cell, so the page keeps the taller height when the tab changes. */
+@media (max-width: 1279.98px) {
+  .key-board-cabinets .key-room-group { grid-area: 1 / 1; align-content: start; }
+  .key-board .key-room-group[data-active="false"] { display: block; visibility: hidden; }
+}

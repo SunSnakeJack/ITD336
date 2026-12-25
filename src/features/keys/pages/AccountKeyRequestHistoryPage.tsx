@@ -24,7 +24,7 @@ export function AccountKeyRequestHistoryPage({ embedded = false, loanCount = 0, 
         && Date.parse(item.startsAt) > now
       const rejected = item.status === 'REJECTED'
       return <EditableRequestCard key={item.id} id={item.id} type="key_request" start={item.startsAt} end={item.endsAt} editable={editable} purposeEditable={item.purposeType === 'OTHER'} articleProps={requestFocus(item.id)}
-        title={`ห้อง ${item.roomCode}`}
+        kind="key" title={`ห้อง ${item.roomCode}`}
         status={accountKeyRequestStatus(item.status, item.endsAt, now, canReturn)}
         time={<AccountRequestTime start={item.startsAt} end={item.endsAt}/>}
         purposeLabel={rejected ? 'เหตุผลที่ไม่อนุมัติ' : undefined}

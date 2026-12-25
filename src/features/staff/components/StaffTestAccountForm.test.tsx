@@ -56,4 +56,22 @@ describe('StaffTestAccountForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'สุ่มใหม่' }))
     expect((password() as HTMLInputElement).value).not.toBe(first)
   })
+
+  it('takes the name before @ and adds the fixed domain', () => {
+    const create = show()
+    expect(screen.getByText('@northbkk.ac.th')).toBeInTheDocument()
+    fireEvent.change(email(), { target: { value: 'uitest.b' } })
+    submit()
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ email: 'uitest.b@northbkk.ac.th', fullName: 'uitest.b' }))
+  })
+
+  it('trims a pasted full address and rejects another domain', () => {
+    const create = show()
+    fireEvent.change(email(), { target: { value: ' UITest.c@NorthBKK.ac.th ' } })
+    expect(email()).toHaveValue('UITest.c')
+    fireEvent.change(email(), { target: { value: 'uitest.c@example.com' } })
+    submit()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(create).not.toHaveBeenCalled()
+  })
 })

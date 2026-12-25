@@ -7,4 +7,9 @@ describe('NotificationIcon', () => {
     const { container } = render(<NotificationIcon type={type} />)
     expect(container.querySelector('[data-tone="due"] svg')).not.toBeNull()
   })
+
+  it.each(['KEY_REQUEST_RETURNED', 'KEY_RETURNED', 'KEY_RETURN_VERIFIED', 'KEY_REQUEST_IN_USE'])('shows the green check for %s', type => {
+    const { container } = render(<NotificationIcon type={type} />)
+    expect(container.querySelector('[data-tone="approved"] svg')).not.toBeNull()
+  })
 })

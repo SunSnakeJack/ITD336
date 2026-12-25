@@ -188,3 +188,12 @@
 .student-shell.public-shell {
   background: var(--theme-surface);
 }
+
+.public-account-dropdown > .public-account-logout { min-height: calc(36px / var(--public-layout-scale, 1)); padding-block: 0; }
+.public-account-dropdown > .public-account-logout::after { content: ''; position: absolute; inset: -5px 0; }
+@media (min-width: 1280px) { .public-account-dropdown > .public-account-logout { min-height: calc(38px / var(--public-layout-scale, 1)); } }
+
+/* Same height as the small card buttons; the hit area stays 44px. */
+.user-menu-drawer > button.user-menu-logout { position: relative; box-sizing: border-box; min-height: calc(36px / var(--public-layout-scale, 1)); padding-block: 0; }
+.user-menu-drawer > button.user-menu-logout::after { content: ''; position: absolute; inset: -5px 0; }
+@media (min-width: 1280px) { .user-menu-drawer > button.user-menu-logout { min-height: calc(38px / var(--public-layout-scale, 1)); } }
