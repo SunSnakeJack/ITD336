@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.direct-email-return]
 verify_jwt = false
+
+[functions.admin-test-account]
+verify_jwt = true
