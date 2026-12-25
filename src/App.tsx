@@ -30,7 +30,7 @@ import { StaffSettingsPage } from "./features/staff/pages/StaffSettingsPage";
 import { StaffRoomDetailPage, StaffRoomFormPage } from "./features/staff/pages/StaffOverviewPages";
 import { StaffDisplaySettingsPage } from "./features/staff/pages/StaffDisplaySettingsPage";
 import { StaffRoomsPage } from "./features/staff/pages/StaffRoomsPage";
-import { StaffKeyRequestDetailPage, StaffMeetingRoomFormPage, StaffMeetingRoomsPage, StaffUserFormPage } from "./features/staff/pages/StaffManagementPages";
+import { StaffKeyRequestDetailPage, StaffMeetingRoomsPage, StaffUserFormPage } from "./features/staff/pages/StaffManagementPages";
 import { StaffKeyRequestsPage } from "./features/staff/pages/StaffKeyRequestsPage";
 import { StaffUsersPage } from "./features/staff/pages/StaffUsersPage";
 import { StaffLabHistoryPage, StaffMeetingHistoryPage } from "./features/staff/pages/StaffHistoryPages";
@@ -206,8 +206,8 @@ export function App() {
         <Route path="key-requests" element={<StaffKeyRequestsPage />} />
         <Route path="key-requests/:requestId" element={<StaffKeyRequestDetailPage />} />
         <Route path="meeting-rooms" element={<StaffMeetingRoomsPage />} />
-        <Route path="meeting-rooms/new" element={<StaffMeetingRoomFormPage />} />
-        <Route path="meeting-rooms/:roomId/edit" element={<StaffMeetingRoomFormPage />} />
+        <Route path="meeting-rooms/new" element={<StaffRoomFormPage />} />
+        <Route path="meeting-rooms/:roomId/edit" element={<StaffRoomFormPage />} />
         <Route path="history/labs" element={<StaffLabHistoryPage />} />
         <Route path="history/meetings" element={<StaffMeetingHistoryPage />} />
         <Route path="dashboard/labs" element={<StaffLabDashboardPage />} />
