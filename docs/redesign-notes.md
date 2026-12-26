@@ -283,3 +283,18 @@ Claude Code ของผู้ใช้เป็นคนเขียนต่�
 - หลัง apply อีเมลโหมด production จะเรียก Resend อ่านฉบับก่อน (timeout 1.5 วินาที) ยังไม่ได้ตรวจว่า Resend API key มีสิทธิ์อ่าน ถ้าไม่มีจะทำงานเหมือนเดิม
 
 **ขั้นตอนถัดไป:** 1) `npm test` 2) push `redesign_ITD336` 3) อนุมัติแล้วจึง apply 0126 และตรวจ log `email-worker` ว่าไม่มี 403
+
+## ปล่อยรุ่นขึ้นระบบจริง (2026-12-26) — แทนที่สถานะ "ยังไม่ apply / ยังไม่ deploy" ในหัวข้อก่อนหน้า
+
+- `main` = merge commit `d6fbba6` (โค้ดเดียวกับ `redesign_ITD336` ที่ `cc853ce`); Vercel Production deploy สำเร็จ; branch `redesign_ITD336` ยังเก็บไว้
+- migration 0124, 0125, 0126 apply กับ `kowauxeoonyspboynuig` แล้ว
+- Edge Functions: `email-worker` v41, `direct-email-cancel` v25, `admin-user-management` v10, `admin-test-account` v1; `verify_jwt` ตาม `supabase/config.toml`
+- หลังปล่อย: ไม่พบ 403 หรือ 5xx จากการใช้งานใน log ช่วง 15:24–15:29 UTC; `email-worker` ตอบ 200; หน้าแรกแสดงผลได้
+- `direct-email-cancel` ตอบ 503 `DIRECT_CANCEL_DISABLED_OR_INVALID_SCOPE` เพราะค่า environment ไม่ได้เปิดใช้ (เงื่อนไขนี้ไม่ได้เปลี่ยนจากรุ่นเดิม)
+- ยังไม่ได้ตรวจ: การต่อเธรดอีเมลหลัง 0126 (ยังไม่มีอีเมลถูกส่งในช่วงที่ดู), สิทธิ์อ่านของ Resend API key, หน้าที่ต้องล็อกอิน
+- Preview และ Production ยังใช้ฐานข้อมูลเดียวกัน
+
+### Rollback
+- เว็บ: Vercel Instant Rollback ไป `dpl_9JjnL93iEHf9WXf3u3qauEdPADDu` (main `d2b7361`) หรือ `git revert -m 1 d6fbba6`
+- ฟังก์ชัน: สำรองรุ่นก่อนปล่อยไว้ที่เครื่องผู้ดูแล `ITD336-function-backup-2026-12-26/per-function/<ชื่อ>` (นอก repo) deploy จากโฟลเดอร์นั้นด้วยค่า `verify_jwt` เดิม
+- 0126: `revoke select (entity_type, entity_id, recipient_email, status, provider_message_id, sent_at) on public.notification_outbox from service_role;`
