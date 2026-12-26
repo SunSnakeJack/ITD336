@@ -36,8 +36,9 @@ export function StaffUsageDashboardPage() {
   const [row, setRow] = useState<string>()
   const [picked, setPicked] = useState<string>()
   const todayKey = dayOf(now)
-  // A day picked before midnight must not leave the timeline in the past.
-  const day = picked && picked > todayKey ? picked : todayKey
+  // Nothing picked means "today", so the timeline moves on by itself at midnight.
+  const day = picked ?? todayKey
+  const showDay = (next: string) => setPicked(next === todayKey ? undefined : next)
   const rows = usage.data ?? []
   const data = approvalBoxes(rows, requests.data ?? [], now)
   const effective = applyRequestStatuses(rows, new Map(requests.data?.map(item => [item.id, item])))
@@ -48,7 +49,7 @@ export function StaffUsageDashboardPage() {
   const selectRow = (key: string) => {
     setRow(key)
     const target = targets?.get(key)
-    if (target?.day) setPicked(target.day)
+    if (target?.day) showDay(target.day)
   }
   // Meeting rooms go last; a closed room is still listed when something is on it that day.
   const listed = (rooms.data ?? []).filter(room => room.active || blocks.some(block => block.roomId === room.id))
@@ -69,7 +70,7 @@ export function StaffUsageDashboardPage() {
       <section className="today-timeline" aria-labelledby="today-timeline-title">
         <header>
           <h2 id="today-timeline-title">ตารางห้อง</h2>
-          <DayNav day={day} today={todayKey} onChange={setPicked} />
+          <DayNav day={day} today={todayKey} onChange={showDay} />
         </header>
         <RoomTimeline rooms={listed} blocks={blocks} now={now} showNow={day === todayKey} matched={matched}
           focused={row ? new Set(targets?.get(row)?.blockIds) : undefined} />

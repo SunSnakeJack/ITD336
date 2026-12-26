@@ -35,12 +35,15 @@ it('shows another day on request', () => {
   expect(dayBlocks([tomorrow], now, addDays('2026-12-25', 1)).map(block => block.label)).toEqual(['จองไว้'])
 })
 
-it('points rows at their blocks and never at a day before today', () => {
+it('points rows at their blocks on their own day, including earlier days', () => {
   const rows = [
     row('today', '09:00', '10:00'),
+    row('older', '09:00', '10:00', { roomId: 'e', startsAt: '2026-12-20T02:00:00Z', endsAt: '2026-12-20T05:00:00Z' }),
     row('old', '09:00', '10:00', { roomId: 'e', startsAt: '2026-12-24T02:00:00Z', endsAt: '2026-12-24T05:00:00Z' }),
   ]
   const targets = boxTargets('overdue', approvalBoxes(rows, [], now), rows, now)
   expect(targets.get('r')).toEqual({ blockIds: ['today'], day: '2026-12-25' })
-  expect(targets.get('e')).toEqual({ blockIds: ['old'], day: undefined })
+  // The room row reads "ค้างจาก" the oldest due item, so it opens that item's day.
+  expect(targets.get('e')).toEqual({ blockIds: ['older', 'old'], day: '2026-12-20' })
+  expect(dayBlocks(rows, now, '2026-12-20').map(block => [block.id, block.label])).toEqual([['older', 'เลยเวลา']])
 })

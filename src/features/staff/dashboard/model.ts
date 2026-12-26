@@ -18,21 +18,20 @@ export const addDays = (day: string, amount: number) => new Date(Date.parse(`${d
 
 export interface BoxTarget { blockIds: string[]; day?: string }
 
-/** What each listed row of a box points at on the timeline. The timeline never goes before today, so older days give no `day`. */
+/** What each listed row of a box points at on the timeline: its blocks and the day they are drawn on. */
 export function boxTargets(box: ApprovalBox, data: ReturnType<typeof approvalBoxes>, rows: StaffUsageRow[], now: number) {
-  const today = dayOf(now)
-  const reachable = (starts: string[]) => starts.map(dayOf).filter(day => day >= today).sort()[0]
   if (box === 'overdue') {
     const late = rows.filter(row => isOverdueKey(row, now))
     return new Map<string, BoxTarget>(data.overdue.map(room => {
       const mine = late.filter(row => row.roomId === room.roomId)
-      return [room.roomId, { blockIds: mine.map(row => row.transactionId), day: reachable(mine.map(row => row.startsAt)) }]
+      const oldest = mine.reduce((first, row) => Date.parse(row.endsAt) < Date.parse(first.endsAt) ? row : first, mine[0])
+      return [room.roomId, { blockIds: mine.map(row => row.transactionId), day: oldest && dayOf(oldest.startsAt) }]
     }))
   }
   const items = box === 'keys'
     ? data.keys.map(item => ({ id: item.id, startsAt: item.startsAt }))
     : data[box].map(row => ({ id: row.transactionId, startsAt: row.startsAt }))
-  return new Map<string, BoxTarget>(items.map(item => [item.id, { blockIds: [item.id], day: reachable([item.startsAt]) }]))
+  return new Map<string, BoxTarget>(items.map(item => [item.id, { blockIds: [item.id], day: dayOf(item.startsAt) }]))
 }
 
 /** Minutes after midnight, Bangkok time. */
@@ -74,7 +73,7 @@ export function dayBlocks(rows: StaffUsageRow[], now: number, day = dayKey.forma
   return blocks
 }
 
-/** 8:00–18:00, widened to whole hours when something today falls outside it. */
+/** 8:00–18:00, widened to whole hours when something that day falls outside it. */
 export function dayWindow(blocks: DayBlock[]) {
   const first = Math.min(8, ...blocks.map(block => Math.floor(block.start / 60)))
   const last = Math.max(18, ...blocks.map(block => Math.ceil(block.end / 60)))
