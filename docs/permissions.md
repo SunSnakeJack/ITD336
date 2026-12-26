@@ -55,3 +55,11 @@ Migration 0118 adds Thai display names to the role catalog and prepopulates the 
 ### เหตุผลเมื่อไม่อนุมัติ
 
 ตั้งแยกตามประเภทห้อง ค่าเริ่มต้นบังคับระบุเหตุผลตามพฤติกรรมเดิม เมื่อปิด ผู้อนุมัติสามารถเว้นเหตุผลได้ ทั้งคำขอจองห้องและคำขอเบิกกุญแจ ฐานข้อมูลตรวจค่าที่บันทึกไว้ขณะดำเนินการ และบันทึกเหตุผลเฉพาะเมื่อมีข้อความ
+
+## บัญชีทดลอง (migration 0124, ยังไม่ apply)
+
+- สร้างได้เฉพาะ ADMIN ผ่าน Edge Function `admin-test-account`; ตรวจสิทธิ์ซ้ำใน RPC `register_test_account` (เรียกได้เฉพาะ service_role)
+- อีเมลต้องเป็น `uitest.*@northbkk.ac.th`; ห้าม ADMIN และ PRIORITY_USER (trigger บน `user_roles` กันการเพิ่มทีหลังด้วย)
+- รหัสสั้นกว่า 12 ตัว: เฉพาะ STUDENT/TEACHER และหมดอายุ 1 วัน; อื่น ๆ หมดอายุไม่เกิน 7 วัน
+- cron `itd336-expire-test-accounts` ปิดบัญชีหมดอายุทุกนาที (ban + `account_status = INACTIVE`)
+- ข้อจำกัด: access token ที่ออกไปแล้วยังใช้ได้จนหมดอายุ (โดยปกติไม่เกิน 1 ชั่วโมง) สำหรับส่วนที่ไม่ได้ตรวจ `account_status`

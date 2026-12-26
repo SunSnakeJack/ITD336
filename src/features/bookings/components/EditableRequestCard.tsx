@@ -10,7 +10,7 @@ import { scheduleKeys } from '../../schedules/schedule.queries'
 import { availableEndTimes, timeSelectOptions, isRoomSlotOccupied } from '../../schedules/request-time-options'
 import { bookingKeys } from '../booking.queries'
 import { AccountRequestAction, AccountRequestCard } from './AccountRequestCard'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 type EditTimes = {
   date: string
@@ -28,9 +28,10 @@ async function getEditTimes(id: string, type: string): Promise<EditTimes> {
   return data as EditTimes
 }
 
-export function EditableRequestCard({ id, type, start, end, purpose, editable, purposeEditable = true, ...card }: Omit<
-  ComponentProps<typeof AccountRequestCard>, 'edit' | 'purpose'
+export function EditableRequestCard({ id, type, start, end, purpose, editable, purposeEditable = true, primaryAction, ...card }: Omit<
+  ComponentProps<typeof AccountRequestCard>, 'purpose'
 > & {
+  primaryAction?: ReactNode;
   id: string; type: 'booking' | 'key_request'; start: string; end: string; purpose: string;
   editable: boolean; purposeEditable?: boolean;
 }) {
@@ -70,17 +71,11 @@ export function EditableRequestCard({ id, type, start, end, purpose, editable, p
       ])
     },
   })
-  const edit = editable && <button type="button" className="request-edit-toggle" aria-label="แก้ไขรายละเอียด"
-    aria-expanded={editing} disabled={save.isPending} onClick={() => {
-      save.reset()
-      setDraft(editing ? null : { start: bangkokClock(start), end: bangkokClock(end), purpose })
-    }}>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4" />
-    </svg>
-  </button>
-
-  return <AccountRequestCard {...card} edit={edit} editing={editing}
+  const edit = editable && <AccountRequestAction variant="edit" aria-expanded={false} onClick={() => {
+    save.reset()
+    setDraft({ start: bangkokClock(start), end: bangkokClock(end), purpose })
+  }}>แก้ไขเวลา</AccountRequestAction>
+  return <AccountRequestCard {...card} editing={editing}
     time={editing && draft ? <div className="account-request-edit-times">
       <SelectField label="เวลาเริ่มต้น" value={selectedStart} placeholder="กรุณาเลือก" options={starts}
         disabled={!context || save.isPending} onChange={start => setDraft({ ...draft, start, end: '' })}/>
@@ -94,7 +89,7 @@ export function EditableRequestCard({ id, type, start, end, purpose, editable, p
       disabled={save.isPending} value={draft.purpose} onChange={event => setDraft({ ...draft, purpose: event.target.value })}/> : purpose}
     actions={editing && draft ? <>
       <AccountRequestAction variant="neutral" disabled={save.isPending} onClick={() => setDraft(null)}>ยกเลิกการแก้ไข</AccountRequestAction>
-      <AccountRequestAction variant="return"
+      <AccountRequestAction variant="save"
         disabled={!context || ((!selectedStart || !selectedEnd) && !canSavePurposeOnly) || (purposeEditable && !draft.purpose.trim()) || save.isPending}
         onClick={() => {
           if (context) save.mutate({
@@ -106,5 +101,5 @@ export function EditableRequestCard({ id, type, start, end, purpose, editable, p
       {save.isError && <small role="alert">{save.error.message.includes('BOOKING_HAS_KEY_LOAN')
         ? 'ไม่สามารถเปลี่ยนเวลาของรายการที่มีการเบิกกุญแจแล้ว'
         : 'แก้ไขไม่สำเร็จ กรุณาตรวจสอบสถานะและช่วงเวลาว่าง'}</small>}
-    </> : card.actions}/>
+    </> : (card.actions || edit || primaryAction) && <>{card.actions}{edit}{primaryAction}</>}/>
 }

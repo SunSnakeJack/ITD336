@@ -1,5 +1,8 @@
 import { RequestStepper } from '../../../shared/components/RequestStepper'
-import { RequestResultIcon } from '../../../shared/components/RequestResultIcon'
+import { FlowResult } from '../../../shared/components/FlowResult'
+import '../../../shared/components/FlowPage.css'
+import '../../../shared/components/FlowActions.css'
+import '../../keys/components/KeyFlow.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FormEvent, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -14,7 +17,6 @@ import { meetingBookingPolicyQuery } from '../meeting-booking-policy'
 import { canOverrideMeetingEvent, meetingTimeOptions } from '../utils/meeting-time-options'
 import { meetingRoomDisplayName } from '../utils/meeting-room-display'
 import { staffUsageQueryKey } from '../../staff/reporting/staff-usage.queries'
-import '../../keys/pages/KeyRequestFormPage.css'
 import { hasViewerPermission, useViewerPermissions } from '../../auth/viewer-permissions.queries'
 import { availableEndTimes, timeSelectOptions, isRoomSlotOccupied } from '../../schedules/request-time-options'
 import './MeetingRoomRequestPage.css'
@@ -124,27 +126,48 @@ export function MeetingRoomRequestPage({ identity, authLoading }: { identity: Au
   const requesterStatus = getRequesterStatus(identity) ?? identity.role
   const roomDisplayName = meetingRoomDisplayName(room)
 
-  if (step === 3) return <section className="key-request-entry key-booking-form-page"><div className={`key-request-success ${pendingApproval ? 'pending' : 'approved'}`}>{stepper}<div className="key-success-card"><RequestResultIcon pending={pendingApproval} /><h1>{pendingApproval ? 'ส่งคำขอจองห้องเรียบร้อยแล้ว' : 'บันทึกการจองห้องสำเร็จ'}</h1><p>{pendingApproval ? 'กรุณารอเจ้าหน้าที่ตรวจสอบและอนุมัติคำขอ' : 'ระบบได้รับข้อมูลการจองห้องประชุมของคุณเรียบร้อยแล้ว'}</p><h2>รายละเอียดการจอง</h2><dl><Row label="ห้องที่จอง" value={roomDisplayName}/><Row label="วันที่จอง" value={formatThaiDate(reviewSlot?.date ?? date)}/><Row label="เวลาเริ่มต้น" value={`${reviewSlot?.start ?? startTime} น.`}/><Row label="เวลาสิ้นสุด" value={`${reviewSlot?.end ?? endTime} น.`}/><Row label="วัตถุประสงค์" value={purpose}/></dl></div><Link className="primary-action" to="/meeting-room">กลับสู่หน้าหลัก</Link></div></section>
+  const slot = { date: reviewSlot?.date ?? date, start: reviewSlot?.start ?? startTime, end: reviewSlot?.end ?? endTime }
+  // Formatted only after a slot is chosen: there is no date yet while the booking policy loads.
+  const bookingRows: Array<[string, string]> = step === 1 ? [] : [
+    ['ห้องที่จอง', roomDisplayName], ['วันที่จอง', formatThaiDate(slot.date)],
+    ['เวลาเริ่มต้น', `${slot.start} น.`], ['เวลาสิ้นสุด', `${slot.end} น.`], ['วัตถุประสงค์', purpose],
+  ]
 
-  if (step === 2) return <section className="key-request-entry key-booking-form-page key-request-review"><header><h1>ตรวจสอบข้อมูล</h1><p>กรุณาตรวจสอบข้อมูลให้เรียบร้อยก่อนกดยืนยัน</p></header>{stepper}<section className="key-review-card"><h2>ข้อมูลผู้จอง</h2><dl><Row label="ชื่อ – นามสกุล" value={identity.fullName}/><Row label="อีเมล" value={identity.email}/></dl></section><section className="key-review-card"><h2>ข้อมูลการจอง</h2><dl><Row label="ห้องที่จอง" value={roomDisplayName}/><Row label="วันที่จอง" value={formatThaiDate(reviewSlot?.date ?? date)}/><Row label="เวลาเริ่มต้น" value={reviewSlot?.start ?? startTime}/><Row label="เวลาสิ้นสุด" value={reviewSlot?.end ?? endTime}/><Row label="วัตถุประสงค์" value={purpose}/></dl></section>{canOverride && <p>หากเวลาซ้อนกับรายการจองทั่วไปที่ยังไม่เริ่ม ระบบจะใช้สิทธิ์จองทับเมื่อยืนยัน</p>}<div className="key-review-actions"><button type="button" disabled={save.isPending} onClick={() => updateDraft({ reviewSlot: null })}>ย้อนกลับ</button><button className="primary-action review-confirm-action" type="button" disabled={save.isPending || schedule.isFetching || rooms.isFetching || policy.isFetching} onClick={() => void confirm()}>{save.isPending ? 'กำลังบันทึก…' : 'ยืนยันการจอง'}</button></div>{save.error && <BookingErrorDialog message={save.error.message} onClose={() => save.reset()}/>}</section>
+  if (step === 3) return <section className="key-request-entry key-booking-form-page key-request-success flow-page">
+    <header><h1>ผลการจอง</h1></header>{stepper}
+    <FlowResult pending={pendingApproval}
+      title={pendingApproval ? 'ส่งคำขอจองห้องแล้ว รออนุมัติ' : 'บันทึกการจองห้องสำเร็จ'}
+      subtitle={pendingApproval ? 'ระบบจะแจ้งผลทางอีเมลและกระดิ่งแจ้งเตือน' : `ใช้ห้องได้ตามเวลา ${slot.start} น.`}
+      rows={bookingRows}
+      next={pendingApproval ? 'กรุณารอเจ้าหน้าที่ตรวจสอบและอนุมัติคำขอ' : 'เข้าใช้ห้องตามวันและเวลาที่จอง'}
+      back={{ to: '/meeting-room', label: 'กลับไปเลือกห้อง' }} history="/account/requests" />
+  </section>
 
-  return <section className="key-request-entry key-booking-form-page meeting-booking-form">
-    <Link className="back-link" to={`/meeting-room/${roomId}`}>‹ กลับหน้าหลัก</Link>
-    <header><h1>แบบฟอร์มการจองห้องประชุม</h1><p>กรุณากรอกข้อมูลเพื่อดำเนินการจองห้องประชุม</p></header>
+  if (step === 2) return <section className="key-request-entry key-booking-form-page key-request-review flow-page">
+    <header><h1>ตรวจสอบข้อมูล</h1></header>{stepper}
+    <section className="flow-card"><h2>ข้อมูลผู้จอง</h2><dl className="flow-rows"><Row label="ชื่อ – นามสกุล" value={identity.fullName}/><Row label="อีเมล" value={identity.email}/></dl></section>
+    <section className="flow-card"><h2>ข้อมูลการจอง</h2><dl className="flow-rows">{bookingRows.map(([label, value]) => <Row key={label} label={label} value={value}/>)}</dl></section>
+    {canOverride && <p>หากเวลาซ้อนกับรายการจองทั่วไปที่ยังไม่เริ่ม ระบบจะใช้สิทธิ์จองทับเมื่อยืนยัน</p>}
+    <div className="key-review-actions key-pair-actions"><button type="button" disabled={save.isPending} onClick={() => updateDraft({ reviewSlot: null })}>กลับไปแก้ไข</button><button className="primary-action review-confirm-action" type="button" disabled={save.isPending || schedule.isFetching || rooms.isFetching || policy.isFetching} onClick={() => void confirm()}>{save.isPending ? 'กำลังบันทึก…' : 'ยืนยันการจอง'}</button></div>
+    {save.error && <BookingErrorDialog message={save.error.message} onClose={() => save.reset()}/>}
+  </section>
+
+  return <section className="key-request-entry key-booking-form-page meeting-booking-form flow-page">
+    <header><h1>แบบฟอร์มจองห้องประชุม</h1></header>
     {stepper}
     <form className="key-request-form" onSubmit={submit} noValidate>
-      <section className="key-form-section"><h2 className="key-section-heading">ข้อมูลผู้จอง</h2><div className="key-identity-row"><label>สถานะ<input readOnly value={requesterStatus ? ROLE_LABELS[requesterStatus] : 'ผู้ใช้งาน'}/></label><label>ชื่อ–นามสกุล<input readOnly value={identity.fullName}/></label></div><label>อีเมล<input readOnly value={identity.email}/></label></section>
-      <section className="key-form-section"><h2 className="key-section-heading">วัตถุประสงค์</h2><label>ระบุวัตถุประสงค์<textarea aria-label="ระบุวัตถุประสงค์" required rows={3} value={purpose} onChange={(event) => updateDraft({ purpose: event.target.value })} placeholder="กรุณาระบุวัตถุประสงค์"/></label></section>
-      <section className="key-form-section">
-        <h2 className="key-section-heading">วันและเวลาที่จองห้อง</h2>
-        <SelectField label="วันที่จอง" value={date} disabled={!dates.length} onChange={changeDate}
+      <section className="flow-card"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ข้อมูลผู้จอง</h2><div className="flow-times"><label className="flow-field">สถานะ<input readOnly value={requesterStatus ? ROLE_LABELS[requesterStatus] : 'ผู้ใช้งาน'}/></label><label className="flow-field">ชื่อ–นามสกุล<input readOnly value={identity.fullName}/></label></div><label className="flow-field">อีเมล<input readOnly value={identity.email}/></label></section>
+      <section className="flow-card"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>วัตถุประสงค์</h2><label className="flow-field">ระบุวัตถุประสงค์ *<textarea aria-label="ระบุวัตถุประสงค์" required rows={3} value={purpose} onChange={(event) => updateDraft({ purpose: event.target.value })} placeholder="กรุณาระบุวัตถุประสงค์"/></label></section>
+      <section className="flow-card">
+        <h2>วันและเวลาที่จองห้อง</h2>
+        <div className="flow-field"><SelectField label="วันที่จอง" value={date} disabled={!dates.length} onChange={changeDate}
           placeholder={policy.isError ? 'ไม่สามารถโหลดวันที่เปิดจองได้' : policy.isPending ? 'กำลังโหลดวันที่เปิดจอง…' : 'ไม่มีวันที่เปิดจอง'}
-          options={dates.map(day => ({ value: day, label: formatThaiDate(day) }))} />
-        <div className="key-time-fields key-time-row"><SelectField label="เวลาเริ่มต้น" value={startTime} placeholder="เลือกเวลาเริ่มต้น" options={startOptions} onChange={changeStart} placement="top"/><SelectField label="เวลาสิ้นสุด" value={endTime} placeholder="เลือกเวลาสิ้นสุด" options={endOptions} disabled={!startTime} onChange={time => updateDraft({ selectedEnd: time })} placement="top"/></div>
+          options={dates.map(day => ({ value: day, label: formatThaiDate(day) }))} /></div>
+        <div className="flow-times"><div className="flow-field"><SelectField label="เวลาเริ่มต้น" value={startTime} placeholder="เลือกเวลาเริ่มต้น" options={startOptions} onChange={changeStart} placement="top"/></div><div className="flow-field"><SelectField label="เวลาสิ้นสุด" value={endTime} placeholder="เลือกเวลาสิ้นสุด" options={endOptions} disabled={!startTime} onChange={time => updateDraft({ selectedEnd: time })} placement="top"/></div></div>
         {date && !startTime && <p role="status">ไม่มีช่วงเวลาเปิดจองเหลือสำหรับวันที่เลือก</p>}
       </section>
       {error && <p className="panel-error" role="alert">{error}</p>}
-      <div className="key-form-actions"><Link to={`/meeting-room/${roomId}`}>ย้อนกลับ</Link><button className="primary-action" disabled={!date || !endTime || !schedule.isSuccess}>ถัดไป <span aria-hidden="true">→</span></button></div>
+      <div className="key-pair-actions"><Link to={`/meeting-room/${roomId}`}>ย้อนกลับ</Link><button className="primary-action" disabled={!date || !endTime || !schedule.isSuccess}>ถัดไป</button></div>
     </form>
   </section>
 }

@@ -27,10 +27,23 @@ export async function confirmOverdueRoomKeyReturns({ roomId, count }: { roomId: 
   return updatedCount
 }
 
+const PAGE = 1000
+
+// The API returns a limited number of rows per request, newest first, so read page by page
+// until the exact count is reached; otherwise the oldest days would silently disappear.
+async function readUsageHistory() {
+  const rows: Row[] = []
+  for (;;) {
+    const { data, error, count } = await supabase.rpc('get_staff_usage_history' as never, undefined, { count: 'exact' })
+      .range(rows.length, rows.length + PAGE - 1) as unknown as { data:Row[]|null;error:{message:string}|null;count:number|null }
+    if (error) throw new Error(error.message)
+    rows.push(...data ?? [])
+    if (!data?.length || rows.length >= (count ?? 0)) return rows
+  }
+}
+
 export async function getStaffUsageHistory(): Promise<StaffUsageRow[]> {
-  const { data, error } = await supabase.rpc('get_staff_usage_history' as never) as unknown as { data:Row[]|null;error:{message:string}|null }
-  if (error) throw new Error(error.message)
-  return (data ?? []).map(row => ({
+  return (await readUsageHistory()).map(row => ({
     transactionId: row.source === 'KEY_REQUEST' ? row.transaction_id.replace('key-request:', '') : row.transaction_id,
     source: row.source, roomId: row.room_id, roomCode: row.room_code, roomName: row.room_name,
     roomCategory: row.room_category, purpose: row.purpose, userName: row.user_name,

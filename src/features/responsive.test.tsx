@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PublicLayout } from './public/components/PublicLayout'
 import { WeeklySchedule } from './schedules/components/WeeklySchedule'
+import { supabase } from '../lib/supabase/client'
 
 describe('Responsive Layout Contracts', () => {
   it('does not apply overflow-x: hidden to html, body, or #root in styles.css', () => {
@@ -29,6 +30,7 @@ describe('Responsive Layout Contracts', () => {
   })
 
   it('uses the key-mode public shell without the retired sidebar', () => {
+    vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null } as never)
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
     const { container: defaultContainer } = render(

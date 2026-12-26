@@ -33,7 +33,7 @@ export async function getStaffRoleOptions():Promise<StaffRoleOption[]>{
 
 export async function setStaffUserRoles(input:{userId:string;roleCodes:string[]}){
   const{data,error}=await supabase.rpc('set_admin_user_roles' as never,{p_user_id:input.userId,p_role_codes:input.roleCodes} as never) as unknown as{data:{user_id:string;role_codes:string[]}|null;error:{message:string}|null}
-  if(error){if(error.message.includes('LAST_ADMIN_REQUIRED'))throw new Error('ไม่สามารถนำบทบาทผู้ดูแลระบบออกจากผู้ดูแลคนสุดท้ายได้');if(error.message.includes('FORBIDDEN'))throw new Error('บัญชีนี้ไม่มีสิทธิ์จัดการบทบาท');throw new Error(error.message)}
+  if(error){if(error.message.includes('LAST_ADMIN_REQUIRED'))throw new Error('ไม่สามารถนำบทบาทผู้ดูแลระบบออกจากผู้ดูแลคนสุดท้ายได้');if(error.message.includes('TEST_ACCOUNT_ROLE_FORBIDDEN'))throw new Error('บัญชีทดลองรับบทบาทนี้ไม่ได้');if(error.message.includes('FORBIDDEN'))throw new Error('บัญชีนี้ไม่มีสิทธิ์จัดการบทบาท');throw new Error(error.message)}
   return data
 }
 

@@ -1,9 +1,10 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import type { AuthIdentity } from '../../auth/auth.types'
+import { ROLE_LABELS, type AuthIdentity } from '../../auth/auth.types'
 import { NotificationBell } from '../../notifications/components/NotificationBell'
 import { useEffect, useRef, useState } from 'react'
 import { GoogleSsoModal } from '../../auth/components/GoogleSsoModal'
 import { UserMenuDrawer } from './UserMenuDrawer'
+import { LogoutIcon } from './LogoutIcon'
 import keySpaceLogo from '../../../assets/it-keyspace.ico'
 import './KeyHeader.css'
 import './RoomServiceTheme.css'
@@ -14,6 +15,8 @@ import { PublicBottomNav } from './PublicBottomNav'
 import { PersonIcon } from './AccountAvatar'
 import './PublicNavigation.css'
 import './PublicLayout.css'
+import './RedesignShell.css'
+import './TabletLayout.css'
 import { publicMenuRoot, rememberPublicMenu, rememberedPublicMenu } from '../public-navigation-memory'
 import { useTabScrollPosition } from '../../../shared/components/useTabScrollPosition'
 import { hasViewerPermission, useViewerPermissions } from '../../auth/viewer-permissions.queries'
@@ -39,7 +42,9 @@ export function PublicLayout({ identity, loading, onLogout }: { identity: AuthId
   const scope = identity?.userId ?? 'guest'
   const currentRoot = publicMenuRoot(pathname)
   const content = useRef<HTMLElement>(null)
-  useTabScrollPosition(!loading && currentRoot ? `page-scroll:${scope}:${returnTo}` : undefined, content)
+  // The key board's tabs are the same page: switching them must not move the screen.
+  const scrollTarget = pathname === '/keys' ? returnTo.replace(/[?&]tab=special/, '') : returnTo
+  useTabScrollPosition(!loading && currentRoot ? `page-scroll:${scope}:${scrollTarget}` : undefined, content)
   useEffect(() => {
     if (!loading && currentRoot) rememberPublicMenu(scope, currentRoot, returnTo)
   }, [loading, currentRoot, scope, returnTo])
@@ -66,7 +71,11 @@ export function PublicLayout({ identity, loading, onLogout }: { identity: AuthId
               <AccountIdentitySummary identity={identity} />
             </button>
             {navigationMode === 'both' && identity && menuOpen &&
-              <button type="button" className="public-account-logout" onClick={() => void logout()}>ออกจากระบบ</button>}
+              <div className="public-account-menu">
+                <strong>{identity.fullName}</strong>
+                <small>{identity.role ? ROLE_LABELS[identity.role] : 'ยังไม่ได้กำหนดบทบาท'}</small>
+                <button type="button" className="public-account-logout" onClick={() => void logout()}><LogoutIcon /> ออกจากระบบ</button>
+              </div>}
           </div>
         </>}</div>
       </header>}

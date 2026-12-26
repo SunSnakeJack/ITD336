@@ -72,11 +72,3 @@ export function StaffMeetingRoomsPage() {
     <StaffQueryState loading={rooms.isPending || bookings.isPending} error={rooms.error || bookings.error} empty={!meetingRooms.length}><div className="staff-grid staff-grid-3">{meetingRooms.map((room) => <article className="staff-card" key={room.id}><div className="staff-section-head"><h3>{room.code}</h3><StatusBadge status={room.active ? 'ACTIVE' : 'INACTIVE'} /></div><p>{room.name}</p><small>ความจุ {room.capacity} คน · รายการล่วงหน้า {upcoming.filter((item) => item.roomCode === room.code).length}</small><p><Link to={`/staff/rooms/${room.id}`}>ดูรายละเอียด</Link> · <Link to={`/staff/meeting-rooms/${room.id}/edit`}>แก้ไข</Link></p></article>)}</div></StaffQueryState>
   </StaffPage>
 }
-
-export function StaffMeetingRoomFormPage() {
-  const { roomId } = useParams()
-  return <StaffPage eyebrow="Meeting Room Form" title={roomId ? 'แก้ไขห้องประชุม' : 'เพิ่มห้องประชุม'} description="การเปลี่ยนข้อมูลห้องต้องผ่าน Backend authorization" actions={<Link className="staff-button secondary" to="/staff/meeting-rooms">กลับไปรายการ</Link>}>
-    <BackendLimitation title="Blocked by Backend CRUD">room service ปัจจุบันรองรับการอ่านข้อมูลเท่านั้น ไม่มี authorized RPC สำหรับสร้างหรือแก้ไขห้อง จึงปิดการบันทึกเพื่อไม่ bypass RLS หรือ Business Rules</BackendLimitation>
-    <div className="staff-section staff-card"><div className="staff-detail-list"><div className="staff-field"><label>ชื่อห้อง</label><input disabled /></div><div className="staff-field"><label>ความจุ</label><input disabled type="number" /></div><div className="staff-field"><label>อาคาร</label><input disabled /></div><div className="staff-field"><label>ชั้น</label><input disabled /></div></div><button className="staff-button staff-section" disabled>บันทึกข้อมูล</button></div>
-  </StaffPage>
-}

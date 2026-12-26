@@ -13,48 +13,32 @@ const active: StaffRegisteredUser = {
 }
 
 describe('staff directory controls', () => {
-  it.each([['ACTIVE', 'ระงับบัญชี', 'SUSPENDED'], ['SUSPENDED', 'เปิดใช้งานบัญชี', 'ACTIVE']] as const)(
-    'shows the available action for a %s account',
+  it.each([['ACTIVE', 'ระงับบัญชี', 'SUSPENDED'], ['SUSPENDED', 'เปิดใช้งาน', 'ACTIVE']] as const)(
+    'offers one manage button with every action for a %s account',
     (accountStatus, label, nextStatus) => {
       const user = { ...active, accountStatus }
       const onStatus = vi.fn()
-      const { container } = render(<StaffDirectoryActions user={user} onEdit={vi.fn()} onStatus={onStatus} onRemove={vi.fn()} onEditLecturerName={vi.fn()}/>)
-      expect(screen.getByRole('button', { name: 'แก้ไขข้อมูล อาจารย์ทดสอบ' })).toBeInTheDocument()
+      const { container } = render(<StaffDirectoryActions user={user} onEdit={vi.fn()} onStatus={onStatus} onRemove={vi.fn()}/>)
       const trigger = screen.getByRole('button', { name: 'จัดการบัญชี อาจารย์ทดสอบ' })
       const popover = container.querySelector('[popover="auto"]')
+      expect(trigger).toHaveTextContent('จัดการ')
       expect(trigger.getAttribute('popovertarget')).toBe(popover?.id)
-      const button = popover?.querySelector('.suspend-user, .activate-user')
-      expect(button).toHaveTextContent(label)
-      if (button) fireEvent.click(button)
+      expect([...popover!.querySelectorAll('button')].map(item => item.textContent)).toEqual(['แก้ไขข้อมูล', label, 'ลบผู้ใช้'])
+      fireEvent.click(popover!.querySelector('.suspend-user, .activate-user')!)
       expect(onStatus).toHaveBeenCalledWith(user, nextStatus)
     },
   )
 
-  it('offers editing and removal for a non-teacher account that has not signed in', () => {
-    const user: StaffUserDirectoryItem = { ...active, roleCodes: ['STUDENT'], accountStatus: null, pendingRegistration: true }
+  it('offers only editing and removal for an account that has not signed in', () => {
+    const user: StaffUserDirectoryItem = { ...active, accountStatus: null, pendingRegistration: true }
     const onEdit = vi.fn()
     const { container } = render(<>
       <StaffDirectoryStatus user={user}/>
-      <StaffDirectoryActions user={user} onEdit={onEdit} onStatus={vi.fn()} onRemove={vi.fn()} onEditLecturerName={vi.fn()}/>
+      <StaffDirectoryActions user={user} onEdit={onEdit} onStatus={vi.fn()} onRemove={vi.fn()}/>
     </>)
-    expect(screen.getByText('ยังไม่เข้าสู่ระบบ')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /แก้ไขข้อมูล/ }))
+    expect(screen.getByText('ยังไม่เข้าระบบ')).toBeInTheDocument()
+    fireEvent.click(container.querySelector('[popover="auto"] button')!)
     expect(onEdit).toHaveBeenCalledWith(user)
-    const actions = container.querySelectorAll('[popover="auto"] button')
-    expect(actions).toHaveLength(1)
-    expect(actions[0]).toHaveTextContent('ลบผู้ใช้')
+    expect(container.querySelectorAll('[popover="auto"] button')).toHaveLength(2)
   })
-
-  it.each<StaffUserDirectoryItem>([active, { ...active, accountStatus: null, pendingRegistration: true }])(
-    'opens the lecturer name editor from the popover for a Teacher account',
-    user => {
-      const onEditLecturerName = vi.fn()
-      const { container } = render(<StaffDirectoryActions user={user} onEdit={vi.fn()} onStatus={vi.fn()}
-        onRemove={vi.fn()} onEditLecturerName={onEditLecturerName} lecturerNamesReady />)
-      const action = screen.getByText('แก้ไขชื่ออาจารย์')
-      expect(container.querySelector('[popover="auto"]')).toContainElement(action)
-      fireEvent.click(action)
-      expect(onEditLecturerName).toHaveBeenCalledWith(user)
-    },
-  )
 })

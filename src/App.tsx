@@ -30,13 +30,14 @@ import { StaffSettingsPage } from "./features/staff/pages/StaffSettingsPage";
 import { StaffRoomDetailPage, StaffRoomFormPage } from "./features/staff/pages/StaffOverviewPages";
 import { StaffDisplaySettingsPage } from "./features/staff/pages/StaffDisplaySettingsPage";
 import { StaffRoomsPage } from "./features/staff/pages/StaffRoomsPage";
-import { StaffKeyRequestDetailPage, StaffMeetingRoomFormPage, StaffMeetingRoomsPage, StaffUserFormPage } from "./features/staff/pages/StaffManagementPages";
+import { StaffKeyRequestDetailPage, StaffMeetingRoomsPage, StaffUserFormPage } from "./features/staff/pages/StaffManagementPages";
 import { StaffKeyRequestsPage } from "./features/staff/pages/StaffKeyRequestsPage";
 import { StaffUsersPage } from "./features/staff/pages/StaffUsersPage";
 import { StaffLabHistoryPage, StaffMeetingHistoryPage } from "./features/staff/pages/StaffHistoryPages";
 import { StaffLabDashboardPage, StaffMeetingDashboardPage } from "./features/staff/pages/StaffDashboardPages";
 import { StaffLabReportPage, StaffMeetingReportPage, StaffReportsPage } from "./features/staff/pages/StaffReportPages";
 import { StaffUsageDashboardPage } from "./features/staff/pages/StaffUsageDashboardPage";
+import { StaffApprovalsPage } from "./features/staff/approvals/StaffApprovalsPage";
 import { StaffAuditLogsPage } from "./features/staff/pages/StaffAuditLogsPage";
 import { StaffRoleSettingsPage } from "./features/staff/pages/StaffRoleSettingsPage";
 
@@ -136,7 +137,7 @@ export function App() {
         }
       >
         <Route index element={<Navigate to="/keys" replace />} />
-        <Route path="keys" element={<KeyRequestRoomsPage identity={identity} authLoading={loading} />} />
+        <Route path="keys" element={<KeyRequestRoomsPage identity={identity} />} />
         <Route path="meeting-room" element={<MeetingRoomEntryPage identity={identity} authLoading={loading} />} />
         <Route path="meeting-room/:roomId" element={<MeetingRoomDetailPage identity={identity} />} />
         <Route path="meeting-room/:roomId/request" element={<MeetingRoomRequestPage identity={identity} authLoading={loading} />} />
@@ -192,6 +193,7 @@ export function App() {
         }
       >
         <Route index element={<p>บัญชีนี้ยังไม่มีสิทธิ์ใช้งานเมนูเจ้าหน้าที่</p>} />
+        <Route path="approvals" element={<StaffApprovalsPage />} />
         <Route path="rooms" element={<StaffRoomsPage />} />
         <Route path="rooms/new" element={<StaffRoomFormPage />} />
         <Route path="rooms/:roomId/edit" element={<StaffRoomFormPage />} />
@@ -204,8 +206,8 @@ export function App() {
         <Route path="key-requests" element={<StaffKeyRequestsPage />} />
         <Route path="key-requests/:requestId" element={<StaffKeyRequestDetailPage />} />
         <Route path="meeting-rooms" element={<StaffMeetingRoomsPage />} />
-        <Route path="meeting-rooms/new" element={<StaffMeetingRoomFormPage />} />
-        <Route path="meeting-rooms/:roomId/edit" element={<StaffMeetingRoomFormPage />} />
+        <Route path="meeting-rooms/new" element={<StaffRoomFormPage />} />
+        <Route path="meeting-rooms/:roomId/edit" element={<StaffRoomFormPage />} />
         <Route path="history/labs" element={<StaffLabHistoryPage />} />
         <Route path="history/meetings" element={<StaffMeetingHistoryPage />} />
         <Route path="dashboard/labs" element={<StaffLabDashboardPage />} />

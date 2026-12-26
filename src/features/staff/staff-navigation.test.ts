@@ -29,12 +29,13 @@ describe('staff navigation contract', () => {
       '/staff/usage-dashboard',
       '/staff/logs',
       '/staff/additional-settings',
+      '/staff/approvals',
     ])
   })
 
   it('keeps primary navigation concise while linking every module', () => {
     expect(staffNavigation.map((item) => item.label)).toEqual([
-      'แดชบอร์ด', 'จัดการผู้ใช้งาน', 'จัดการข้อมูลห้อง', 'การตั้งค่าสิทธิ์', 'การตั้งค่าการแสดงผล', 'การตั้งค่าเพิ่มเติม', 'รายงานสถิติ', 'Logs',
+      'แดชบอร์ด', 'อนุมัติและรับคืน', 'จัดการผู้ใช้งาน', 'จัดการข้อมูลห้อง', 'การตั้งค่าสิทธิ์', 'การตั้งค่าการแสดงผล', 'การตั้งค่าเพิ่มเติม', 'รายงานสถิติ', 'Logs',
     ])
     expect(staffNavigation.every((item) => item.to.startsWith('/staff'))).toBe(true)
   })

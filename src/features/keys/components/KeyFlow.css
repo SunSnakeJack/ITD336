@@ -1,0 +1,90 @@
+/* Redesign of the borrow/booking flow (Figma 02–05). Shared with the meeting-room pages that reuse these classes. */
+.key-request-entry.key-room-detail > .primary-action {
+  align-content: center;
+  background: var(--color-yellow) !important;
+  border: 0 !important;
+  border-radius: var(--radius-control);
+  color: var(--color-navy) !important;
+  min-height: 48px;
+  opacity: 1;
+  text-align: center;
+}
+.key-request-entry.key-room-detail > button.primary-action:disabled,
+.key-request-entry.key-room-detail > .primary-action[aria-disabled="true"] {
+  background: var(--color-gray-bg) !important;
+  color: var(--color-text-muted) !important;
+  opacity: 1;
+}
+
+.key-room-detail .key-slot-grid.key-schedule-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.key-schedule-grid [data-state="selected"],
+.key-schedule-legend [data-state="selected"] {
+  --slot-bg: var(--color-navy);
+  --slot-border: var(--color-navy);
+  --slot-text: #fff;
+}
+.key-schedule-grid [data-state="free"],
+.key-schedule-legend [data-state="free"] { --slot-bg: var(--color-green-bg); --slot-text: var(--color-green-text); }
+.key-schedule-grid [data-state="occupied"],
+.key-schedule-legend [data-state="occupied"] { --slot-bg: var(--color-red-bg); --slot-text: var(--color-red-text); }
+
+.student-shell .key-request-review .key-review-actions button {
+  border-radius: var(--radius-control);
+  min-height: 44px;
+  padding-block: 6px;
+}
+@media (min-width: 1100px) {
+  /* 38px on screen: the public shell is zoomed below 1280px, so divide the zoom back out. */
+  .student-shell .key-request-review .key-review-actions button {
+    min-height: calc(38px / var(--public-layout-scale, 1));
+    padding-block: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .student-shell .key-request-entry.key-room-detail {
+    align-content: start;
+    column-gap: 20px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    max-width: 1208px;
+    min-width: 0;
+    row-gap: 16px;
+    width: auto;
+  }
+  .student-shell .key-room-detail > * { box-sizing: border-box; align-self: start; grid-column: 1 / -1; margin: 0; min-width: 0; }
+  .student-shell .key-room-detail > .back-link { justify-self: start; }
+  .student-shell .key-room-detail > .key-room-information { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); }
+  .student-shell .key-room-detail > .key-history { grid-column: 1; grid-row: 4 / 7; }
+  .student-shell .key-room-detail > .key-schedule-card { grid-column: 2; grid-row: 3 / 5; }
+  .student-shell .key-room-detail > p[role="status"] { grid-column: 2; grid-row: 6; }
+  .student-shell .key-room-detail > .primary-action { grid-column: 2; grid-row: 5; width: 100%; }
+}
+
+.key-room-detail .key-selected-time { margin-top: 12px; }
+
+/* Full-width time selects, with the reset action as a visible centred button. */
+.key-request-entry.key-room-detail .key-time-summary {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.key-request-entry.key-room-detail .key-time-summary > .app-select-field { min-width: 0; width: 100%; }
+.key-request-entry.key-room-detail .key-time-summary .app-select-trigger { width: 100%; }
+.key-request-entry.key-room-detail button.key-reset-selection {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  margin: 12px auto 0;
+  min-height: 40px;
+  padding: 0 16px;
+  width: auto;
+}
+.key-request-entry.key-room-detail button.key-reset-selection:hover { border-color: var(--color-navy); color: var(--color-navy); }
+.key-request-entry.key-room-detail .key-selected-time { display: block; grid-column: 1 / -1; justify-self: stretch; width: 100%; }

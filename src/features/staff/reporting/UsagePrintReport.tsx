@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import keySpaceLogo from '../../../assets/it-keyspace.ico'
+import type { UsageReportRow, UsageReportSummary } from './usage-report-rows'
 import './usage-print-report.css'
 
 export interface UsageReportSnapshot {
   filters: string[]
   issuedOn: string
   issuedBy: string
-  rows: string[][]
+  rows: UsageReportRow[]
+  summary: UsageReportSummary
 }
 
-const headings = ['ลำดับ', 'วันเดือนปี', 'เลขห้อง', 'ประเภท', 'วัตถุประสงค์', 'ผู้ใช้งาน', 'เวลาเบิก', 'เวลาคืน', 'สถานะ']
-const widths = [5, 9, 13, 12, 17, 15, 7, 8, 14]
+const headings = ['ที่', 'วันที่', 'ห้อง / ประเภท', 'วัตถุประสงค์', 'ผู้ใช้งาน', 'เวลาใช้ / คืนจริง', 'สถานะ']
+const widths = [4.5, 11.5, 14.5, 21.5, 21, 15.5, 11.5]
 
-function ReportPage({ report, rows, page, total }: { report: UsageReportSnapshot; rows: string[][]; page: number; total: number }) {
+function ReportPage({ report, rows, page, total }: { report: UsageReportSnapshot; rows: UsageReportRow[]; page: number; total: number }) {
+  const { summary } = report
   return <section className="usage-report-sheet">
     <header className="usage-report-heading">
       <img src={keySpaceLogo} alt="IT KeySpace" />
@@ -28,17 +31,20 @@ function ReportPage({ report, rows, page, total }: { report: UsageReportSnapshot
         <div>หน้าที่ {page}/{total}</div>
       </div>
     </header>
+    {page === 1 && rows.length > 0 && <p className="usage-report-summary">
+      ทั้งหมด {summary.total} · คืนแล้ว / เสร็จสิ้น {summary.done} · คืนล่าช้า {summary.late} · เกินกำหนด {summary.overdue} · อื่น ๆ {summary.other}
+    </p>}
     <table className="usage-report-table">
       <colgroup>{widths.map((width, index) => <col key={headings[index]} style={{ width: width + '%' }} />)}</colgroup>
       <thead><tr>{headings.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-      <tbody>{rows.length ? rows.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={headings[index]}>{cell}</td>)}</tr>) : <tr><td colSpan={9}>ไม่พบรายการตามตัวกรอง</td></tr>}</tbody>
+      <tbody>{rows.length ? rows.map(row => <tr key={row.cells[0]} data-tone={row.tone || undefined}>{row.cells.map((cell, index) => <td key={headings[index]}>{cell}</td>)}</tr>) : <tr><td colSpan={headings.length}>ไม่พบรายการตามตัวกรอง</td></tr>}</tbody>
     </table>
   </section>
 }
 
 export function UsagePrintReport({ report, onClose }: { report: UsageReportSnapshot; onClose: () => void }) {
   const probe = useRef<HTMLDivElement>(null)
-  const [pages, setPages] = useState<string[][][] | null>(null)
+  const [pages, setPages] = useState<UsageReportRow[][] | null>(null)
 
   useEffect(() => {
     if (!pages) return
@@ -68,12 +74,15 @@ export function UsagePrintReport({ report, onClose }: { report: UsageReportSnaps
       const style = getComputedStyle(sheet)
       const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
       const available = sheet.clientHeight - padding - header.getBoundingClientRect().height - tableHeader.getBoundingClientRect().height - 8
-      const result: string[][][] = [[]]
+      // The summary strip is on the first page only.
+      const strip = sheet.querySelector<HTMLElement>('.usage-report-summary')
+      const stripHeight = strip ? strip.getBoundingClientRect().height + (parseFloat(getComputedStyle(strip).marginBottom) || 0) : 0
+      const result: UsageReportRow[][] = [[]]
       let used = 0
       sheet.querySelectorAll('tbody tr').forEach((row, index) => {
         if (!report.rows[index]) return
         const height = row.getBoundingClientRect().height
-        if (used + height > available && result.at(-1)?.length) {
+        if (used + height > available - (result.length === 1 ? stripHeight : 0) && result.at(-1)?.length) {
           result.push([])
           used = 0
         }

@@ -1,0 +1,11 @@
+/* Secondary and primary button side by side at the end of a flow screen. */
+.key-pair-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.student-shell .key-pair-actions > * {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; gap: 4px;
+  min-height: calc(44px / var(--public-layout-scale, 1)); margin: 0; padding: 4px 8px; border: 1px solid var(--color-navy); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-navy); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
+}
+.student-shell .key-pair-actions > .primary-action { border-color: transparent !important; background: var(--color-yellow) !important; color: var(--color-navy) !important; }
+.student-shell .key-pair-actions > .primary-action:is(:disabled, [aria-disabled="true"]) {
+  background: var(--color-gray-bg) !important; color: var(--color-text-muted) !important; cursor: not-allowed;
+}

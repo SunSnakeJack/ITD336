@@ -4,7 +4,6 @@
 }
 
 .key-room-group + .key-room-group { margin-block-start: 2rem; }
-.key-room-meeting-group .meeting-room-picker { justify-content: start; }
 
 .key-room-group > h2 {
   border-inline-start: .3rem solid var(--theme-yellow-primary);
@@ -21,7 +20,7 @@
 }
 
 @media (min-width: 720px) {
-  .key-room-catalog-page > .key-room-tabs { display: none; }
+  .key-room-catalog-page .key-room-tabs { display: none; }
   .key-request-entry.key-room-catalog-page {
     max-width: 48rem;
     padding-inline: .75rem;

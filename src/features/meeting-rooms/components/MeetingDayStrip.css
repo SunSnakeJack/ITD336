@@ -1,0 +1,14 @@
+.meeting-day-strip { display: flex; gap: 6px; overflow-x: auto; padding-block: 2px 8px; }
+.meeting-day-strip button {
+  background: var(--color-card);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-navy);
+  display: grid;
+  flex: 1 0 48px;
+  gap: 2px;
+  min-height: 52px;
+  place-items: center;
+}
+.meeting-day-strip button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
+.meeting-day-strip button:disabled { background: #e8e8ed; color: #54546e; cursor: not-allowed; }

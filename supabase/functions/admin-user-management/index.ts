@@ -1,4 +1,5 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.119.2'
+import {isTestAccountEmail} from '../_shared/test-account-email.ts'
 
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'authorization, x-client-info, apikey, content-type'}
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'content-type':'application/json'}})
@@ -21,6 +22,8 @@ Deno.serve(async(req)=>{
  if(body.action==='INVITE'){
   const email=body.email?.trim().toLowerCase()??'';const fullName=body.fullName?.trim()??'';const roleCodes=[...new Set((body.roleCodes??[]).map((code)=>code.trim().toUpperCase()).filter(Boolean))]
   if(!/^\S+@\S+\.\S+$/.test(email)||!fullName)return json({error:'INVALID_USER_DETAILS'},400)
+  // Inviting sends a Supabase Auth e-mail; test accounts are created by admin-test-account instead.
+  if(isTestAccountEmail(email))return json({error:'TEST_ACCOUNT_INVITE_NOT_ALLOWED'},400)
   const{data:roles,error:roleError}=await db.from('roles').select('id,code').in('code',roleCodes)
   if(roleError||roles?.length!==roleCodes.length)return json({error:'INVALID_ROLE'},400)
   const{data:invited,error:inviteError}=await db.auth.admin.inviteUserByEmail(email,{data:{full_name:fullName}})

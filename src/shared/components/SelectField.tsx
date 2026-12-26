@@ -33,6 +33,19 @@ export function SelectField<T extends string>({
   const triggerId = useId()
   const listId = useId()
   const selected = options.find((option) => option.value === value)
+  const list = useRef<HTMLUListElement>(null)
+  const byKeyboard = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const current = list.current?.querySelector<HTMLElement>('[aria-selected="true"]') ?? list.current?.querySelector<HTMLElement>('button')
+    current?.scrollIntoView?.({ block: 'nearest' })
+    if (byKeyboard.current) current?.focus()
+    byKeyboard.current = false
+  }, [open])
+  const moveFocus = (step: number) => {
+    const items = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])
+    items[(items.indexOf(document.activeElement as HTMLButtonElement) + step + items.length) % items.length]?.focus()
+  }
   const toggleOpen = () => {
     if (!open) {
       const bounds = root.current?.getBoundingClientRect()
@@ -66,6 +79,7 @@ export function SelectField<T extends string>({
           if (event.key === 'Escape') setOpen(false)
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
+            byKeyboard.current = true
             setOpen(true)
           }
         }}
@@ -76,7 +90,11 @@ export function SelectField<T extends string>({
         </svg>
       </button>
       {open && !disabled && (
-        <ul className={`app-select-options placement-${resolvedPlacement}`} id={listId} role="listbox" aria-label={`ตัวเลือก${label}`}>
+        <ul className={`app-select-options placement-${resolvedPlacement}`} id={listId} role="listbox" aria-label={`ตัวเลือก${label}`} ref={list}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); moveFocus(event.key === 'ArrowDown' ? 1 : -1) }
+            if (event.key === 'Escape') { setOpen(false); document.getElementById(triggerId)?.focus() }
+          }}>
           {options.map((option) => (
             <li key={option.value}>
               <button

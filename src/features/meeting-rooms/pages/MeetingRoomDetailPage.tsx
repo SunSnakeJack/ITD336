@@ -4,15 +4,19 @@ import { SelectField } from '../../../shared/components/SelectField'
 import { availableEndTimes, timeSelectOptions, isRoomSlotElapsed, isRoomSlotOccupied, roomSlotTimes } from '../../schedules/request-time-options'
 import { useQuery } from '@tanstack/react-query'
 import { useId, useMemo, useState } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import type { AuthIdentity } from '../../auth/auth.types'
 import { GoogleSsoModal } from '../../auth/components/GoogleSsoModal'
 import { publicRoomsQuery, publicScheduleEventsQuery } from '../../schedules/schedule.queries'
 import { RoomScheduleGrid, type RoomScheduleSlot } from '../../schedules/components/RoomScheduleGrid'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { isSelectableRange, isTimeSelected } from '../../keys/utils/key-slot-selection'
-import defaultRoomImage from '../../../assets/default-room.jpg'
+import { RoomSummaryCard } from '../../keys/components/RoomSummaryCard'
 import '../../keys/pages/KeyRequestRoomDetailPage.css'
+import '../../keys/components/KeyFlow.css'
+import '../../keys/components/KeyTimePage.css'
+import '../../../shared/components/FlowActions.css'
+import './MeetingRoomDetailPage.css'
 import { meetingRoomDisplayName } from '../utils/meeting-room-display'
 import { MeetingWeekSchedule } from '../components/MeetingWeekSchedule'
 import { MeetingBookingList } from '../components/MeetingBookingList'
@@ -22,19 +26,25 @@ import { scheduleKeys } from '../../schedules/schedule.queries'
 import { canOverrideMeetingEvent } from '../utils/meeting-time-options'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 import { meetingDetailSelectionKey, type MeetingDetailSelection } from '../utils/meeting-detail-selection'
-import { useMergedRoomCatalog } from '../../public/useMergedRoomCatalog'
+import { carryMeetingSelection } from '../utils/meeting-request-draft'
+import { meetingBookingPolicyQuery } from '../meeting-booking-policy'
+import { meetingStripDays } from '../utils/meeting-strip-days'
+import { MeetingDayStrip } from '../components/MeetingDayStrip'
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())
 const thaiDate = (date: string) => new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(`${date}T00:00:00+07:00`))
 
 export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | null }) {
-  const { state } = useLocation()
-  const mergedCatalog = useMergedRoomCatalog()
-  const catalogBack = mergedCatalog && state?.fromRoomCatalog === true ? '/keys?section=meeting' : '/meeting-room'
   const { roomId = '' } = useParams()
   const rooms = useQuery(publicRoomsQuery())
   const room = rooms.data?.find((item) => item.id === roomId)
-  const date = useMemo(today, [])
+  const todayDate = useMemo(today, [])
+  const policy = useQuery({ ...meetingBookingPolicyQuery(), enabled: Boolean(identity) })
+  const [day, updateDay] = useTabDraft<{ date: string | null }>(`meeting-day:${identity?.userId ?? 'guest'}:${roomId}`, { date: null })
+  const openDates = policy.data?.allowed_dates ?? []
+  // On a closed Saturday the first open day is preselected instead of today.
+  const fallbackDate = openDates.includes(todayDate) ? todayDate : openDates[0] ?? todayDate
+  const date = day.date && openDates.includes(day.date) ? day.date : fallbackDate
   const access = useViewerPermissions(identity)
   const canBook = hasViewerPermission(access.data, 'MEETING_BOOK')
   const canOverride = canBook && hasViewerPermission(access.data, 'BOOKING_OVERRIDE')
@@ -92,12 +102,15 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       return { state: 'elapsed', label: event ? bookingLabel : 'ผ่านแล้ว', disabled: true }
     }
     if (isTimeSelected(time, start, selectedEnd)) {
-      return { state: 'selected', label: time === start ? 'เลือก - เริ่ม' : time === selectedEnd ? 'เลือก - จบ' : 'เลือก', disabled: false }
+      if (time === start) return { state: 'selected', label: 'เริ่ม', disabled: false }
+      return time === selectedEnd ? { state: 'selected', label: 'สิ้นสุด', disabled: false } : { state: 'range', label: 'ในช่วง', disabled: false }
     }
     if (event) return {
       state: 'occupied', label: bookingLabel,
       disabled: !canSelectOccupied(event),
     }
+    if (time === closingBoundary) return !start ? { state: 'elapsed', label: 'สิ้นสุดเท่านั้น', disabled: true }
+      : { state: 'free', label: 'สิ้นสุดได้', disabled: Boolean(end) }
     return { state: 'free', label: 'ว่าง', disabled: false }
   }
   const selectSlot = (time: string) => {
@@ -108,14 +121,21 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
   }
   const requestPath = `/meeting-room/${room.id}/request?date=${date}&start=${start ?? times[0] ?? ''}&end=${selectedEnd ?? ''}`
   const canRequest = (!identity || canBook) && room.active && Boolean(start && selectedEnd)
+  const noFreeSlot = events.isSuccess && room.active && !startOptions.some(option => !option.disabled)
   const roomTitle = meetingRoomDisplayName(room)
 
-  return <section className="key-request-entry key-room-detail meeting-room-detail">
-    <Link className="back-link" to={catalogBack}><span aria-hidden="true">&lt;</span>{' '}กลับไปเลือกห้อง</Link>
-    <header className="key-detail-heading"><h1>{roomTitle}</h1><p>{room.description||'ยังไม่มีคำอธิบายห้อง'}</p><div className="key-detail-metadata"><span>{room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'}</span><span>ต้องเข้าสู่ระบบ</span></div></header>
-    <article className="key-detail-card key-room-information"><div className="key-room-photo"><img src={room.imageUrl||defaultRoomImage} alt={`ภาพห้อง ${room.code}`} className="key-room-photo-image" /></div><div className="key-room-facts"><h2>ข้อมูลห้อง</h2><p><small>ประเภทห้อง</small><strong>{thaiRoomType(room.roomTypeName)}</strong></p><p><small>ความจุ</small><strong>{room.capacity > 0 ? `${room.capacity} ที่นั่ง` : 'ยังไม่มีข้อมูล'}</strong></p></div><footer><strong>อุปกรณ์เพิ่มเติม</strong><span>{room.equipment?.length?room.equipment.join(' · '):'ยังไม่มีข้อมูลอุปกรณ์เพิ่มเติม'}</span></footer></article>
+  return <section className="key-request-entry key-room-detail key-time-page has-room-card meeting-room-detail">
+    <h1>{roomTitle}</h1>
+    <div className="key-time-columns">
+    <div className="key-time-column">
+    <RoomSummaryCard imageUrl={room.imageUrl} alt={`ภาพห้อง ${room.code}`}
+      heading={`${thaiRoomType(room.roomTypeName)}${room.capacity > 0 ? ` · ${room.capacity} ที่นั่ง` : ''}`}
+      conditions={`${room.active ? 'เปิดใช้งาน' : 'ไม่พร้อมใช้'} · ต้องเข้าสู่ระบบ`}
+      equipment={room.equipment} description={room.description} />
     <MeetingBookingList key={room.id} roomId={room.id} active={room.active} viewerId={identity?.userId ?? null} />
-    <article className="key-detail-card key-schedule-card">
+    </div>
+    <div className="key-time-column">
+    <article className="key-time-card key-time-schedule key-schedule-card">
       <div className="key-schedule-heading"><h2>ตารางเวลาการใช้ห้อง</h2></div>
       <div role="tablist" className="meeting-schedule-tabs" aria-label="มุมมองตารางเวลา"
         onKeyDown={event => {
@@ -132,14 +152,22 @@ export function MeetingRoomDetailPage({ identity }: { identity: AuthIdentity | n
       </div>
       <div id={`${scheduleId}-panel`} role="tabpanel" aria-labelledby={`${scheduleId}-${scheduleView}`}>
         {scheduleView === 'weekly' ? <MeetingWeekSchedule key={identity?.userId ?? 'guest'} roomId={room.id}
-          roomName={roomTitle} today={date} viewerId={identity?.userId ?? null} slotMinutes={room.operatingHours?.slotMinutes} /> : <>
-          <div className="key-schedule-heading"><time>{thaiDate(date)}</time><p>เลือกเวลาเริ่มต้นจากตารางหรือดรอปดาวน์ แล้วปรับเวลาสิ้นสุดได้ตามต้องการ</p></div>
+          roomName={roomTitle} today={todayDate} viewerId={identity?.userId ?? null} slotMinutes={room.operatingHours?.slotMinutes} /> : <>
+          {openDates.length > 0 && <MeetingDayStrip days={meetingStripDays(todayDate, openDates)} value={date} onChange={next => updateDay({ date: next })} />}
+          <div className="key-schedule-heading"><time>{thaiDate(date)}</time>{!noFreeSlot && <p>เลือกเวลาเริ่มต้นจากตารางหรือดรอปดาวน์ แล้วปรับเวลาสิ้นสุดได้ตามต้องการ</p>}</div>
           <RoomScheduleGrid times={times} upcomingTimes={times.filter(hasNotElapsed)} serviceEnded={now.getTime() >= Date.parse(`${date}T${room.operatingHours?.closesAt ?? closingBoundary}:00+07:00`)} hasSelectableStart={events.isSuccess && room.active ? startOptions.some(option => !option.disabled) : undefined} getSlot={getSlot} onSelect={selectSlot} occupiedLabel="จองแล้ว" />
-          <div className="key-selected-time"><div className="key-time-summary"><SelectField label="เวลาเริ่มต้น" value={start ?? ''} placeholder="กรุณาเลือก" options={startOptions} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart}/><SelectField label="เวลาสิ้นสุด" value={selectedEnd ?? ''} placeholder={start ? "กรุณาเลือก" : "เลือกเวลาเริ่มต้นก่อน"} options={endOptions} disabled={!endOptions.length} onChange={setEnd}/></div>{start && <button type="button" className="key-reset-selection" onClick={() => { setStart(null); setEnd(null) }}>เลือกช่วงเวลาใหม่</button>}</div>
+          {!noFreeSlot && <div className="key-selected-time"><div className="key-time-summary"><SelectField label="เวลาเริ่มต้น" value={start ?? ''} placeholder="กรุณาเลือก" options={startOptions} disabled={!startOptions.some(option => !option.disabled)} onChange={changeStart}/><SelectField label="เวลาสิ้นสุด" value={selectedEnd ?? ''} placeholder={start ? "กรุณาเลือก" : "เลือกเวลาเริ่มต้นก่อน"} options={endOptions} disabled={!endOptions.length} onChange={setEnd}/></div>{start && <button type="button" className="key-reset-selection" onClick={() => { setStart(null); setEnd(null) }}>เลือกช่วงเวลาใหม่</button>}</div>}
         </>}
       </div>
     </article>
-    {scheduleView === 'daily' && (!identity ? <button className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>จองห้องนี้</button> : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'}>จองห้องนี้</Link>)}
+    <div className="key-pair-actions">
+      <Link to="/meeting-room">ย้อนกลับ</Link>
+      {scheduleView === 'daily' && !noFreeSlot && (!identity
+        ? <button type="button" className="primary-action" disabled={!canRequest} onClick={() => setLoginOpen(true)}>ต่อไป</button>
+        : <Link className="primary-action" aria-disabled={!canRequest} to={canRequest ? requestPath : '#'} onClick={() => { if (canRequest && identity) carryMeetingSelection(identity.userId, roomId, date, start ?? '', selectedEnd ?? '') }}>ต่อไป</Link>)}
+    </div>
+    </div>
+    </div>
     {loginOpen && <GoogleSsoModal returnTo={requestPath} onClose={() => setLoginOpen(false)} />}
   </section>
 }

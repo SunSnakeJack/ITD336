@@ -135,13 +135,26 @@ describe('StaffLayout', () => {
     const topbar = screen.getByTestId('staff-topbar')
     expect(topbar).toHaveTextContent('หลัก')
     expect(topbar).toHaveTextContent('แดชบอร์ด')
-    expect(screen.getByRole('button', { name: 'พิมพ์ / บันทึก PDF' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'พิมพ์ / บันทึก PDF' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'ออกจากระบบ' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'เปิดเมนูบัญชี' }))
     expect(screen.getByRole('button', { name: 'เปิดเมนูบัญชี' })).not.toHaveTextContent('⌃')
     fireEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }))
     expect(onLogout).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers the PDF export on the report records tab only', () => {
+    render(
+      <MemoryRouter initialEntries={['/staff/reports?tab=records']}>
+        <Routes>
+          <Route path="staff" element={<StaffLayout identity={identity} onLogout={vi.fn()} />}>
+            <Route path="reports" element={<p>รายการ</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('button', { name: 'พิมพ์ / บันทึก PDF' })).toHaveAttribute('form', 'usage-report-export')
   })
 
   it('shows the user management action in the topbar', () => {

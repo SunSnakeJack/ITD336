@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { RoomUsageHistory } from '../../schedules/components/RoomUsageHistory'
 import { scheduleKeys } from '../../schedules/schedule.queries'
 import { getMeetingBookings, type MeetingBookingPeriod } from '../meeting-week.service'
 import { meetingEventCategories } from '../utils/meeting-week'
 import { useTabDraft } from '../../../shared/components/useTabDraft'
 
+const PAGE = 5
 const tabs = { upcoming: 'จองล่วงหน้า', history: 'ประวัติการจอง' } as const
 
 export function MeetingBookingList({ roomId, active, viewerId }: { roomId: string; active: boolean; viewerId: string | null }) {
@@ -21,7 +22,10 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
   })
   const upcoming = period === 'upcoming'
   const suffix = upcoming ? 'ล่วงหน้า' : 'ย้อนหลัง'
-  const items = (bookings.data ?? []).slice(0, 5).map((item, index) => ({
+  const [shown, setShown] = useState({ period, count: PAGE })
+  const count = shown.period === period ? shown.count : PAGE
+  const sorted = [...(bookings.data ?? [])].sort((a, b) => (upcoming ? 1 : -1) * (Date.parse(a.starts_at) - Date.parse(b.starts_at)))
+  const items = sorted.slice(0, count).map((item, index) => ({
     id: `${item.starts_at}-${index}`,
     title: [
       item.pending ? 'รออนุมัติ' : '',
@@ -34,8 +38,11 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
     endsAt: item.ends_at,
   }))
 
-  return <article className="key-detail-card key-history">
-    <h2>รายการจองห้องประชุม</h2>
+  return <article className="key-time-card key-time-history key-history meeting-booking-list">
+    <header>
+      <h2>รายการจองห้องประชุม</h2>
+    </header>
+    <div className="key-time-history-body">
     <div role="tablist" className="meeting-schedule-tabs" aria-label="ช่วงเวลาของรายการจอง"
       onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -53,8 +60,11 @@ export function MeetingBookingList({ roomId, active, viewerId }: { roomId: strin
         : bookings.isError ? <p className="key-detail-empty" role="alert">ไม่สามารถโหลดรายการจอง{suffix}ได้</p>
         : items.length ? <RoomUsageHistory items={items} label={`รายการจองห้องประชุม${suffix}`}
           heading="รายการจอง" compact order={upcoming ? 'earliest' : 'latest'}
-          scrollKey={`meeting-list:${viewerId ?? 'guest'}:${roomId}:${period}`} />
+          limit={count} />
         : <p className="key-detail-empty">— ยังไม่มีรายการจอง{suffix} —</p>}
+      {sorted.length > count && <button type="button" className="meeting-booking-more"
+        onClick={() => setShown({ period, count: count + PAGE })}>ดูเพิ่ม</button>}
+    </div>
     </div>
   </article>
 }
